@@ -1,3 +1,5 @@
 node_modules/
 account.bundle.js
 .env*
+
+dist/
