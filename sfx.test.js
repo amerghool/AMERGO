@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {cues,effect,setSoundPreference} from './sfx.js';
+test('sound is available for each action, mute prevents audio creation',()=>{for(const e of ['tap','correct','wrong','complete','next','retry','toggle','submit','record'])assert.ok(cues[e].length);assert.notDeepEqual(cues.correct,cues.wrong);setSoundPreference(()=>false);assert.equal(effect('correct'),false)});
