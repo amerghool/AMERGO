@@ -24,5 +24,5 @@ test('onboarding, practice, saved XP and age/term switching',async()=>{
  click({start:'verbs',unit:'1'});const qs=practiceBank(7,1,1,'verbs').filter(q=>q.level===0).slice(0,12);
  for(let i=0;i<qs.length;i++){const q=qs[i];click({answer:i===0?q.options.find(x=>x!==q.answer):q.answer});click({},'check');click({},'check')}
  assert.match(app.innerHTML,/إعادة الخطأ/);assert.ok(app.innerHTML.includes(qs[0].word));click({answer:qs[0].answer});click({},'check');click({},'check');assert.match(app.innerHTML,/أتقنت الجولة/);
- click({nav:'tutor'});assert.match(app.innerHTML,/جارٍ التحقق من الاتصال/);assert.match(app.innerHTML,/المحادثة الصوتية والنصية/);
+ click({nav:'tutor'});assert.match(app.innerHTML,/جارٍ التحقق من الاتصال/);assert.match(app.innerHTML,/محادثة AI حرة/);
 });

@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {dialogues,replyTo} from './conversation.js';
+test('guided conversation supports every approved reply, declines arbitrary text without a network call',()=>{for(const d of dialogues){for(const answer of d.options)assert.equal(replyTo(d.id,answer).ok,true);assert.equal(replyTo(d.id,'unrelated').ok,false)}assert.equal(replyTo('none','hello'),null)});
