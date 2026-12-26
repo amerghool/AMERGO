@@ -28,7 +28,7 @@ async function open(user){
    if(result.error)throw result.error;return result.data?.revision??null;
   },onStatus:syncStatus});
   student=user.id;
-  window.AMERGO_CLOUD={initial:data.state,save:s=>sync.save(s),logout:async()=>{
+  window.AMERGO_CLOUD={initial:data.state,save:s=>sync.save(s),getToken:async()=>{const r=await client.auth.getSession();return r.data.session?.access_token??null},logout:async()=>{
    if(!await sync.flush()){alert('لم يتم حفظ التغييرات. حاول المزامنة قبل الخروج.');return}
    const {error}=await client.auth.signOut();if(!error)location.reload();else alert('تعذر تسجيل الخروج.');
   }};

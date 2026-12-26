@@ -18,5 +18,5 @@ test('onboarding, practice, saved XP and age/term switching',async()=>{
  assert.equal(saved().profiles['7-1'].xp,10);
  click({nav:'edit'});submit(1,2);assert.match(document.body.className,/little/);assert.match(app.innerHTML,/0 XP/);
  click({nav:'edit'});submit(7,1);assert.match(app.innerHTML,/10 XP/);
- click({nav:'tutor'});assert.match(app.innerHTML,/غير مفعّل/);
+ click({nav:'tutor'});assert.match(app.innerHTML,/جارٍ التحقق من الاتصال/);
 });
