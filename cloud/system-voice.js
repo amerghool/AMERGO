@@ -1,9 +1,14 @@
+import {recordedClip} from './recorded-coach.js';
 import {deviceVoice,speakCoach} from './pronunciation.js';
 let current=null,sequence=0;
 const cache=new Map();
 export function stopSystemVoice(){sequence++;if(current){current.pause();current=null}globalThis.speechSynthesis?.cancel()}
 export async function playSystemVoice(text,language,{grade=6,term=1,token=null,preferEgyptian=true,volume=.85}={}){
  stopSystemVoice();const id=sequence;
+ if(language==='ar'&&typeof Audio==='function'){
+  const clip=recordedClip(text);
+  if(clip)try{current=new Audio(clip);current.volume=Math.max(0,Math.min(1,volume));await current.play();return id===sequence?'elevenlabs-recorded':'cancelled'}catch{if(id!==sequence)return 'cancelled'}
+ }
  if(language==='ar'&&preferEgyptian&&deviceVoice(text,'ar-EG',volume))return 'egyptian';
  const key=language+':'+text;
  if(token&&typeof Audio==='function'){
@@ -20,4 +25,4 @@ export async function playSystemVoice(text,language,{grade=6,term=1,token=null,p
  if(id!==sequence)return 'cancelled';
  return language==='ar'?speakCoach(text,volume):deviceVoice(text,'en-GB',volume)?'device-en':'unavailable';
 }
-export const voiceLabel=kind=>({egyptian:'صوت مصري من الجهاز','groq-ar-sa':'صوت Groq عربي (سعودي)','groq-en':'صوت Groq إنجليزي','device-en':'صوت إنجليزي من الجهاز',arabic:'صوت عربي بديل من الجهاز',unavailable:'الصوت غير متاح الآن',loading:'جارٍ تجهيز الصوت…'}[kind]||'');
+export const voiceLabel=kind=>({'elevenlabs-recorded':'صوت أميرو · ElevenLabs',egyptian:'صوت مصري من الجهاز','groq-ar-sa':'صوت Groq عربي (سعودي)','groq-en':'صوت Groq إنجليزي','device-en':'صوت إنجليزي من الجهاز',arabic:'صوت عربي بديل من الجهاز',unavailable:'الصوت غير متاح الآن',loading:'جارٍ تجهيز الصوت…'}[kind]||'');
