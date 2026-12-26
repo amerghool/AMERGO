@@ -1,13 +1,14 @@
+import {studyChatMarkup,mountStudyChat} from './study-chat-ui.js';
 import {playSystemVoice,stopSystemVoice,voiceLabel} from './system-voice.js';
 import {dialogues,replyTo,guidedOptions,dialoguesFor} from './conversation.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let active=null;
-export function closeTutor(){if(active){stopSystemVoice()}if(active){active.closed=true;active.controller.abort();active.discard=true;clearTimeout(active.timer);if(active.rec?.state==='recording')active.rec.stop();active.stream?.getTracks().forEach(t=>t.stop());if(active.audio){active.audio.pause();URL.revokeObjectURL(active.audio.src)}active=null}}
+export function closeTutor(){if(active){stopSystemVoice()}if(active){active.closeStudy?.();active.closed=true;active.controller.abort();active.discard=true;clearTimeout(active.timer);if(active.rec?.state==='recording')active.rec.stop();active.stream?.getTracks().forEach(t=>t.stop());if(active.audio){active.audio.pause();URL.revokeObjectURL(active.audio.src)}active=null}}
 export function tutorMarkup(grade=1){return `<div class="screen amero-screen">
 <section class="panel ai-panel amero-shell">
   <header class="ai-head"><img src="${esc(window.AMERGO_ASSETS?.amero||'')}" alt="أميرو"><div><h1>أميرو معاك!</h1><span class="ai-status" data-ai-status>جارٍ التحقق من الاتصال…</span></div></header>
-  <nav class="amero-tabs" data-tutor-tabs hidden aria-label="نوع المحادثة"><button type="button" data-tutor-view="guided" aria-pressed="true">تدريب المحادثة</button><button type="button" data-tutor-view="free" aria-pressed="false">محادثة حرة</button></nav>
-  <section class="guided-tutor" data-tutor-guided>
+  <nav class="amero-tabs" data-tutor-tabs aria-label="نوع المحادثة"><button type="button" data-tutor-view="study" aria-pressed="true">💬 اسأل أميرو</button><button type="button" data-tutor-view="guided" aria-pressed="false">تدريب المحادثة</button><button type="button" data-tutor-view="free" hidden aria-pressed="false">اختبار صوتي للبالغين</button></nav><div data-tutor-study>${studyChatMarkup()}</div>
+  <section class="guided-tutor" data-tutor-guided hidden>
     <h2>${grade>=7?'English Conversation Lab':'نتكلم إنجليزي؟'}</h2><p class="muted small">${grade>=7?'تدرّب على المواقف اليومية والتعبير عن رأيك في محادثات مناسبة للإعدادي.':'اختار موضوع وابدأ المحادثة مع أميرو.'}</p>
     <div class="conversation-topics amero-topics">${dialoguesFor(grade).map(d=>`<button type="button" class="secondary" data-conversation="${esc(d.id)}" aria-pressed="false">${esc(d.title)}</button>`).join('')}</div>
     <div class="guided-dialogue" data-guided-dialogue><div class="ai-bubble assistant en">Hello! How are you?</div></div>
@@ -38,8 +39,8 @@ export function mountTutor(root,grade){
  showDialogue(dialogue);
  const c={closed:false,controller:new AbortController(),history:[],consent:false,enabled:false,voice:false,busy:false};active=c;
  const $=s=>panel.querySelector(s),all=s=>[...panel.querySelectorAll(s)];
- const tabs=$('[data-tutor-tabs]'),free=$('[data-tutor-free]'),guidedView=$('[data-tutor-guided]');
- all('[data-tutor-view]').forEach(b=>b.addEventListener('click',()=>{if(c.recording||c.busy)return;guidedSequence++;stopSystemVoice();if(c.audio){c.audio.pause();URL.revokeObjectURL(c.audio.src);c.audio=null}const isFree=b.dataset.tutorView==='free'&&c.enabled;free.hidden=!isFree;guidedView.hidden=isFree;all('[data-tutor-view]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));}));
+ const tabs=$('[data-tutor-tabs]'),free=$('[data-tutor-free]'),guidedView=$('[data-tutor-guided]'),studyView=$('[data-tutor-study]');c.closeStudy=mountStudyChat(panel,grade,window.AMERGO_CLOUD?.getToken);
+ all('[data-tutor-view]').forEach(b=>b.addEventListener('click',()=>{if(c.recording||c.busy)return;guidedSequence++;stopSystemVoice();if(c.audio){c.audio.pause();URL.revokeObjectURL(c.audio.src);c.audio=null}const isFree=b.dataset.tutorView==='free'&&c.enabled;free.hidden=!isFree;guidedView.hidden=b.dataset.tutorView!=='guided';studyView.hidden=b.dataset.tutorView!=='study';all('[data-tutor-view]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));}));
  const msg=$('[data-ai-messages]'),input=$('[data-ai-input]'),error=$('[data-ai-error]'),status=$('[data-ai-status]');
  const update=()=>{const allowed=c.enabled&&c.consent&&!c.busy&&!c.recording; $('[data-ai-send]').disabled=!allowed; $('[data-ai-record]').disabled=!(allowed&&c.voice&&window.MediaRecorder&&navigator.mediaDevices?.getUserMedia);all('[data-ai-prompt]').forEach(b=>b.disabled=!allowed);all('[data-ai-speak]').forEach(b=>b.disabled=!(allowed&&c.voice&&c.history.at(-1)?.role==='assistant'));if(c.recording){$('[data-ai-record]').disabled=false;$('[data-ai-record]').textContent='⏹ إيقاف التسجيل'}else $('[data-ai-record]').textContent='🎙️ تكلّم'};
  const showError=t=>{if(!c.closed)error.textContent=t};
@@ -65,5 +66,5 @@ export function mountTutor(root,grade){
   }catch{c.stream?.getTracks().forEach(t=>t.stop());c.busy=false;c.recording=false;showError('تعذر تشغيل الميكروفون. راجع إذن المتصفح.');update()}
  });
  all('[data-ai-speak]').forEach(b=>b.addEventListener('click',async()=>{if(c.busy||!c.consent||!c.voice||c.history.at(-1)?.role!=='assistant')return;c.busy=true;update();showError('جارٍ تجهيز الصوت…');try{const blob=await req({action:'speech',language:b.dataset.aiSpeak,text:c.history.at(-1).content.slice(0,200)},true);if(c.closed)return;if(c.audio){c.audio.pause();URL.revokeObjectURL(c.audio.src)}c.audio=new Audio(URL.createObjectURL(blob));await c.audio.play();showError('')}catch(e){showError(e.message)}finally{c.busy=false;if(!c.closed)update()}}));
- update();req().then(d=>{if(c.closed)return;c.enabled=d.enabled;c.voice=d.voice;tabs.hidden=!d.enabled;status.textContent=d.enabled?'أميرو جاهز · محادثة حرة متاحة':'التدريب الموجّه جاهز';update()}).catch(e=>{if(!c.closed){free.hidden=true;tabs.hidden=true;status.textContent='التدريب الموجّه جاهز';showError('المحادثة الحرة متاحة لحسابات الاختبار المصرّح لها فقط.')}});
+ update();req().then(d=>{if(c.closed)return;c.enabled=d.enabled;c.voice=d.voice;$('[data-tutor-view=free]').hidden=!d.enabled;status.textContent='أميرو جاهز · المحادثة التعليمية';update()}).catch(e=>{if(!c.closed){free.hidden=true;$('[data-tutor-view=free]').hidden=true;status.textContent='المحادثة التعليمية والتدريب الموجّه';showError('المحادثة الحرة متاحة لحسابات الاختبار المصرّح لها فقط.')}});
 }

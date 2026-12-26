@@ -9,12 +9,23 @@ export function dictionaryRecord(entries,accent='uk'){
  });
  return valid.find(p=>p.accent===accent)||valid.find(p=>p.accent==='uk')||valid.find(p=>p.accent==='us')||valid[0]||null;
 }
-const cache=new Map();
+// Keep positive and short negative results; prefetch only known curriculum words.
+const cache=new Map(),inflight=new Map(),preloaded=new Map();
+const keyOf=w=>String(w||'').trim().toLowerCase();
+export function cachedPronunciation(word){const entry=cache.get(keyOf(word));return entry&&entry.until>Date.now()?entry.value:undefined}
 export async function lookupPronunciation(word,fetcher=fetch){
  if(!/^[A-Za-z][A-Za-z '-]{0,59}$/.test(word))return null;
- const key=word.toLowerCase().trim();if(cache.has(key))return cache.get(key);
- try{const r=await fetcher('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(key),{signal:AbortSignal.timeout(6000)});if(!r.ok)return null;const rec=dictionaryRecord(await r.json());if(rec)cache.set(key,rec);return rec}catch{return null}
+ const key=keyOf(word),known=cachedPronunciation(key);if(known!==undefined)return known;if(inflight.has(key))return inflight.get(key);
+ const request=(async()=>{let rec=null;try{
+  const r=await fetcher('/api/pronunciation?word='+encodeURIComponent(key),{signal:AbortSignal.timeout(4200)});if(r.ok){const d=await r.json(),expected='/api/pronunciation?word='+encodeURIComponent(key)+'&audio=1';if(d.audio===expected&&safeURL(d.source,'commons.wikimedia.org')&&safeURL(d.license,'creativecommons.org'))rec=d}
+ }catch{}finally{if(cache.size>=300)cache.delete(cache.keys().next().value);cache.set(key,{value:rec,until:Date.now()+(rec?86400000:120000)});inflight.delete(key)}return rec})();
+ inflight.set(key,request);return request;
 }
+export async function preloadPronunciations(words){
+ const unique=[...new Set(words.filter(w=>typeof w==='string'&&/^[A-Za-z][A-Za-z '-]{0,59}$/.test(w)))].slice(0,8);
+ for(let i=0;i<unique.length;i+=3)await Promise.all(unique.slice(i,i+3).map(async w=>{const r=await lookupPronunciation(w);if(r&&typeof Audio==='function'&&!preloaded.has(r.audio)){if(preloaded.size>=12){const k=preloaded.keys().next().value;preloaded.get(k)?.pause();preloaded.delete(k)}const a=new Audio(r.audio);a.preload='auto';a.load();preloaded.set(r.audio,a)}}));
+}
+export function recordingPlayer(rec,volume=.85){const a=preloaded.get(rec.audio)||new Audio(rec.audio);preloaded.delete(rec.audio);a.volume=Math.max(0,Math.min(1,volume));return a}
 export function deviceVoice(word,lang='en-GB',volume=.85){
  if(!globalThis.speechSynthesis||!globalThis.SpeechSynthesisUtterance)return false;
  const voices=speechSynthesis.getVoices(),voice=voices.find(x=>x.lang.toLowerCase()===lang.toLowerCase());
