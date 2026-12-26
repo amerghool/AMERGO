@@ -1,0 +1,28 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {pilotQuestions as questions} from './units.js';
+import {practiceBank} from './practice.js';
+test('onboarding, practice, saved XP and age/term switching',async()=>{
+ const events={}, storage=new Map(),app={innerHTML:'',addEventListener:(t,f)=>events[t]=f};
+ const toast={classList:{add(){},remove(){}}};
+ globalThis.document={querySelector:s=>s==='#app'?app:toast,body:{className:''}};
+ globalThis.window={scrollTo(){},AMERGO_ASSETS:{}};
+ globalThis.localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
+ globalThis.FormData=class{constructor(el){this.el=el}get(k){return this.el.values[k]}};
+ globalThis.confirm=()=>true;
+ await import('./app.js');
+ assert.match(app.innerHTML,/profile-form/);assert.doesNotMatch(app.innerHTML,/name="goal"|هدفك اليومي/);
+ const submit=(grade,term)=>events.submit({target:{id:'profile-form',values:{name:'عبد الله',grade:String(grade),term:String(term)}},preventDefault(){}});
+ const click=(dataset={},id='')=>events.click({target:{closest:()=>({dataset,id,disabled:false})}});
+ submit(7,1);assert.match(document.body.className,/advanced/);assert.match(app.innerHTML,/عبد الله/);assert.match(app.innerHTML,/إنجازك اليوم/);assert.doesNotMatch(app.innerHTML,/هدف اليوم/);
+ click({nav:'units'});assert.match(app.innerHTML,/Life in a Digital World/);assert.match(app.innerHTML,/Global Citizens/);click({start:'words'});let q=questions(7,'words')[0];click({answer:q.answer});click({},'check');
+ assert.match(app.innerHTML,/إجابة صحيحة/);assert.match(app.innerHTML,/10 XP/);
+ const saved=()=>JSON.parse(storage.get('amergo-preview-v1'));
+ assert.equal(saved().profiles['7-1'].xp,10);
+ click({nav:'edit'});submit(1,2);assert.match(document.body.className,/little/);assert.match(app.innerHTML,/0 XP/);
+ click({nav:'edit'});submit(7,1);assert.match(app.innerHTML,/10 XP/);
+ click({nav:'progress'});assert.match(app.innerHTML,/رحلة إتقانك/);assert.match(app.innerHTML,/إتقان المهارات/);
+ click({nav:'units'});click({learn:'verbs',unit:'1'});assert.match(app.innerHTML,/تعلّم الأفعال/);assert.match(app.innerHTML,/بطاقات التعلّم/);
+ click({start:'verbs',unit:'1'});const qs=practiceBank(7,1,1,'verbs').filter(q=>q.level===0).slice(0,12);
+ for(let i=0;i<qs.length;i++){const q=qs[i];click({answer:i===0?q.options.find(x=>x!==q.answer):q.answer});click({},'check');click({},'check')}
+ assert.match(app.innerHTML,/إعادة الخطأ/);assert.ok(app.innerHTML.includes(qs[0].word));click({answer:qs[0].answer});click({},'check');click({},'check');assert.match(app.innerHTML,/أتقنت الجولة/);
+ click({nav:'tutor'});assert.match(app.innerHTML,/جارٍ التحقق من الاتصال/);assert.match(app.innerHTML,/المحادثة الصوتية والنصية/);
+});
