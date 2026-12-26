@@ -1,0 +1,2 @@
+# AMERGO
+Build an original Egyptian English learning platform for primary 1–6 and preparatory 1–3. Groq only for AI. Never invent official curriculum; require verified sources and teacher approval. Protect minors and secrets. Use Supabase RLS. No paid services without approval. Review each milestone before proceeding. Brand assets are provisional until visual approval. Characters must be implemented as animated website components. No Bolt.
