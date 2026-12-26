@@ -36,3 +36,32 @@ input,textarea,select{font-family:"Amergo Arabic","Amergo English",system-ui,san
 .feedback.good{animation:answer-celebrate .38s ease-out;box-shadow:0 5px 0 #16864e36}.feedback.bad{animation:answer-retry .3s ease-out}
 .setting input[type=range]{width:135px;accent-color:var(--violet)}
 @media(prefers-reduced-motion:reduce){.feedback.good,.feedback.bad{animation:none}}body.reduce .feedback{animation:none}
+
+/* AMERGO conversation: one focused, accessible mobile view */
+.amero-shell{max-width:720px;margin-inline:auto;display:flex;flex-direction:column;gap:18px;overflow:hidden}
+.amero-shell [hidden]{display:none!important}
+.amero-shell .ai-head{display:flex;align-items:center;gap:16px;margin:0;padding:12px 0 18px;border-bottom:1px solid #eee5ff}
+.amero-shell .ai-head img{width:84px;height:84px;object-fit:contain;flex:none;animation:amero-wave 3.6s ease-in-out infinite}
+.amero-shell .ai-head h1{margin:0 0 7px;font-size:clamp(24px,5vw,32px)}
+.amero-tabs{display:flex;gap:8px;background:#f4edff;padding:5px;border-radius:16px}
+.amero-tabs button{flex:1;padding:12px 8px;border:0;border-radius:12px;background:transparent;color:#4c287b;font-weight:800}
+.amero-tabs button[aria-pressed=true]{background:#6726d9;color:white;box-shadow:0 3px 0 #49209c}
+.amero-shell .guided-tutor,.amero-shell .adult-tutor{margin:0;padding:0;border:0;background:transparent;min-width:0}
+.amero-shell .amero-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0}
+.amero-shell .amero-topics button{min-width:0;white-space:normal}
+.amero-shell .amero-topics button[aria-pressed=true]{background:#6b25d9;color:#fff;border-color:#6b25d9}
+.amero-shell .guided-dialogue{padding:14px;border:1px solid #e6dafa;border-radius:20px;background:#faf7ff;display:flex;flex-direction:column;gap:10px}
+.amero-shell .ai-bubble{max-width:100%;overflow-wrap:anywhere}
+.amero-shell .guided-dialogue .ai-bubble{font-size:19px;align-self:flex-start;padding:12px 15px}
+.amero-shell .guided-dialogue .conversation-topics{display:flex;flex-direction:column;gap:8px;margin:0}
+.amero-shell .guided-dialogue .conversation-topics button{text-align:left;width:100%;white-space:normal;direction:ltr}
+.amero-shell .ai-input{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.amero-shell .ai-input input,.amero-shell .ai-input textarea{min-width:0;flex:1;max-width:100%}
+.amero-shell .ai-input textarea{flex-basis:100%}
+.amero-shell [data-guided-feedback]:empty{display:none}
+.amero-shell [data-guided-feedback]{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.amero-shell .amero-privacy{margin:14px 0 0;line-height:1.6}
+.amero-shell .ai-messages{min-height:130px;max-height:45vh;overflow-y:auto}
+@keyframes amero-wave{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px) rotate(-3deg)}}
+@media(max-width:420px){.amero-shell{padding:15px;gap:14px}.amero-shell .ai-head img{width:68px;height:68px}.amero-shell .guided-dialogue{padding:10px}.amero-shell .ai-input input{flex-basis:100%}.amero-shell .ai-input button{flex:1}}
+@media(prefers-reduced-motion:reduce){.amero-shell .ai-head img{animation:none}}
