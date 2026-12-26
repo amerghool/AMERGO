@@ -1,0 +1,22 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {questions} from './engine.js';
+test('onboarding, practice, saved XP and age/term switching',async()=>{
+ const events={}, storage=new Map(),app={innerHTML:'',addEventListener:(t,f)=>events[t]=f};
+ const toast={classList:{add(){},remove(){}}};
+ globalThis.document={querySelector:s=>s==='#app'?app:toast,body:{className:''}};
+ globalThis.window={scrollTo(){},AMERGO_ASSETS:{}};
+ globalThis.localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
+ globalThis.FormData=class{constructor(el){this.el=el}get(k){return this.el.values[k]}};
+ globalThis.confirm=()=>true;
+ await import('./app.js');
+ assert.match(app.innerHTML,/profile-form/);
+ const submit=(grade,term)=>events.submit({target:{id:'profile-form',values:{name:'عبد الله',grade:String(grade),term:String(term),goal:'5'}},preventDefault(){}});
+ const click=(dataset={},id='')=>events.click({target:{closest:()=>({dataset,id,disabled:false})}});
+ submit(7,1);assert.match(document.body.className,/advanced/);assert.match(app.innerHTML,/عبد الله/);
+ click({start:'words'});let q=questions(7,'words')[0];click({answer:q.answer});click({},'check');
+ assert.match(app.innerHTML,/إجابة صحيحة/);assert.match(app.innerHTML,/10 XP/);
+ const saved=()=>JSON.parse(storage.get('amergo-preview-v1'));
+ assert.equal(saved().profiles['7-1'].xp,10);
+ click({nav:'edit'});submit(1,2);assert.match(document.body.className,/little/);assert.match(app.innerHTML,/0 XP/);
+ click({nav:'edit'});submit(7,1);assert.match(app.innerHTML,/10 XP/);
+ click({nav:'tutor'});assert.match(app.innerHTML,/غير مفعّل/);
+});
