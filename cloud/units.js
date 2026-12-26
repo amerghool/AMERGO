@@ -1,3 +1,4 @@
+import {extraPacks} from './extra-units.js';
 // Unit headings transcribed from the Ministry's term-one student books
 // listed in curriculum.js (accessed 2026-12-26). No textbook exercises or scans
 // are included. Practice below is original, supplementary, and not exhaustive.
@@ -12,7 +13,7 @@ const titles = [
  ["Gen Alpha","My Digital Footprint","Facing Challenges","Art and Expression","Around the World","Young Innovators"],
  ["Personal Identity","Communication with Family and Friends","Artificial Intelligence","Screen Time","Design Thinking","Why Do We Like Stories?"]
 ];
-export const unitsFor=(grade,term)=>term===1?(titles[grade-1]||[]).map((title,i)=>({number:i+1,title,status:i===0?'pilot':'index_only'})):[];
+export const unitsFor=(grade,term)=>term===1?(titles[grade-1]||[]).map((title,i)=>({number:i+1,title,status:'practice'})):[];
 const packs=[
  {words:[['school','مدرسة','I like my school.'],['book','كتاب','This is my book.'],['teacher','معلّم','Hello, teacher!']],verbs:[['sit','يجلس','I sit here.'],['stand','يقف','Please stand up.'],['listen','يستمع','Please listen.']],grammar:[['I ___ Adam.','am',['am','is','are'],'I am للتعريف بالاسم.'],['___ name is Ali.','My',['My','You','I'],'My name is للتعريف بالاسم.'],['___ down, please.','Sit',['Sit','Sits','Sitting'],'الأمر يبدأ بالفعل في صورته الأساسية.']]},
  {words:[['ruler','مسطرة','The ruler is long.'],['desk','مكتب دراسي','My desk is clean.'],['window','نافذة','The window is open.']],verbs:[['open','يفتح','I open my bag.'],['close','يغلق','Close the door, please.'],['sit','يجلس','I sit at my desk.']],grammar:[['___ is my pen. (near)','This',['This','Those','These'],'This للمفرد القريب.'],['___ is the door. (far)','That',['That','These','They'],'That للمفرد البعيد.'],['My name ___ Omar.','is',['is','are','am'],'name مفرد، لذلك نستخدم is.']]},
@@ -24,14 +25,16 @@ const packs=[
  {words:[['generation','جيل','Each generation develops new habits.'],['digital','رقمي','Digital tools can help us learn.'],['balance','توازن','A healthy balance includes time offline.']],verbs:[['create','ينشئ','Students create digital projects.'],['communicate','يتواصل','We communicate with our classmates.'],['spend','يقضي','I spend an hour reading.']],grammar:[['My sister ___ online lessons every week.','takes',['takes','is taking','take'],'every week تشير إلى عادة.'],['Look! They ___ a video now.','are making',['are making','make','makes'],'now تشير إلى نشاط يحدث الآن.'],['I usually ___ offline after dinner.','stay',['stay','am staying','stays'],'usually تدل على المضارع البسيط.']]},
  {words:[['identity','هوية','Our choices help shape our identity.'],['values','قيم','Our values guide our decisions.'],['confidence','ثقة بالنفس','Practice helps build confidence.']],verbs:[['describe','يصف','Describe one quality you admire.'],['express','يعبّر عن','We express our ideas respectfully.'],['respect','يحترم','Good friends respect differences.']],grammar:[['She has ___ her confidence this year.','improved',['improved','improve','improving'],'المضارع التام: has + التصريف الثالث.'],['I have known him ___ 2023.','since',['since','for','during'],'since مع بداية زمنية محددة.'],['Our values ___ by our experiences.','are shaped',['are shaped','shape','is shaped'],'المبني للمجهول في المضارع: are + التصريف الثالث.']]}
 ];
-export function pilotQuestions(grade,track){
- const p=packs[grade-1];if(!p)return [];
- const prefix='g'+grade+'-t1-u1-'+track+'-';
+export function unitQuestions(grade,track,unit=1){
+ const p=unit===1?packs[grade-1]:extraPacks[grade-1]?.[unit-2];if(!p)return [];
+ const prefix='g'+grade+'-t1-u'+unit+'-'+track+'-';
  if(track==='grammar')return p.grammar.map(([word,answer,options,explanation],i)=>({id:prefix+i,track,type:'choice',prompt:'أكمل الجملة الصحيحة',word,answer,options,explanation}));
  if(!['words','verbs'].includes(track))return [];
  const list=p[track];
  return list.flatMap(([en,ar,example],i)=>[
  {id:prefix+i+'-meaning',track,type:'choice',prompt:track==='words'?'ما معنى هذه الكلمة؟':'ما معنى هذا الفعل؟',word:en,answer:ar,options:list.map(x=>x[1]),explanation:en+' = '+ar,audio:en},
- {id:prefix+i+'-recall',track,type:'typing',prompt:track==='words'?'اكتب الكلمة بالإنجليزية من ذاكرتك':'اكتب الفعل بالإنجليزية من ذاكرتك',word:ar,answer:en,explanation:example}
+ {id:prefix+i+'-recall',track,type:'typing',prompt:track==='words'?'اكتب الكلمة بالإنجليزية من ذاكرتك':'اكتب الفعل بالإنجليزية من ذاكرتك',word:ar,answer:en,explanation:example||en+' = '+ar}
  ]);
 }
+
+export const pilotQuestions=(grade,track)=>unitQuestions(grade,track,1);

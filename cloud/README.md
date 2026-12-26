@@ -23,3 +23,13 @@ The Groq API key previously shared in chat should be rotated; integrate the repl
 - Term-two sources were not listed at review: generic practice is labeled as such, with no speculative official mapping.
 - New pilot IDs are grade/term/unit-specific. Prior practice history and XP are preserved, but are excluded from current unit mastery and review.
 - Publishing for children remains pending content review, consent/privacy, and live account/AI verification.
+
+## Current preview: full first-term practice bank
+- 54 reviewed first-term unit headings; 810 base exercises plus supplementary vocabulary and difficulty variants, 3,084 question IDs total.
+- Scope selectors: skill lesson, unit, whole term. Daily easy/medium/hard progression is by selected scope. Local XP has no daily limit. The weekly pseudonymous opt-in competition verifies static answers in Postgres and only awards once per question per Cairo day. Not an official assessment or cheat-proof leaderboard.
+- AI generates extra vocabulary cloze questions from curated terms after the hard round is exhausted; it receives no student text or identifiers and has quota/fallback. Generated content is not ranked; grammar uses static fallback. Provider calls remain unverified live.
+- All vocabulary from every Ministry book and every textbook lesson remains to be manually indexed and reviewed; term-two content is not official.
+- Apply rank.sql and run seed-rank.mjs output as SQL on the intended project. Manager address is reserved, with NULL user_id until the owner confirms actual account and a privileged operator binds the verified UUID. Admin view only exposes aggregate stats.
+- Protected preview only until email round-trip, guardian consent, safety/privacy and curriculum review are completed.
+
+Owner activation: after owner signs up and confirms the intended email, a privileged operator verifies ownership and binds the reserved private admin_membership row to the matching auth.users.id. Do not enable admin by user-editable metadata or frontend email comparison.

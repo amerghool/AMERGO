@@ -6,8 +6,8 @@ export function mastery(attempts,track,total){let a=attempts.filter(x=>x.track==
 export function applyAttempt(state,question,ok,now=Date.now()){
  const key=question.id, old=state.cards[key]||{wins:0,interval:0};const wins=ok?old.wins+1:0;const intervals=[1,3,7,14,30];const interval=ok?intervals[Math.min(wins-1,4)]:0;
  const due=now+(ok?interval*86400000:10*60000);
- const before=state.attempts.some(a=>a.id===key&&a.ok);
- return {...state,attempts:[...state.attempts,{id:key,track:question.track,ok,at:now}].slice(-500),xp:state.xp+(ok&&!before?10:0),cards:{...state.cards,[key]:{wins,interval,due,track:question.track}},days:[...new Set([...state.days,new Date(now).toLocaleDateString('en-CA')])]};
+ const before=old.earned===true||state.attempts.some(a=>a.id===key&&a.ok)||old.wins>0;
+ return {...state,attempts:[...state.attempts,{id:key,track:question.track,ok,at:now}].slice(-500),xp:state.xp+(ok?(question.level===2?15:question.level===1?12:10):0),cards:{...state.cards,[key]:{wins,interval,due,track:question.track,earned:before||ok}},days:[...new Set([...state.days,new Date(now).toLocaleDateString('en-CA')])]};
 }
 export const fresh=()=>({xp:0,attempts:[],cards:{},days:[]});
 export const tracks=[{id:'words',name:'الكلمات',desc:'استمع، افهم، ثم اكتب من ذاكرتك',icon:'book',color:'purple'},{id:'verbs',name:'الأفعال',desc:'اكتشف الأفعال وتعلّم استخدامها',icon:'bolt',color:'blue'},{id:'grammar',name:'القواعد',desc:'كوّن جملة صحيحة خطوة بخطوة',icon:'puzzle',color:'gold'}];
