@@ -5,7 +5,8 @@
   "main": "app.js",
   "scripts": {
     "test": "node --test *.test.js",
-    "build": "esbuild account.js --bundle --format=esm --minify --outfile=account.bundle.js"
+    "build": "node build.mjs",
+    "start": "python3 -m http.server 8000 --directory dist"
   },
   "keywords": [],
   "author": "",
