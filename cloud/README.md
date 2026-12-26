@@ -1,0 +1,18 @@
+# AMERGO cloud accounts (staged)
+
+This folder is a separate cloud-account build. The current root learning preview is unchanged.
+
+## Run
+- Node.js 22+; `npm ci`, `npm test`, `npm run build`.
+- Serve this directory over HTTP, not file://. `python3 -m http.server 8000` is sufficient.
+- The bundled app requires an active, authorized Supabase project. Until configured it displays a blocking setup notice, not a mock login.
+- Set only the project URL and public publishable key in config.js. Never store a Groq or Supabase secret key in frontend code.
+- Apply schema.sql as a reviewed migration to the correct project after inspecting any existing tables. Set approved auth redirect URLs, email confirmation, password policy, appropriate signup rate limits and mail delivery. Do not enable anonymous login.
+- Verify two test users cannot read/write one another's row, anonymous requests cannot read it, session refresh works, password reset works, and progress syncs across devices. These require an active project.
+- The state column is untrusted self-reported practice progress; never use it for official marks, billing, or authorization. Server-graded curriculum/assessment tables are a separate future stage.
+- The UI asks users who are minors to use a parent's email with permission, but this is not verified consent. Before student launch, finalize appropriate parental-consent process, privacy notices, data retention, deletion and school controls. Do not collect microphone recordings here.
+
+## Verification
+10 Node tests pass (previous practice tests + sync ordering, conflict rejection and retry). SDK bundle builds successfully. No live database migration, authentication or cross-user RLS test has been run because the two connected projects were inactive and project selection is pending.
+
+The Groq API key previously shared in chat should be rotated; integrate the replacement as a server-only environment variable later.
