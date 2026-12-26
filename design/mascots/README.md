@@ -1,0 +1,4 @@
+# AMERO and GOGO
+Owner-approved visual direction: two original nonhuman stylized 3D mascots, purple palette #6D28D9, #4520A0, #17132E and white. No alteration to existing logo. AMERO = AI tutor; GOGO = adventure companion.
+
+Run `blender -b --python build_mascots.py -- .` to generate separate GLB models, editable Blender scene and preview PNG. Serve this folder with `python -m http.server 8000` and open preview.html. It implements a native WebGL2 preview with state controls and rotation, no external runtime dependency; speaking is a simulated animation, not an actual AI connection. Browser smoke test is in test_preview.py; initial test was blocked by missing Chromium executable. GLB validation and JavaScript syntax check passed. Rendered models are a first procedural interpretation, not an exact replication of approved concept; refine expression and geometry before production. Do not start curriculum or AI until owner approves 3D implementation.
