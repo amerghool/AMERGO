@@ -102,5 +102,6 @@ for root in (a,g):
     bpy.ops.export_scene.gltf(filepath=os.path.join(out,root.name+'.glb'),use_selection=True,export_format='GLB',export_apply=True)
     root.location=old
 # Keep editable scene and all object names.
+a.location=(-1.43,0,0); g.location=(1.55,0,0); bpy.context.view_layer.update()
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'AMERGO_Mascots.blend'))
 bpy.ops.render.render(write_still=True)
