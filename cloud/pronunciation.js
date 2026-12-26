@@ -21,3 +21,10 @@ export function deviceVoice(word,lang='en-GB'){
  if(lang==='ar-EG'&&!voice)return false;
  const u=new SpeechSynthesisUtterance(word);u.lang=lang;if(voice)u.voice=voice;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);return true;
 }
+export function speakCoach(text){
+ if(deviceVoice(text,'ar-EG'))return 'egyptian';
+ if(!globalThis.speechSynthesis||!globalThis.SpeechSynthesisUtterance)return 'unavailable';
+ const voice=speechSynthesis.getVoices().find(v=>/^ar(?:-|_)/i.test(v.lang));
+ if(!voice)return 'unavailable';
+ const u=new SpeechSynthesisUtterance(text);u.voice=voice;u.lang=voice.lang;u.rate=.88;speechSynthesis.cancel();speechSynthesis.speak(u);return 'arabic';
+}

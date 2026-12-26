@@ -1,9 +1,11 @@
+import {bindSoundControls} from './sfx.js';
 import {installApp} from './pwa.js';
 import {createClient} from '@supabase/supabase-js';
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './config.js';
 import {emptyState,validState,makeSync} from './sync.js';
 import './assets.js';
 const mount=document.querySelector('#app'),status=document.querySelector('#cloud-status');
+bindSoundControls(mount);
 let client,student=null,recovery=false,starting=false,sync=null;
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const logo='<div class="brand"><svg viewBox="0 0 256 256"><path fill="#6D28D9" d="M128 16 156 100 240 128 162 154 102 94Z"/><path fill="#4520A0" d="M16 128 94 102 154 162 128 240 100 156Z"/></svg><span>amer<span>go</span></span></div>';
