@@ -1,15 +1,15 @@
 import {playSystemVoice,stopSystemVoice,voiceLabel} from './system-voice.js';
-import {dialogues,replyTo,guidedOptions} from './conversation.js';
+import {dialogues,replyTo,guidedOptions,dialoguesFor} from './conversation.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let active=null;
 export function closeTutor(){if(active){stopSystemVoice()}if(active){active.closed=true;active.controller.abort();active.discard=true;clearTimeout(active.timer);if(active.rec?.state==='recording')active.rec.stop();active.stream?.getTracks().forEach(t=>t.stop());if(active.audio){active.audio.pause();URL.revokeObjectURL(active.audio.src)}active=null}}
-export function tutorMarkup(){return `<div class="screen amero-screen">
+export function tutorMarkup(grade=1){return `<div class="screen amero-screen">
 <section class="panel ai-panel amero-shell">
   <header class="ai-head"><img src="${esc(window.AMERGO_ASSETS?.amero||'')}" alt="أميرو"><div><h1>أميرو معاك!</h1><span class="ai-status" data-ai-status>جارٍ التحقق من الاتصال…</span></div></header>
   <nav class="amero-tabs" data-tutor-tabs hidden aria-label="نوع المحادثة"><button type="button" data-tutor-view="guided" aria-pressed="true">تدريب المحادثة</button><button type="button" data-tutor-view="free" aria-pressed="false">محادثة حرة</button></nav>
   <section class="guided-tutor" data-tutor-guided>
-    <h2>نتكلم إنجليزي؟</h2><p class="muted small">اختار موضوع وابدأ المحادثة مع أميرو.</p>
-    <div class="conversation-topics amero-topics">${dialogues.map(d=>`<button type="button" class="secondary" data-conversation="${esc(d.id)}" aria-pressed="false">${esc(d.title)}</button>`).join('')}</div>
+    <h2>${grade>=7?'English Conversation Lab':'نتكلم إنجليزي؟'}</h2><p class="muted small">${grade>=7?'تدرّب على المواقف اليومية والتعبير عن رأيك في محادثات مناسبة للإعدادي.':'اختار موضوع وابدأ المحادثة مع أميرو.'}</p>
+    <div class="conversation-topics amero-topics">${dialoguesFor(grade).map(d=>`<button type="button" class="secondary" data-conversation="${esc(d.id)}" aria-pressed="false">${esc(d.title)}</button>`).join('')}</div>
     <div class="guided-dialogue" data-guided-dialogue><div class="ai-bubble assistant en">Hello! How are you?</div></div>
     <div data-guided-feedback aria-live="polite"></div>
     <p class="small muted amero-privacy">يُرسَل اختيار التدريب فقط إلى AI، وليس نصك الشخصي.</p>
@@ -18,14 +18,14 @@ export function tutorMarkup(){return `<div class="screen amero-screen">
 </section></div>`}
 export function mountTutor(root,grade){
  closeTutor();const panel=root.querySelector('.ai-panel');if(!panel)return;
- let dialogue=dialogues[0],guidedSequence=0;
+ const topics=dialoguesFor(grade);let dialogue=topics[0],guidedSequence=0;
  const guided=panel.querySelector('[data-guided-dialogue]'),feedback=panel.querySelector('[data-guided-feedback]');
  function showDialogue(d){guidedSequence++;stopSystemVoice();dialogue=d;panel.querySelectorAll('[data-conversation]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.conversation===d.id)));guided.innerHTML='<div class="ai-bubble assistant en">'+esc(d.question)+'</div><button type="button" class="plain" data-guided-listen>🔊 اسمع السؤال</button><p class="small muted">'+esc(d.hint)+'</p><div class="conversation-topics">'+d.options.map(x=>'<button type="button" class="secondary en" data-guided-answer="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div><form data-guided-form class="ai-input"><input dir="ltr" maxlength="100" autocomplete="off" aria-label="ردك بالإنجليزية" placeholder="Type your answer…"><button class="primary" type="submit">إرسال</button></form>';feedback.textContent=''}
  async function guidedSpeak(t){const kind=await playSystemVoice(t,'en',{grade,token:window.AMERGO_CLOUD?.getToken});if(panel.isConnected&&active&&!active.closed&&kind==='unavailable')feedback.append(' · الصوت غير متاح الآن')}
  async function answer(t){
  const result=replyTo(dialogue.id,t),seq=++guidedSequence,topic=dialogue.id;
  stopSystemVoice();feedback.className=result.ok?'feedback good':'feedback bad';
- const renderReply=(text)=>{feedback.replaceChildren();const bubble=document.createElement('div');bubble.className='ai-bubble user en';bubble.textContent=String(t).slice(0,100);feedback.append(bubble);const reply=document.createElement('div');reply.className='ai-bubble assistant';reply.textContent=text;feedback.append(reply);if(result.ok){const b=document.createElement('button');b.className='plain';b.type='button';b.textContent='🔊 اسمع الرد';b.addEventListener('click',()=>guidedSpeak(text));feedback.append(b)}};
+ const renderReply=(text)=>{feedback.replaceChildren();const bubble=document.createElement('div');bubble.className='ai-bubble user en';bubble.textContent=String(t).slice(0,100);feedback.append(bubble);const reply=document.createElement('div');reply.className='ai-bubble assistant';reply.textContent=text;feedback.append(reply);if(result.ok){const b=document.createElement('button');b.className='plain';b.type='button';b.textContent='🔊 اسمع الرد';b.addEventListener('click',()=>guidedSpeak(text));feedback.append(b);const next=document.createElement('button');next.className='secondary';next.type='button';next.textContent='المحادثة التالية ←';next.addEventListener('click',()=>showDialogue(topics[(topics.indexOf(dialogue)+1)%topics.length]));feedback.append(next)}};
  renderReply(result.text);if(!result.ok)return;
  const norm=x=>String(x).toLowerCase().trim().replace(/[.!?]+$/,'').replace(/\s+/g,' ');
  const option=dialogue.options.findIndex(x=>norm(x)===norm(t));let text=result.text;

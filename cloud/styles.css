@@ -65,3 +65,36 @@ input,textarea,select{font-family:"Amergo Arabic","Amergo English",system-ui,san
 @keyframes amero-wave{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px) rotate(-3deg)}}
 @media(max-width:420px){.amero-shell{padding:15px;gap:14px}.amero-shell .ai-head img{width:68px;height:68px}.amero-shell .guided-dialogue{padding:10px}.amero-shell .ai-input input{flex-basis:100%}.amero-shell .ai-input button{flex:1}}
 @media(prefers-reduced-motion:reduce){.amero-shell .ai-head img{animation:none}}
+
+/* Age-specific learning spaces: bright explorer map / focused prep dashboard. */
+.journey-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.journey-node{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;min-height:64px;padding:12px;border:1px solid #e5daf7;background:white;border-radius:14px;text-align:start;color:#201634;font-weight:700}
+.journey-node span[dir=ltr]{text-align:left;min-width:0;overflow-wrap:anywhere}
+.journey-mark{display:grid;place-items:center;background:#efe5ff;color:#6525d6;width:34px;height:34px;border-radius:11px;font-weight:900}
+.journey-node.current{border:2px solid #6d28d9;box-shadow:0 3px 0 #dcc5ff}
+.journey-node.mastered .journey-mark{background:#d8f6e3;color:#167c49}
+.little .journey-grid,.junior .journey-grid{grid-template-columns:1fr}
+.little .journey-node,.junior .journey-node{min-height:76px;border:2px solid #e5d8fb;border-radius:24px;box-shadow:0 4px 0 #e5d8fb;padding:16px;background:#fff}
+.little .journey-node:nth-child(even),.junior .journey-node:nth-child(even){margin-inline-start:10%}
+.little .journey-node:nth-child(odd),.junior .journey-node:nth-child(odd){margin-inline-end:10%}
+.little .journey-mark,.junior .journey-mark{width:47px;height:47px;border-radius:50%;background:#6d28d9;color:white;border-bottom:4px solid #4a1698}
+.little .journey-node.current,.junior .journey-node.current{background:#f7edff;border-color:#6d28d9;box-shadow:0 4px 0 #6d28d9}
+.little .hero,.junior .hero{background:linear-gradient(125deg,#efe4ff 45%,#fff1cc);border:2px solid #e0c7ff;border-radius:30px}
+.little .hero .mascot,.junior .hero .mascot{animation:amero-wave 3.6s ease-in-out infinite}
+.little .main,.junior .main{background:#fdfaff}
+.little .primary,.junior .primary{border-radius:18px;font-size:17px}
+.advanced .main{background:#f5f4fa}
+.advanced .hero{background:#221541;color:#fff;border-radius:18px}
+.advanced .hero .label,.advanced .hero p{color:#e0d2ff}
+.advanced .hero .mascot{max-height:150px}
+.advanced .journey-node{border-radius:12px;min-height:60px}
+.advanced .journey-grid{gap:10px}
+.advanced .coach img{width:64px;max-height:64px}
+.advanced .journey-mark{border-radius:10px}
+.dictionary-dialog{border:1px solid #e2d6f8;border-radius:24px;padding:20px;width:min(94vw,580px);max-height:85dvh;overflow:auto;color:#211a32;box-shadow:0 18px 70px #25184155;background:#fff}
+.dictionary-dialog::backdrop{background:#19132e99}
+.dictionary-head{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.dictionary-head h2{margin:0}.dictionary-search{display:flex;gap:8px;margin:16px 0}.dictionary-search input{flex:1;min-width:0;border:1px solid #d8c9ef;border-radius:12px;padding:12px}
+.dictionary-word{display:flex;justify-content:space-between;align-items:center;gap:10px}.dictionary-word h3{font-size:28px;margin:8px 0;color:#5322ba;overflow-wrap:anywhere}.dictionary-meaning{font-size:18px;font-weight:800}.dictionary-ipa{color:#594b75;background:#f4effb;padding:12px;border-radius:12px}.dictionary-sense{border-bottom:1px solid #eee8f4;padding:8px 0}.dictionary-sense p{margin:5px 0}.dictionary-dialog a{color:#6328d4;text-decoration:underline}.dict-card-button{font-size:12px}
+@media(max-width:540px){.advanced .journey-grid{grid-template-columns:1fr}.dictionary-dialog{padding:16px}.little .journey-node,.junior .journey-node{padding:12px}}
+@media(prefers-reduced-motion:reduce){.little .hero .mascot,.junior .hero .mascot{animation:none}}
