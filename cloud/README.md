@@ -33,3 +33,9 @@ The Groq API key previously shared in chat should be rotated; integrate the repl
 - Protected preview only until email round-trip, guardian consent, safety/privacy and curriculum review are completed.
 
 Owner activation: after owner signs up and confirms the intended email, a privileged operator verifies ownership and binds the reserved private admin_membership row to the matching auth.users.id. Do not enable admin by user-editable metadata or frontend email comparison.
+
+## PWA / mastery update
+- Standalone manifest, generated 180/192/512 icons, service worker with offline notice; network required to open the account and sync. Never caches API or authenticated page responses. iOS/Android installation instructions provided.
+- Learn cards first, then staged mastery. Missed items replay at batch end until individually correct; scope challenge unlocks only once all its existing items have correct mastery state. User can exit without penalty. Progress page uses review card state, not just recent session count.
+- Licensed dictionary API pronunciation prefers UK when available, shows Commons source/license, with labeled browser synthesis fallback. Phrase coverage and speech voice availability vary by device. Egyptian encouragement uses reviewed phrases, optional device ar-EG voice, no misleading dialect fallback. Groq can select from vetted encouragement at milestones; no student identifiers or answers are sent.
+- Free-form voice conversation stays adult-test-only. Student launch remains pending real-device login/voice/installation, complete textbook coverage, and guardian/privacy review.

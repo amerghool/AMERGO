@@ -1,4 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {pilotQuestions as questions} from './units.js';
+import {practiceBank} from './practice.js';
 test('onboarding, practice, saved XP and age/term switching',async()=>{
  const events={}, storage=new Map(),app={innerHTML:'',addEventListener:(t,f)=>events[t]=f};
  const toast={classList:{add(){},remove(){}}};
@@ -18,5 +19,10 @@ test('onboarding, practice, saved XP and age/term switching',async()=>{
  assert.equal(saved().profiles['7-1'].xp,10);
  click({nav:'edit'});submit(1,2);assert.match(document.body.className,/little/);assert.match(app.innerHTML,/0 XP/);
  click({nav:'edit'});submit(7,1);assert.match(app.innerHTML,/10 XP/);
- click({nav:'tutor'});assert.match(app.innerHTML,/جارٍ التحقق من الاتصال/);
+ click({nav:'progress'});assert.match(app.innerHTML,/رحلة إتقانك/);assert.match(app.innerHTML,/إتقان المهارات/);
+ click({nav:'units'});click({learn:'verbs',unit:'1'});assert.match(app.innerHTML,/تعلّم الأفعال/);assert.match(app.innerHTML,/بطاقات التعلّم/);
+ click({start:'verbs',unit:'1'});const qs=practiceBank(7,1,1,'verbs').filter(q=>q.level===0).slice(0,12);
+ for(let i=0;i<qs.length;i++){const q=qs[i];click({answer:i===0?q.options.find(x=>x!==q.answer):q.answer});click({},'check');click({},'check')}
+ assert.match(app.innerHTML,/إعادة الخطأ/);assert.ok(app.innerHTML.includes(qs[0].word));click({answer:qs[0].answer});click({},'check');click({},'check');assert.match(app.innerHTML,/أتقنت الجولة/);
+ click({nav:'tutor'});assert.match(app.innerHTML,/جارٍ التحقق من الاتصال/);assert.match(app.innerHTML,/المحادثة الصوتية والنصية/);
 });
