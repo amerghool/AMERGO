@@ -1,0 +1,48 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AMERGO · Character Studio</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f7f5fc;color:#17132e;font:16px system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:32px 20px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}h1{font-size:clamp(24px,4vw,36px);margin:0}header span{font:bold 24px system-ui;color:#6d28d9}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px}article{background:#fff;border:1px solid #e9e2f8;border-radius:26px;overflow:hidden;padding:18px;box-shadow:0 10px 38px #4520a00a}h2{margin:6px 0 0}p{color:#625877;margin:8px 0 18px}canvas{display:block;width:100%;height:280px;touch-action:pan-y;background:radial-gradient(ellipse at 50% 76%,#ede9fe,#fff 64%);border-radius:18px;cursor:grab}.controls{display:flex;flex-wrap:wrap;gap:8px}button{background:#f0ebfa;color:#4520a0;font:inherit;font-weight:600;border:0;border-radius:13px;padding:10px 14px;cursor:pointer}button[aria-pressed=true]{background:#6d28d9;color:white}button:focus-visible{outline:3px solid #17132e;outline-offset:2px}.status{font-size:14px;margin:10px 0}.hint{font-size:13px}footer{font-size:13px;color:#625877;margin-top:24px}</style>
+<main><header><div><h1>استوديو الشخصيات</h1><p>معاينة المجسمات التفاعلية</p></div><span dir="ltr">amergo</span></header><div class="grid" id="grid"></div><footer>المجسمات حقيقية ثلاثية الأبعاد. وضع التحدث هنا محاكاة للحركة فقط، وليس اتصالًا بـ Groq.</footer></main>
+<script type="module">
+const states={idle:'هدوء',listening:'استماع',thinking:'تفكير',speaking:'تحدث',celebrate:'احتفال',sleep:'نوم'};
+const I=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+function mul(a,b){let r=Array(16).fill(0);for(let c=0;c<4;c++)for(let y=0;y<4;y++)for(let k=0;k<4;k++)r[c*4+y]+=a[k*4+y]*b[c*4+k];return r;}
+function trs(t=[0,0,0],q=[0,0,0,1],s=[1,1,1]){let [x,y,z,w]=q;return [(1-2*y*y-2*z*z)*s[0],(2*x*y+2*z*w)*s[0],(2*x*z-2*y*w)*s[0],0,(2*x*y-2*z*w)*s[1],(1-2*x*x-2*z*z)*s[1],(2*y*z+2*x*w)*s[1],0,(2*x*z+2*y*w)*s[2],(2*y*z-2*x*w)*s[2],(1-2*x*x-2*y*y)*s[2],0,...t,1];}
+const yaw=a=>[0,Math.sin(a/2),0,Math.cos(a/2)];
+function ortho(w,h){return [2/w,0,0,0,0,2/h,0,0,0,0,-.1,0,0,0,0,1]}
+async function readGLB(url){let b=await fetch(url);if(!b.ok)throw Error('Model not found');let ab=await b.arrayBuffer(),d=new DataView(ab);if(d.getUint32(0,true)!==0x46546c67)throw Error('Invalid GLB');let len=d.getUint32(12,true),json=JSON.parse(new TextDecoder().decode(new Uint8Array(ab,20,len)));return {json,bin:ab.slice(20+len+8)}}
+function shader(gl,type,source){let s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+async function setup(name,role){
+ let c=document.createElement('article');c.innerHTML='<canvas aria-label="مجسم '+name+'"></canvas><h2 dir="ltr">'+name+'</h2><p>'+role+'</p><div class="controls"></div><p class="status" role="status">جار تحميل المجسم…</p><p class="hint">اسحب يمينًا أو يسارًا لتدوير الشخصية.</p>';document.querySelector('#grid').append(c);
+ let canvas=c.querySelector('canvas'),status=c.querySelector('.status'),state='idle',angle=.12,drag=null;
+ for(const [s,label] of Object.entries(states)){let b=document.createElement('button');b.textContent=label;b.disabled=true;b.setAttribute('aria-pressed',s==='idle');b.onclick=()=>{state=s;status.textContent=label;c.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};c.querySelector('.controls').append(b)}
+ try{
+ let gl=canvas.getContext('webgl2',{alpha:true,antialias:true});if(!gl)throw Error('WebGL2 unavailable');let {json:j,bin}=await readGLB(name+'.glb');
+ let pr=gl.createProgram();gl.attachShader(pr,shader(gl,gl.VERTEX_SHADER,`#version 300 es
+ in vec3 pos;in vec3 norm;uniform mat4 model;uniform mat4 proj;out vec3 N;void main(){N=mat3(transpose(inverse(model)))*norm;gl_Position=proj*model*vec4(pos,1.);}`));
+ gl.attachShader(pr,shader(gl,gl.FRAGMENT_SHADER,`#version 300 es
+ precision mediump float;in vec3 N;uniform vec4 col;out vec4 color;void main(){vec3 n=normalize(N);float l=.53+.43*max(dot(n,normalize(vec3(-.4,.8,1.))),0.)+.10*max(dot(n,normalize(vec3(.9,.4,-.2))),0.);vec3 rgb=pow(clamp(col.rgb*l,0.,1.),vec3(1./2.2));color=vec4(rgb,1.);}`));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
+ const U=n=>gl.getUniformLocation(pr,n),A=n=>gl.getAttribLocation(pr,n),modelU=U('model'),projU=U('proj'),colorU=U('col');
+ const ncomp={SCALAR:1,VEC2:2,VEC3:3,VEC4:4},bytes={5121:1,5123:2,5125:4,5126:4};
+ function bindAccessor(idx,target){let a=j.accessors[idx],v=j.bufferViews[a.bufferView],buf=gl.createBuffer();gl.bindBuffer(target,buf);gl.bufferData(target,new Uint8Array(bin,v.byteOffset||0,v.byteLength),gl.STATIC_DRAW);return {a,v,buf}}
+ let meshes=j.meshes.map(m=>m.primitives.map(p=>{let vao=gl.createVertexArray();gl.bindVertexArray(vao);for(const [key,attr] of [['POSITION','pos'],['NORMAL','norm']]){let {a,v}=bindAccessor(p.attributes[key],gl.ARRAY_BUFFER);gl.enableVertexAttribArray(A(attr));gl.vertexAttribPointer(A(attr),ncomp[a.type],a.componentType,!!a.normalized,v.byteStride||0,a.byteOffset||0)}let {a}=bindAccessor(p.indices,gl.ELEMENT_ARRAY_BUFFER);gl.bindVertexArray(null);return {vao,count:a.count,type:a.componentType,offset:a.byteOffset||0,color:j.materials?.[p.material]?.pbrMetallicRoughness?.baseColorFactor||[1,1,1,1]}}));
+ gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
+ canvas.addEventListener('pointerdown',e=>{drag=e.clientX;canvas.setPointerCapture(e.pointerId)});
+ canvas.addEventListener('pointermove',e=>{if(drag!==null){angle+=(e.clientX-drag)*.009;drag=e.clientX}});canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
+ c.querySelectorAll('button').forEach(b=>b.disabled=false);status.textContent='هدوء';canvas.dataset.loaded='true';
+ let reduced=matchMedia('(prefers-reduced-motion: reduce)'),start=performance.now();
+ function frame(now){requestAnimationFrame(frame);if(document.hidden)return;let dt=(now-start)/1000,t=reduced.matches?0:dt;let dpr=Math.min(devicePixelRatio,1.6),w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h}gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ let size=name==='AMERO'?3.4:2.6;gl.uniformMatrix4fv(projU,false,ortho(size*w/h,size));
+ let jump=state==='celebrate'?Math.abs(Math.sin(t*7))*.22:Math.sin(t*2)*.025;
+ let root=mul(trs([0,-(name==='AMERO'?1.36:.95)+jump,-3],yaw(angle+(state==='thinking'?.12:0))),I());
+ function visit(i,parent){let n=j.nodes[i],sc=[...(n.scale||[1,1,1])],tr=[...(n.translation||[0,0,0])],nm=n.name||'';
+ if(/Eye_|Pupil_|Glint_/.test(nm)){let blink=state==='sleep'||(!reduced.matches&&t%5>4.85);if(blink)sc[1]*=.12}
+ if(nm.includes('_Mouth')){sc[1]*=state==='speaking'?.55+.45*Math.abs(Math.sin(t*12)):state==='thinking'?.55:1}
+ if(nm.includes('_Tongue')&&(state==='sleep'||state==='thinking'))sc[1]*=.12;
+ if(state==='celebrate'&&nm.includes('Arm_'))tr[1]+=.08*Math.sin(t*7);
+ let m=mul(parent,n.matrix||trs(tr,n.rotation,sc));if(n.mesh!==undefined)for(const p of meshes[n.mesh]){gl.uniformMatrix4fv(modelU,false,m);gl.uniform4fv(colorU,p.color);gl.bindVertexArray(p.vao);gl.drawElements(gl.TRIANGLES,p.count,p.type,p.offset)}
+ for(const child of n.children||[])visit(child,m)}
+ for(const i of j.scenes[j.scene||0].nodes)visit(i,root)}
+ requestAnimationFrame(frame);
+ }catch(e){status.textContent='تعذر عرض المجسم: '+e.message;canvas.dataset.loaded='false';console.error(e)}
+}
+setup('AMERO','المدرس الذكي');setup('GOGO','رفيق المغامرات');
+</script></html>
