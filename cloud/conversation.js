@@ -9,3 +9,10 @@ export function replyTo(id,answer){
  const d=dialogues.find(x=>x.id===id);if(!d)return null;
  return d.options.some(x=>norm(x)===norm(answer))?{ok:true,text:d.reply}:{ok:false,text:'جرّب واحد من الردود المقترحة، وبعدها اسمع النطق.'};
 }
+export const guidedReplies={
+ hello:['Nice to meet you!','That is a great way to answer in English.','Thanks for telling me. Have a lovely day!'],
+ school:['Great choice! Keep learning.','Wonderful! Learning new things is fun.','That subject sounds interesting.'],
+ food:['Of course. Enjoy your meal!','Certainly! That sounds delicious.','Here you are. Enjoy!'],
+ grammar:['Well done! You used the past simple.','That is a good past simple sentence.','Excellent! You described yesterday.']
+};
+export function guidedOptions(id,option){const d=dialogues.find(x=>x.id===id);return d&&Number.isInteger(option)&&option>=0&&option<d.options.length?guidedReplies[id]:null}

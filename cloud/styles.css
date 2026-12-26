@@ -31,3 +31,8 @@ input,textarea,select{font-family:"Amergo Arabic","Amergo English",system-ui,san
 .conversation-topics{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.guided-dialogue{display:grid;gap:10px}.guided-dialogue .ai-bubble{font-size:20px;font-weight:700}.guided-dialogue form{display:flex;gap:8px}.guided-dialogue input{min-width:0;flex:1;padding:12px;border:1px solid var(--line);border-radius:12px}.adult-tutor{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}.adult-tutor h2{margin-bottom:10px}
 
 .coach-voice-state{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:4px}.voice-toggle{padding:8px!important;min-width:40px;min-height:40px}.lesson-top .progress{min-width:30px}
+@keyframes answer-celebrate{0%{transform:scale(.96)}45%{transform:scale(1.035)}100%{transform:scale(1)}}
+@keyframes answer-retry{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.feedback.good{animation:answer-celebrate .38s ease-out;box-shadow:0 5px 0 #16864e36}.feedback.bad{animation:answer-retry .3s ease-out}
+.setting input[type=range]{width:135px;accent-color:var(--violet)}
+@media(prefers-reduced-motion:reduce){.feedback.good,.feedback.bad{animation:none}}body.reduce .feedback{animation:none}

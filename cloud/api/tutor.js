@@ -10,11 +10,13 @@ export async function handler(request,{env=process.env,fetcher=fetch,clientFacto
   const {data,error}=await client.auth.getUser(token);
   if(error||!data?.user||data.user.is_anonymous||!data.user.email_confirmed_at)return reply(401,{error:'يرجى تأكيد الحساب وتسجيل الدخول.'});
   const allowed=(env.AMERGO_AI_TEST_EMAILS||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
-  const enabled=env.AMERGO_AI_ENABLED==='true'&&!!env.GROQ_API_KEY&&allowed.includes(String(data.user.email||'').toLowerCase());
+  let adultAllowed=allowed.includes(String(data.user.email||'').toLowerCase());
+  if(!adultAllowed){const admin=await client.rpc('amergo_admin_summary');adultAllowed=!admin.error&&Number.isInteger(admin.data?.students)&&Number.isInteger(admin.data?.questions);}
+  const enabled=env.AMERGO_AI_ENABLED==='true'&&!!env.GROQ_API_KEY&&adultAllowed;
   const voice=enabled&&env.AMERGO_ENABLE_VOICE==='true';
   if(request.method==='GET')return reply(200,{enabled,voice,adultTestOnly:true});
   if(request.method!=='POST')return reply(405,{error:'طلب غير مدعوم.'});
-  if(!enabled)return reply(503,{error:'أميرو AI قيد الإعداد. لم يتم تفعيل مفتاح السيرفر.'});
+  if(!enabled)return reply(503,{error:'المحادثة الحرة متاحة لحسابات البالغين المصرح بها فقط أو الخدمة غير متاحة مؤقتًا.'});
   const declared=Number(request.headers.get('content-length')||0);
   if(declared>1500000)return reply(413,{error:'الملف كبير جدًا.'});
   const raw=await request.text();if(raw.length>1500000)return reply(413,{error:'الملف كبير جدًا.'});

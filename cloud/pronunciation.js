@@ -15,16 +15,16 @@ export async function lookupPronunciation(word,fetcher=fetch){
  const key=word.toLowerCase().trim();if(cache.has(key))return cache.get(key);
  try{const r=await fetcher('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(key),{signal:AbortSignal.timeout(6000)});if(!r.ok)return null;const rec=dictionaryRecord(await r.json());if(rec)cache.set(key,rec);return rec}catch{return null}
 }
-export function deviceVoice(word,lang='en-GB'){
+export function deviceVoice(word,lang='en-GB',volume=.85){
  if(!globalThis.speechSynthesis||!globalThis.SpeechSynthesisUtterance)return false;
  const voices=speechSynthesis.getVoices(),voice=voices.find(x=>x.lang.toLowerCase()===lang.toLowerCase());
  if(lang==='ar-EG'&&!voice)return false;
- const u=new SpeechSynthesisUtterance(word);u.lang=lang;if(voice)u.voice=voice;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);return true;
+ const u=new SpeechSynthesisUtterance(word);u.lang=lang;if(voice)u.voice=voice;u.rate=.85;u.volume=Math.max(0,Math.min(1,volume));speechSynthesis.cancel();speechSynthesis.speak(u);return true;
 }
-export function speakCoach(text){
- if(deviceVoice(text,'ar-EG'))return 'egyptian';
+export function speakCoach(text,volume=.85){
+ if(deviceVoice(text,'ar-EG',volume))return 'egyptian';
  if(!globalThis.speechSynthesis||!globalThis.SpeechSynthesisUtterance)return 'unavailable';
  const voice=speechSynthesis.getVoices().find(v=>/^ar(?:-|_)/i.test(v.lang));
  if(!voice)return 'unavailable';
- const u=new SpeechSynthesisUtterance(text);u.voice=voice;u.lang=voice.lang;u.rate=.88;speechSynthesis.cancel();speechSynthesis.speak(u);return 'arabic';
+ const u=new SpeechSynthesisUtterance(text);u.voice=voice;u.lang=voice.lang;u.rate=.88;u.volume=Math.max(0,Math.min(1,volume));speechSynthesis.cancel();speechSynthesis.speak(u);return 'arabic';
 }

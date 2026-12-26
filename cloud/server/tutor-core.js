@@ -16,7 +16,7 @@ export function validate(body){
  }
  if(body.action==='speech'){
   const text=typeof body.text==='string'?body.text.trim():'';
-  if(!text||text.length>500||!['en','ar'].includes(body.language))return null;
+  if(!text||text.length>200||!['en','ar'].includes(body.language))return null;
   return {action:'speech',text,language:body.language};
  }
  return null;

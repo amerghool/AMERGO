@@ -1,3 +1,4 @@
+import {tutorMarkup,mountTutor,closeTutor} from './tutor-ui.js';
 import {bindSoundControls} from './sfx.js';
 import {installApp} from './pwa.js';
 import {createClient} from '@supabase/supabase-js';
@@ -6,7 +7,7 @@ import {emptyState,validState,makeSync} from './sync.js';
 import './assets.js';
 const mount=document.querySelector('#app'),status=document.querySelector('#cloud-status');
 bindSoundControls(mount);
-let client,student=null,recovery=false,starting=false,sync=null;
+let client,student=null,recovery=false,starting=false,sync=null,adminStats=null;
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const logo='<div class="brand"><svg viewBox="0 0 256 256"><path fill="#6D28D9" d="M128 16 156 100 240 128 162 154 102 94Z"/><path fill="#4520A0" d="M16 128 94 102 154 162 128 240 100 156Z"/></svg><span>amer<span>go</span></span></div>';
 const redirect=()=>location.origin+location.pathname;
@@ -16,12 +17,12 @@ function show(mode='login',message=''){
 function notify(t){const e=document.querySelector('#auth-message');if(e)e.textContent=t}
 function syncStatus(s){status.hidden=false;status.dataset.state=s;status.querySelector('span').textContent=({saving:'جارٍ حفظ التقدم…',saved:'تم حفظ تقدمك',error:'تعذر الحفظ؛ حاول مجددًا',conflict:'تغير التقدم على جهاز آخر؛ أعد التحميل بعد مراجعة التغييرات'}[s]);status.querySelector('#sync-retry').hidden=s!=='error';status.querySelector('#sync-reload').hidden=s!=='conflict'}
 function adminView(stats){
- status.hidden=true;mount.innerHTML='<main class="admin-layout panel">'+logo+'<h1>لوحة مدير AMERGO</h1><p class="muted">مرحبًا مستر عامر · إدارة تجريبية</p><div class="tile-grid"><div class="panel"><h3>ملفات الطلاب</h3><div class="word">'+Number(stats.students)+'</div></div><div class="panel"><h3>مشتركو المنافسة</h3><div class="word">'+Number(stats.participants)+'</div></div><div class="panel"><h3>أسئلة الترتيب</h3><div class="word">'+Number(stats.questions)+'</div></div></div><p class="muted">54 وحدة للترم الأول · لا تُعرض أسماء أو عناوين بريد الطلاب. محتوى أصلي إضافي، وقيد المراجعة النهائية.</p><button class="secondary" id="admin-refresh">تحديث الإحصاءات</button> <button class="primary" id="logout-error">خروج</button></main>';
+ status.hidden=true;mount.innerHTML='<main class="admin-layout panel">'+logo+'<h1>لوحة مدير AMERGO</h1><p class="muted">مرحبًا مستر عامر</p><div class="tile-grid"><div class="panel"><h3>ملفات الطلاب</h3><div class="word">'+Number(stats.students)+'</div></div><div class="panel"><h3>مشتركو المنافسة</h3><div class="word">'+Number(stats.participants)+'</div></div><div class="panel"><h3>أسئلة الترتيب</h3><div class="word">'+Number(stats.questions)+'</div></div></div><p class="muted">54 وحدة للترم الأول · لا تُعرض أسماء أو عناوين بريد الطلاب. محتوى أصلي إضافي، وقيد المراجعة النهائية.</p><button class="primary" id="admin-tutor">اختبار أميرو AI والصوت</button> <button class="secondary" id="admin-refresh">تحديث الإحصاءات</button> <button class="primary" id="logout-error">خروج</button></main>';
 }
 async function open(user){
  if(starting||student)return;starting=true;
  try{
-  const admin=await client.rpc('amergo_admin_summary');if(!admin.error&&admin.data){student=user.id;adminView(admin.data);return}
+  const admin=await client.rpc('amergo_admin_summary');if(!admin.error&&admin.data){student=user.id;adminStats=admin.data;window.AMERGO_CLOUD={getToken:async()=>{const r=await client.auth.getSession();return r.data.session?.access_token??null}};adminView(admin.data);return}
   let {data,error}=await client.from('amergo_student_state').select('state,revision').eq('user_id',user.id).maybeSingle();
   if(error)throw error;
   if(!data){
@@ -42,7 +43,7 @@ async function open(user){
   await import('./app.js');syncStatus('saved');
  }catch{student=null;show('error','تعذر تحميل بيانات الطالب. لم يتم إنشاء تقدم محلي بديل.')}finally{starting=false}
 }
-mount.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.auth)show(b.dataset.auth);if(b.id==='reload'||b.id==='admin-refresh')location.reload();if(b.id==='install-app'){const msg=await installApp();alert(msg)}if(b.id==='logout-error'){await client.auth.signOut();location.reload()}});
+mount.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.auth)show(b.dataset.auth);if(b.id==='admin-tutor'&&adminStats){mount.innerHTML='<main class="admin-layout"><button class="secondary" id="admin-back">رجوع للوحة المدير</button>'+tutorMarkup()+'</main>';mountTutor(mount,6)}if(b.id==='admin-back'&&adminStats){closeTutor();adminView(adminStats)}if(b.id==='reload'||b.id==='admin-refresh')location.reload();if(b.id==='install-app'){const msg=await installApp();alert(msg)}if(b.id==='logout-error'){await client.auth.signOut();location.reload()}});
 mount.addEventListener('submit',async e=>{
  if(e.target.id!=='account-form')return;e.preventDefault();const f=e.target,d=new FormData(f),mode=f.dataset.mode,email=String(d.get('email')||'').trim(),password=String(d.get('password')||'');const btn=f.querySelector('button[type=submit]');btn.disabled=true;
  try{

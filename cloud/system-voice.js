@@ -1,0 +1,23 @@
+import {deviceVoice,speakCoach} from './pronunciation.js';
+let current=null,sequence=0;
+const cache=new Map();
+export function stopSystemVoice(){sequence++;if(current){current.pause();current=null}globalThis.speechSynthesis?.cancel()}
+export async function playSystemVoice(text,language,{grade=6,term=1,token=null,preferEgyptian=true,volume=.85}={}){
+ stopSystemVoice();const id=sequence;
+ if(language==='ar'&&preferEgyptian&&deviceVoice(text,'ar-EG',volume))return 'egyptian';
+ const key=language+':'+text;
+ if(token&&typeof Audio==='function'){
+  try{
+   let url=cache.get(key);
+   if(!url){const auth=await token();if(id!==sequence)return 'cancelled';if(auth){
+    const resp=await fetch('/api/voice',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth},body:JSON.stringify({text,language,grade,term}),signal:AbortSignal.timeout(18000)});
+    if(resp.ok){const blob=await resp.blob();if(blob.size>44&&blob.size<4194304){url=URL.createObjectURL(blob);if(cache.size>=24){const old=cache.keys().next().value;URL.revokeObjectURL(cache.get(old));cache.delete(old)}cache.set(key,url)}}
+   }}
+   if(id!==sequence)return 'cancelled';
+   if(url){current=new Audio(url);current.volume=Math.max(0,Math.min(1,volume));await current.play();return id===sequence?(language==='ar'?'groq-ar-sa':'groq-en'):'cancelled'}
+  }catch{}
+ }
+ if(id!==sequence)return 'cancelled';
+ return language==='ar'?speakCoach(text,volume):deviceVoice(text,'en-GB',volume)?'device-en':'unavailable';
+}
+export const voiceLabel=kind=>({egyptian:'صوت مصري من الجهاز','groq-ar-sa':'صوت Groq عربي (سعودي)','groq-en':'صوت Groq إنجليزي','device-en':'صوت إنجليزي من الجهاز',arabic:'صوت عربي بديل من الجهاز',unavailable:'الصوت غير متاح الآن',loading:'جارٍ تجهيز الصوت…'}[kind]||'');
