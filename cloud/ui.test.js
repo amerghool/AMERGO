@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {questions} from './engine.js';
+import test from 'node:test';import assert from 'node:assert/strict';import {pilotQuestions as questions} from './units.js';
 test('onboarding, practice, saved XP and age/term switching',async()=>{
  const events={}, storage=new Map(),app={innerHTML:'',addEventListener:(t,f)=>events[t]=f};
  const toast={classList:{add(){},remove(){}}};
@@ -12,7 +12,7 @@ test('onboarding, practice, saved XP and age/term switching',async()=>{
  const submit=(grade,term)=>events.submit({target:{id:'profile-form',values:{name:'عبد الله',grade:String(grade),term:String(term),goal:'5'}},preventDefault(){}});
  const click=(dataset={},id='')=>events.click({target:{closest:()=>({dataset,id,disabled:false})}});
  submit(7,1);assert.match(document.body.className,/advanced/);assert.match(app.innerHTML,/عبد الله/);
- click({start:'words'});let q=questions(7,'words')[0];click({answer:q.answer});click({},'check');
+ click({nav:'units'});assert.match(app.innerHTML,/Life in a Digital World/);assert.match(app.innerHTML,/Global Citizens/);click({start:'words'});let q=questions(7,'words')[0];click({answer:q.answer});click({},'check');
  assert.match(app.innerHTML,/إجابة صحيحة/);assert.match(app.innerHTML,/10 XP/);
  const saved=()=>JSON.parse(storage.get('amergo-preview-v1'));
  assert.equal(saved().profiles['7-1'].xp,10);

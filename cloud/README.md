@@ -16,3 +16,10 @@ This folder is a separate cloud-account build. The current root learning preview
 10 Node tests pass (previous practice tests + sync ordering, conflict rejection and retry). SDK bundle builds successfully. No live database migration, authentication or cross-user RLS test has been run because the two connected projects were inactive and project selection is pending.
 
 The Groq API key previously shared in chat should be rotated; integrate the replacement as a server-only environment variable later.
+
+### Ministry curriculum coverage (2026–2027)
+- Nine term-one source PDFs reviewed from the Ministry student-books library (primary and preparatory), 54 unit headings in `units.js`.
+- Original supplementary pilot: unit 1 for each grade, six word exercises, six verb exercises and three grammar exercises. Other units are explicitly index-only. No book content or PDF redistribution.
+- Term-two sources were not listed at review: generic practice is labeled as such, with no speculative official mapping.
+- New pilot IDs are grade/term/unit-specific. Prior practice history and XP are preserved, but are excluded from current unit mastery and review.
+- Publishing for children remains pending content review, consent/privacy, and live account/AI verification.
