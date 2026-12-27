@@ -2,6 +2,7 @@ import {recordedClip} from './recorded-coach.js';
 import {deviceVoice,speakCoach} from './pronunciation.js';
 let current=null,sequence=0;
 const cache=new Map();
+export function systemVoicePlaying(){return !!(current&&!current.paused&&!current.ended)||!!globalThis.speechSynthesis?.speaking}
 export function stopSystemVoice(){sequence++;if(current){current.pause();current=null}globalThis.speechSynthesis?.cancel()}
 export async function playSystemVoice(text,language,{grade=6,term=1,token=null,preferEgyptian=true,volume=.85}={}){
  stopSystemVoice();const id=sequence;
