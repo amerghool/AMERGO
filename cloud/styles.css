@@ -186,3 +186,93 @@ body,.advanced .main,.little .main,.junior .main{background:var(--go-canvas)}
 .go-dashboard .go-hero .go-cta:hover{background:#ffae67;color:#172b49}
 .go-dashboard .go-hero .go-cta:active{box-shadow:none}
 @media(min-width:1101px){.go-mascot-stage .mascot{max-height:250px;width:112%}}
+
+/* Mobile navigation: five touch-first destinations, with the AI mentor centered. */
+@media(max-width:690px){
+ .mobile-nav{position:fixed;inset-inline:8px;bottom:calc(7px + env(safe-area-inset-bottom,0px));width:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 5px;border:1px solid #cfe0f8;border-radius:23px;background:#fff;box-shadow:0 6px 24px #123b7d25;align-items:stretch;z-index:20}
+ .mobile-nav button{position:relative;min-width:0;min-height:54px;padding:5px 2px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;border-radius:15px;font-weight:700;color:#536684;background:transparent}
+ .mobile-nav button svg{width:23px;height:23px;flex:none}
+ .mobile-nav button span{font-size:10px;font-weight:700;line-height:1.4;max-width:100%;white-space:nowrap}
+ .mobile-nav button.active{background:#eaf2ff;color:#063fc0}
+ .mobile-nav button.active::after{content:"";position:absolute;top:3px;left:50%;transform:translateX(-50%);width:15px;height:3px;border-radius:4px;background:#063fc0}
+ .mobile-nav button.nav-amero{background:#063fc0;color:#fff;border-radius:18px;box-shadow:0 3px 0 #133b8e}
+ .mobile-nav button.nav-amero.active{background:#ff892f;color:#152747;box-shadow:0 3px 0 #b65111}
+ .mobile-nav button.nav-amero.active::after{background:#152747}
+ .main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+ .lesson-actions{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+ #toast{bottom:calc(91px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:350px){.mobile-nav{inset-inline:5px;padding-inline:3px;border-radius:19px}.mobile-nav button span{font-size:10px}.mobile-nav button svg{width:21px;height:21px}}
+
+/* Small-screen QA: keep RTL text and actions contained, readable and touchable. */
+.main{align-self:start}
+.track-detail,.learn-card>div,.profile-side>div,.setting>label,.unit-entry summary>span:first-child,.study-composer textarea{min-width:0;overflow-wrap:anywhere}
+.learn-card strong,.learn-card p,.journey-copy,.rank-row>span,.study-message{overflow-wrap:anywhere}
+.dictionary-head [data-dict-close]{display:grid;place-items:center;min-width:44px;min-height:44px;flex:none;border-radius:14px;background:#edf4ff}
+.dictionary-search input{width:0;min-width:0;font-size:16px}
+.dictionary-search button{flex:none;min-height:44px}
+@media(max-width:690px){
+ .main{min-width:0;max-width:100%;width:100%;margin:0}
+ .shell,.stack,.content-grid,.go-main,.go-side,.panel,.screen{min-width:0;max-width:100%}
+ .go-dashboard .section-head>div,.section-head>div{min-width:0}
+ .section-head .plain,.section-head .secondary{flex:none;max-width:45%;white-space:normal;font-size:12px}
+ .setting{flex-wrap:wrap;gap:10px;align-items:center}
+ .setting>label,.setting>span{flex:1 1 135px}
+ .setting input[type=range]{width:clamp(100px,35vw,135px);flex:none}
+ .setting .secondary{flex:1 1 80px;padding:10px 8px;font-size:12px;min-height:44px}
+ .learn-card{flex-wrap:wrap;padding:13px;gap:9px}
+ .learn-card>div{flex:1 1 calc(100% - 65px);min-width:0}
+ .learn-card .secondary{min-width:44px;min-height:44px;padding:8px}
+ .learn-card .dict-card-button{flex-basis:100%;text-align:start;padding:7px;min-height:40px}
+ .lesson-top{flex-wrap:wrap;gap:7px}
+ .lesson-top .progress{flex:1 1 75px;min-width:35px}
+ .lesson-top .difficulty{font-size:11px;padding:6px}
+ .lesson-top .exit,.lesson-top .voice-toggle{width:44px;min-width:44px;height:44px;min-height:44px}
+ .lesson-actions{position:static;bottom:auto;margin-top:16px;flex-wrap:wrap;gap:10px}
+ .lesson-actions .primary{flex:1 1 145px;min-height:48px}
+ .lesson-actions>span{flex:1 1 95px}
+ .choice{min-height:58px}
+ .study-composer textarea{font-size:16px}
+ .study-composer button{min-height:44px}
+ .study-suggestions button,.amero-tabs button,.amero-topics button{min-height:44px}
+ .go-quick .quick-actions button{min-height:78px}
+ .profile-panel button,.learn-hero button,.unit-entry button,.go-dashboard .plain,.dictionary-word button{min-height:44px}
+ .account-card .brand svg,.onboard-form .brand svg{max-width:100%;height:auto}
+ .account-card,.onboard-form{min-width:0}
+ .form input,.form select{min-width:0;font-size:16px}
+ .form .fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .dictionary-dialog{width:calc(100% - 20px);max-width:580px;max-height:calc(100dvh - 36px);padding:14px}
+ .dictionary-word{gap:8px}.dictionary-word h3{min-width:0;overflow-wrap:anywhere;font-size:24px}
+}
+@media(max-width:480px){
+ .go-skills .track-list{grid-template-columns:1fr}
+ .go-skills .track{min-height:79px;flex-direction:row;align-items:center;padding:13px;gap:12px}
+ .go-skills .track-icon{width:46px;height:46px}
+ .go-skills .track-detail h3{font-size:16px}
+ .go-skills .track-detail p{font-size:12px;line-height:1.6}
+ .go-skills .track-num{position:static;font-size:12px;flex:none}
+ .go-dashboard .panel{padding:15px}
+ .go-hero h1{overflow-wrap:anywhere}
+ .learn-grid{grid-template-columns:minmax(0,1fr)}
+ .study-composer{gap:6px}
+ .study-composer textarea{padding:7px}
+}
+@media(max-width:350px){
+ .main{padding-inline:10px}
+ .top .stats{gap:4px}
+ .top .stat{padding:7px 6px}
+ .go-dashboard .go-hero{padding:14px;grid-template-columns:minmax(0,1.5fr) minmax(70px,.65fr)}
+ .go-hero h1{font-size:22px}
+ .go-hero .label{font-size:10px;padding:4px 8px}
+ .go-mascot-stage{min-height:118px}
+ .go-mascot-stage .orbit{width:100%}
+ .go-mascot-stage .orbit-two{width:78%}
+ .go-mascot-stage .planet{width:22px;height:22px}
+ .go-mascot-stage .mascot{max-height:122px}
+ .form .fields{grid-template-columns:1fr}
+ .lesson .coach img{width:60px;height:60px}
+ .lesson .bubble{padding:10px;max-width:calc(100% - 66px)}
+ .amero-shell{padding:13px}
+ .amero-shell .ai-head img{width:56px;height:56px}
+ .amero-shell .amero-tabs button{min-width:0}
+}

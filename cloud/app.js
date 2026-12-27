@@ -29,7 +29,11 @@ const icon=(n,s=24)=>{const p={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v
 
 const img=(n,cls='')=>'<img class="'+cls+'" src="'+(window.AMERGO_ASSETS?.[n]||n+'.png')+'" alt="'+(n==='amero'?'أميرو':'جوجو')+'">';
 const navs=[['home','home','الرئيسية'],['units','map','المنهج'],['review','repeat','المراجعة'],['progress','star','تقدمي'],['tutor','mic','أميرو AI'],['profile','user','حسابي']];
-const navigation=(m=false)=>'<nav class="'+(m?'mobile-nav':'nav')+'" aria-label="التنقل">'+navs.map(([r,i,l])=>'<button class="'+(route===r?'active':'')+'" data-nav="'+r+'" '+(route===r?'aria-current="page"':'')+'>'+icon(i)+'<span>'+l+'</span></button>').join('')+'</nav>';
+const navigation=(m=false)=>{
+ const mobileOrder=['home','units','tutor','progress','profile'],items=m?mobileOrder.map(id=>navs.find(n=>n[0]===id)):navs;
+ const current=m?({learn:'units',lesson:'units',review:'home',rank:'progress'}[route]||route):route;
+ return '<nav class="'+(m?'mobile-nav':'nav')+'" aria-label="التنقل">'+items.map(([r,i,l])=>'<button class="'+(current===r?'active ':'')+(m&&r==='tutor'?'nav-amero':'')+'" data-nav="'+r+'" '+(current===r?'aria-current="'+(route===r?'page':'location')+'"':'')+'>'+icon(i)+'<span>'+(m&&r==='tutor'?'أميرو':l)+'</span></button>').join('')+'</nav>';
+};
 const bar=p=>'<span class="progress" role="progressbar" aria-valuenow="'+p+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+p+'%"></i></span>';
 function toast(t){let el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2500)}
 function go(r){closeTutor();clearTimeout(coachTimer);stopSystemVoice();pronSeq++;pronAudio?.pause();route=r;lesson=null;render();window.scrollTo(0,0)}
