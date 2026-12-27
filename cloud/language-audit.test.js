@@ -8,7 +8,7 @@ test('Both terms: answers, language, listening clues and choice consistency',()=
    assert.ok(q.answer?.trim(),q.id);
    if(q.type==='typing'){
     assert.doesNotMatch(q.answer,/[ء-ي]/,q.id);
-    assert.notEqual(q.audio,q.answer,q.id);
+    if(q.id.endsWith('-spell')){assert.equal(q.audio,q.answer,q.id);assert.match(q.prompt,/استمع/);assert.notEqual(q.word,q.answer,q.id)}else assert.notEqual(q.audio,q.answer,q.id);
     assert.doesNotMatch(q.prompt,/اختر/,q.id);
    }
    if(q.type==='choice'){

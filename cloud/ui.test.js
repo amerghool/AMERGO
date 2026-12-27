@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {pilotQuestions as questions} from './units.js';
-import {practiceBank} from './practice.js';
+import {practiceBank,scopeBank,round} from './practice.js';
 test('onboarding, practice, saved XP and age/term switching',async()=>{
  const events={}, storage=new Map(),app={innerHTML:'',addEventListener:(t,f)=>events[t]=f};
  const toast={classList:{add(){},remove(){}}};
@@ -12,7 +12,7 @@ test('onboarding, practice, saved XP and age/term switching',async()=>{
  assert.match(app.innerHTML,/profile-form/);assert.doesNotMatch(app.innerHTML,/name="goal"|هدفك اليومي/);
  const submit=(grade,term)=>events.submit({target:{id:'profile-form',values:{name:'عبد الله',grade:String(grade),term:String(term)}},preventDefault(){}});
  const click=(dataset={},id='')=>events.click({target:{closest:()=>({dataset,id,disabled:false})}});
- submit(7,1);assert.match(document.body.className,/advanced/);assert.match(app.innerHTML,/عبد الله/);assert.match(app.innerHTML,/إنجازك اليوم/);assert.doesNotMatch(app.innerHTML,/هدف اليوم/);
+ submit(7,1);assert.match(document.body.className,/advanced/);assert.match(app.innerHTML,/عبد الله/);assert.match(app.innerHTML,/رحلتك مع AMERGO/);assert.match(app.innerHTML,/Unit Review/);assert.doesNotMatch(app.innerHTML,/اكتشف مهاراتك|مسار الإتقان/);assert.doesNotMatch(app.innerHTML,/هدف اليوم/);
  click({nav:'units'});assert.match(app.innerHTML,/Life in a Digital World/);assert.match(app.innerHTML,/Global Citizens/);click({start:'words'});let q=questions(7,'words')[0];click({answer:q.answer});click({},'check');
  assert.match(app.innerHTML,/إجابة صحيحة/);assert.match(app.innerHTML,/10 XP/);
  const saved=()=>JSON.parse(storage.get('amergo-preview-v1'));
@@ -24,5 +24,20 @@ test('onboarding, practice, saved XP and age/term switching',async()=>{
  click({start:'verbs',unit:'1'});const qs=practiceBank(7,1,1,'verbs').filter(q=>q.level===0).slice(0,12);
  for(let i=0;i<qs.length;i++){const q=qs[i];click({answer:i===0?q.options.find(x=>x!==q.answer):q.answer});click({},'check');click({},'check')}
  assert.match(app.innerHTML,/إعادة الخطأ/);assert.ok(app.innerHTML.includes(qs[0].word));click({answer:qs[0].answer});click({},'check');click({},'check');assert.match(app.innerHTML,/أتقنت الجولة/);
+ click({nav:'home'});click({maze:'1',unit:'1'});
+ const path=[20],visited=new Set(path)
+ click({answer:'invalid'});click({},'check');assert.match(app.innerHTML,/جرّب تاني/);click({},'check')
+ for(let i=0;i<55&&path.at(-1)!==4;i++){
+  if(app.innerHTML.includes('id="check"')){
+   const q=round(saved().profiles['7-1'],scopeBank(7,1,1)).qs[0]
+   click({answer:q.answer});click({},'check')
+   assert.match(app.innerHTML,/اختار خطوتك/)
+  }
+  const options=[...app.innerHTML.matchAll(/data-move="(\d+)" +aria-label/g)].map(m=>Number(m[1]))
+  let target=options.find(x=>!visited.has(x))
+  if(target===undefined){path.pop();target=path.at(-1)}else{path.push(target);visited.add(target)}
+  assert.ok(options.includes(target));click({move:String(target)})
+ }
+ assert.match(app.innerHTML,/وصلت للكنز/);click({},'continue-practice');assert.match(app.innerHTML,/تحدي المتاهة/)
  click({nav:'tutor'});assert.match(app.innerHTML,/جارٍ التحقق من الاتصال/);assert.match(app.innerHTML,/محادثة AI حرة/);assert.match(app.innerHTML,/data-tutor-free hidden/);assert.match(app.innerHTML,/data-tutor-tabs/);assert.match(app.innerHTML,/data-study-chat/);assert.match(app.innerHTML,/data-tutor-guided hidden/);assert.match(app.innerHTML,/data-tutor-guided/);assert.match(app.innerHTML,/Hello! How are you/);
 });
