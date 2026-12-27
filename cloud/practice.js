@@ -6,7 +6,21 @@ export const todayKey=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cair
 const uniq=a=>[...new Set(a)];
 const mixOptions=(answer,others)=>[answer,...uniq(others).filter(x=>x!==answer).slice(0,3)];
 export function practiceBank(grade,term,unit,track){
- if(term!==1)return demo(grade,track).flatMap(q=>q.type==='choice'?[{...q,level:0,unit:0},{...q,id:q.id+'-med',type:'typing',level:1,unit:0,options:null},{...q,id:q.id+'-hard',type:'typing',level:2,unit:0,options:null}]:[{...q,level:2,unit:0}]);
+ if(term!==1){
+  const bank=demo(grade,track);
+  return bank.flatMap(q=>{
+   if(q.type!=='choice')return [{...q,level:2,unit:0,audio:q.audio===q.answer?null:q.audio}];
+   const easy={...q,level:0,unit:0};
+   if(track==='words'){
+    const reverse={...easy,word:q.answer,answer:q.word,audio:null};
+    const options=mixOptions(q.word,bank.filter(x=>x.type==='choice').map(x=>x.word));
+    return [easy,{...reverse,id:q.id+'-med',level:1,prompt:'اختر الكلمة بالإنجليزية',options},
+      {...reverse,id:q.id+'-hard',level:2,type:'typing',prompt:'اكتب الكلمة بالإنجليزية من ذاكرتك',options:null}];
+   }
+   const written={...easy,type:'typing',options:null,prompt:track==='verbs'?'اكتب التصريف الثاني (Past Simple)':'اكتب الجزء الناقص بالإنجليزية'};
+   return [easy,{...written,id:q.id+'-med',level:1},{...written,id:q.id+'-hard',level:2}];
+  });
+ }
  const original=unitQuestions(grade,track,unit);
  if(track==='grammar')return original.flatMap(q=>[
   {...q,unit,level:0},

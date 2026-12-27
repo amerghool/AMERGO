@@ -276,3 +276,13 @@ body,.advanced .main,.little .main,.junior .main{background:var(--go-canvas)}
  .amero-shell .ai-head img{width:56px;height:56px}
  .amero-shell .amero-tabs button{min-width:0}
 }
+
+.lesson .feedback{line-height:1.75;overflow-wrap:anywhere;scroll-margin-block:16px 145px;text-align:start}
+.lesson .feedback strong,.finish-phrase{font-size:1.1rem;font-weight:800}
+.lesson .feedback bdi{display:inline-block;max-width:100%;padding:0 8px;background:#ffffffbf;border-radius:8px;color:#17345a}
+.lesson .retry-note{margin-top:8px;border-top:1px solid currentColor;padding-top:6px;font-weight:700}
+.lesson .choice:focus-visible,.lesson button:focus-visible,.dictionary-dialog button:focus-visible{outline:3px solid #135acc;outline-offset:3px}
+.lesson .choice,.lesson .word,.finish-phrase{overflow-wrap:anywhere}
+.finish-phrase{color:#164eb0;margin-block:10px}
+.dictionary-dialog [data-dict-word]{margin:4px;min-height:44px;max-width:95%;overflow-wrap:anywhere}
+@media(max-width:420px){.lesson-actions #check{flex-basis:100%}.lesson .feedback{font-size:1rem}.lesson .replay-coach{min-height:44px}}
