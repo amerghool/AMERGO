@@ -1,3 +1,4 @@
+import {playParts} from './play-parts.js'
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function studyChatMarkup(){return `<section class="study-chat" data-study-chat>
  <div class="chat-welcome"><h2>اسأل أميرو</h2><p class="muted">اكتب بالعربي أو الإنجليزي، وأميرو يشرح لك ويتمرن معاك.</p></div>
@@ -27,7 +28,7 @@ export function mountStudyChat(panel,grade,token){
    if(closed)return;history=[...next,{role:'assistant',content:body.text}].slice(-8);const message=add('assistant',body.text);show('');
    if(body.audio){
     const b=document.createElement('button');b.type='button';b.className='plain';b.textContent='اسمع الرد'
-    b.onclick=()=>{player?.pause();player=new Audio('data:'+(body.mime==='audio/mpeg'?'audio/mpeg':'audio/wav')+';base64,'+body.audio);player.play().catch(()=>show('اضغط اسمع الرد لتشغيل الصوت'))}
+    b.onclick=()=>{player?.pause();player=new Audio();playParts(player,body,()=>show('اضغط اسمع الرد لتشغيل الصوت')).catch(()=>show("اضغط اسمع الرد لتشغيل الصوت"))}
     message.append(b);if($('[data-say]').checked)b.click()
    }else if($('[data-say]')?.checked)show('الصوت المصري غير متاح الآن. الرد مكتوب فوق.')
  

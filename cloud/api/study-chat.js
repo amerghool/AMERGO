@@ -1,3 +1,4 @@
+import {phrases} from '../server/phrases.js';
 import {edgeReply} from '../server/edge.js';
 import {createClient} from '@supabase/supabase-js';
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from '../config.js';
@@ -55,15 +56,21 @@ export async function handler(req,{env=process.env,fetcher=fetch,clientFactory=c
   const audio=await edgeReply(reply,env,fetcher)
   if(audio)return json(200,audio)
  }
- if((id!==null||input.readAloud===true)&&env.AMERGO_ENABLE_VOICE==='true'&&reply.length<=200){
+ if((id!==null||input.readAloud===true)&&env.AMERGO_ENABLE_VOICE==='true'){
   const ar=/[ء-ي]/.test(reply)
   const voice=(ar?['aisha','abdullah','sultan','noura','lulwa','fahad']:['troy','daniel','austin','hannah','diana','autumn'])[id??5]
   try{
-   const speech=await fetcher('https://api.groq.com/openai/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+env.GROQ_API_KEY},body:JSON.stringify({model:ar?'canopylabs/orpheus-arabic-saudi':'canopylabs/orpheus-v1-english',input:reply,voice,response_format:'wav'}),signal:AbortSignal.timeout(5500)})
-   if(speech.ok){
-    const wav=Buffer.from(await speech.arrayBuffer())
-    if(wav.length<2000000&&wav.length>44&&wav.toString('ascii',0,4)==='RIFF')return json(200,{text:reply,audio:wav.toString('base64'),voice})
+   const parts=[], signal=AbortSignal.timeout(9500)
+   let size=0
+   for(const phrase of phrases(reply)){
+   const speech=await fetcher('https://api.groq.com/openai/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+env.GROQ_API_KEY},body:JSON.stringify({model:ar?'canopylabs/orpheus-arabic-saudi':'canopylabs/orpheus-v1-english',input:phrase,voice,response_format:'wav'}),signal})
+   if(!speech.ok)throw Error('speech')
+   const wav=Buffer.from(await speech.arrayBuffer())
+   size+=wav.length
+   if(size>3000000||wav.length<=44||wav.toString('ascii',0,4)!=='RIFF')throw Error('audio')
+   parts.push(wav.toString('base64'))
    }
+   return json(200,{text:reply,audio:parts[0],continuation:parts.slice(1),voice})
   }catch{}
  }
  return json(200,{text:reply});

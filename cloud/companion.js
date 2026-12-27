@@ -1,3 +1,4 @@
+import {playParts} from './play-parts.js'
 import {motion,stopMotion} from './lips.js';
 import {capture} from './capture.js'
 export const pals=['فِنّو','موج','برق','طيّار','جوجو','أميرو']
@@ -25,7 +26,7 @@ export function companion(i,face,grade,cloud,q,volume){
    const d=await res.json();if(!res.ok||!d.text)throw Error(d.error||"تعذّر الرد دلوقتي")
    line=d.text
    if(q&&[q.answer,...(q.options||[])].some(a=>a&&new RegExp('(^|[^a-zء-ي])'+String(a).toLowerCase().replace(/[^a-zء-ي0-9 ]/g,'.')+'($|[^a-zء-ي])').test(line.toLowerCase())))line=hints[i]
-   if(d.audio&&line===d.text)clip='data:'+(d.mime==='audio/mpeg'?'audio/mpeg':'audio/wav')+';base64,'+d.audio;history.push(turn,{role:"assistant",content:line})
+   if(d.audio&&line===d.text)clip=d;history.push(turn,{role:"assistant",content:line})
    }catch(e){offline=true;issue=e.message?.match(/[ء-ي]/)?e.message:'تعذّر الاتصال بالمساعد'
    if(!q)line='جرّب تسألني تاني بعد شوية.'
   }
@@ -35,13 +36,13 @@ export function companion(i,face,grade,cloud,q,volume){
   replay.hidden=!clip
   replay.onclick=async()=>{
    live=false;disconnect();stop();window.speechSynthesis?.cancel()
-   const audio=player=new Audio(clip);audio.volume=volume
-   try{await audio.play();if(player===audio)motion(audio,'.speaker')}catch{status.textContent=line+' · اتأكد من إعدادات الصوت'}
+   const audio=player=new Audio();audio.volume=volume
+   try{await playParts(audio,clip,()=>{if(player===audio){dialog.classList.remove('talking');status.textContent=line+' · اضغط لإعادة الصوت'}});if(player===audio)motion(audio,'.speaker')}catch{status.textContent=line+' · اتأكد من إعدادات الصوت'}
   }
   if(clip&&typeof Audio==='function'){
-   const audio=player=new Audio(clip);audio.volume=volume
+   const audio=player=new Audio();audio.volume=volume
    audio.onended=()=>{if(player!==audio)return;dialog.classList.remove('talking');player=null;if(live&&dialog.open)listen()}
-   try{await audio.play();if(player===audio){motion(audio,'.speaker');dialog.classList.add('talking')};return}catch{if(player!==audio)return;player=null}
+   try{await playParts(audio,clip,()=>{if(player===audio){dialog.classList.remove('talking');status.textContent=line+' · اضغط لإعادة الصوت'}});if(player===audio){motion(audio,'.speaker');dialog.classList.add('talking')};return}catch{if(player!==audio)return;player=null}
   }
   const synth=window.speechSynthesis;if(!synth){status.textContent+=' · الرد الصوتي غير مدعوم';if(live)listen();return}
   synth.cancel();utter=new SpeechSynthesisUtterance(line);utter.lang=/[ء-ي]/.test(line)?'ar-EG':'en-US'
