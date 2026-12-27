@@ -12,3 +12,8 @@ test('the script link never crosses terms',()=>{
  assert.equal(bookAudio({grade,term:2},{unit,n:2},b),'')
  }
 })
+test('all six success voices have distinct bundled audio',()=>{
+ const samples=[...cheersList,'صح كده!'].map(recordedClip)
+ assert.equal(new Set(samples).size,6)
+ for(const sample of samples)assert.ok(sample?.length>5000)
+})

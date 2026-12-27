@@ -1,5 +1,7 @@
+import duo from './coach-audio/duo.json' with {type:'json'};
+export const duoLines=Object.keys(duo);
 import cheers from './coach-audio/friends.json' with {type:'json'};
-export const cheersList=[...Object.keys(cheers),'الله ينور عليك!'];
+export const cheersList=[...Object.keys(cheers),duoLines[1]];
 import maze from './coach-audio/maze.json' with {type:'json'};
 // Licensed character speech generated once in ElevenLabs; bundled clips, no runtime provider calls.
 import start1 from './coach-audio/start-1.json' with {type:'json'};
@@ -15,6 +17,7 @@ const take2={...start2,...correct2,...wrong2,...done2};
 const lastTake=new Map();
 export const recordedTexts=Object.keys(take1);
 export function recordedClip(text){
+ if(Object.hasOwn(duo,text))return 'data:audio/mpeg;base64,'+duo[text];
  if(Object.hasOwn(cheers,text))return "data:audio/mpeg;base64,"+cheers[text];
  const path=text==="برافو! اختار طريقك.";if(!path&&!Object.hasOwn(take1,text))return null;
  const n=lastTake.has(text)?1-lastTake.get(text):Math.random()<.5?0:1;

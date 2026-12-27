@@ -26,7 +26,8 @@ export async function handler(req,{env=process.env,fetcher=fetch,clientFactory=c
   const bytes=await req.arrayBuffer()
   if(!bytes.byteLength||bytes.byteLength>1048576)return json(413,{error:'راجع مدة التسجيل'})
   const quota=await c.rpc('amergo_take_ai_quota')
-  if(quota.error||quota.data!==true)return json(429,{error:'الصوت غير متاح مؤقتًا. اكتب سؤالك.'})
+  if(quota.error)return json(503,{error:'تعذر التحقق من رصيد الصوت. اكتب سؤالك.'})
+  if(quota.data!==true)return json(429,{error:'خلصت حصة تحويل الصوت النهارده. استخدم إملاء الكيبورد أو اكتب سؤالك.'})
   const form=new FormData()
   form.set('model','whisper-large-v3-turbo')
   form.set('language',req.headers.get('x-language')==='en'?'en':'ar')
@@ -64,3 +65,4 @@ export async function handler(req,{env=process.env,fetcher=fetch,clientFactory=c
  }catch{return json(502,{error:'تعذر الاتصال. جرّب تاني.'})}
 }
 export default {fetch:handler};
+

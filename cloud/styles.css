@@ -430,3 +430,4 @@ dialog.whisper{width:min(420px,95vw);max-height:92dvh;padding:20px;border-radius
 .official-listening{display:grid;gap:8px;padding:16px;margin:12px;background:white;border:1px solid #cbdef9;border-radius:20px;text-align:center;color:#15316c}
 .official-listening a{text-decoration:none}.official-listening span{font-size:14px}
 .coach img,.speaker img{animation:none!important}
+.go-result>.buddy{width:120px;margin:auto}
