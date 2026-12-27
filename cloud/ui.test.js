@@ -39,5 +39,11 @@ test('onboarding, practice, saved XP and age/term switching',async()=>{
   assert.ok(options.includes(target));click({move:String(target)})
  }
  assert.match(app.innerHTML,/وصلت للكنز/);click({},'continue-practice');assert.match(app.innerHTML,/تحدي المتاهة/)
+ click({nav:'home'});click({chapter:'1-0'});assert.match(app.innerHTML,/A Day in My Digital Life/)
+ for(const section of ['words','verbs','grammar','listen','all']){
+ click({section});assert.match(app.innerHTML,/تلميح صوتي/)
+ if(section==='listen')assert.match(app.innerHTML,/اسمع النص/)
+ click({},'exit');assert.match(app.innerHTML,/نص الاستماع/)
+ }
  click({nav:'tutor'});assert.match(app.innerHTML,/جارٍ التحقق من الاتصال/);assert.match(app.innerHTML,/محادثة AI حرة/);assert.match(app.innerHTML,/data-tutor-free hidden/);assert.match(app.innerHTML,/data-tutor-tabs/);assert.match(app.innerHTML,/data-study-chat/);assert.match(app.innerHTML,/data-tutor-guided hidden/);assert.match(app.innerHTML,/data-tutor-guided/);assert.match(app.innerHTML,/Hello! How are you/);
 });
