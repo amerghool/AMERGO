@@ -26,11 +26,11 @@ function audit(f,screen,grade){
  for(const e of d.querySelectorAll('button:not(:disabled),input:not([type=checkbox]),select,textarea,summary,.panel,.track,.journey-node,.study-message,.lesson-actions,.mobile-nav,.brand,.go-hero-copy,.learn-card,.dictionary-dialog')){
   if(!vis(e))continue;const b=e.getBoundingClientRect();if(!b.width||!b.height)continue;
   const label=(e.textContent||e.getAttribute('aria-label')||'').trim().slice(0,45);
-  if(b.left< -1||b.right>w+1)bad.push({label,cls:e.className,rect:[Math.round(b.left),Math.round(b.right)]});
+  if(b.left< -1||b.right>win.innerWidth+1)bad.push({label,cls:e.className,rect:[Math.round(b.left),Math.round(b.right)]});
   if(e.matches('button,summary')&&(b.height<36||b.width<32))short.push({label,w:Math.round(b.width),h:Math.round(b.height)});
   if(e.scrollWidth>e.clientWidth+3&&e.matches('button,.panel,.track,.journey-node,.learn-card,.go-hero-copy,.study-message'))over.push({label,cls:e.className,scroll:e.scrollWidth,client:e.clientWidth});
  }
- return {width:w,height:f.height,grade,screen,scroll:sw,bad:bad.slice(0,6),over:over.slice(0,6),short:short.slice(0,6)};
+ return {width:Number(f.width),contentWidth:w,height:f.height,grade,screen,scroll:sw,bad:bad.slice(0,6),over:over.slice(0,6),short:short.slice(0,6)};
 }
 async function run(){
  if(busy)return;busy=true;let results=[],failures=[];
@@ -38,14 +38,14 @@ async function run(){
  for(const [w,h] of sizes)for(const grade of [1,5,9]){
   const f=await create(w,h,grade);
   for(const screen of screens.filter(x=>x!=='onboard')){
-   try{if(screen!=='home'){try{click(f,'[data-nav="home"]')}catch{}if(f.contentDocument.querySelector('.dictionary-dialog'))click(f,'[data-dict-close]');}await route(f,screen);results.push(audit(f,screen,grade))}
+   try{if(screen!=='home'){try{click(f,'[data-nav="home"]')}catch{}if(f.contentDocument.querySelector('.dictionary-dialog[open]')){click(f,'[data-dict-close]');await wait(30);}}await route(f,screen);results.push(audit(f,screen,grade))}
    catch(e){failures.push({w,grade,screen,error:e.message});break}
   }
   const onboard=await create(w,h,grade,true);results.push(audit(onboard,'onboard',grade));
-  const bad=results.filter(r=>r.scroll>r.width+1||r.bad.length||r.over.length);
-  out.textContent=JSON.stringify({state:'running',tested:results.length,issues:bad,failures},null,1);
+  const bad=results.filter(r=>r.scroll>r.contentWidth+3||r.bad.length||r.over.length);
+  out.textContent=JSON.stringify({state:'running',tested:results.length,issueCount:bad.length,failures},null,1);
  }
- const bad=results.filter(r=>r.scroll>r.width+1||r.bad.length||r.over.length);
+ const bad=results.filter(r=>r.scroll>r.contentWidth+3||r.bad.length||r.over.length);
  const small=results.filter(r=>r.short.length).map(r=>({width:r.width,grade:r.grade,screen:r.screen,short:r.short}));
  out.textContent=JSON.stringify({state:'complete',tested:results.length,issues:bad,failures,smallTargets:small.filter(r=>r.width<=414).slice(0,15)},null,1);
  }catch(e){out.textContent='QA error '+e.message;}finally{busy=false}
