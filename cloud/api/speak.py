@@ -15,7 +15,7 @@ EN = "en-US-GuyNeural"
 async def synth(text, voice):
     out = bytearray()
     async with aiohttp.TCPConnector(family=socket.AF_INET) as connector:
-        async for chunk in edge_tts.Communicate(text, voice, connector=connector, connect_timeout=3, receive_timeout=5).stream():
+        async for chunk in edge_tts.Communicate(text, voice, connector=connector, connect_timeout=8, receive_timeout=9).stream():
             if chunk["type"] == "audio":
                 out.extend(chunk["data"])
                 if len(out) > 1_500_000:
@@ -48,3 +48,11 @@ async def speak(request: Request):
     except Exception:
         raise HTTPException(502,"Speech unavailable") from None
 
+@app.get("/api/speak")
+async def preview():
+    try:
+        response=await asyncio.wait_for(synth("أنا أميرو، جاهز نبدأ؟",AR),18)
+        response.headers["Cache-Control"]="public, s-maxage=86400"
+        return response
+    except Exception as e:
+        return {"error":type(e).__name__,"cause":type(e.__cause__).__name__,"status":getattr(e,"status",None)}
