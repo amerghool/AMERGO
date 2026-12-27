@@ -1,6 +1,6 @@
 import {arcade} from './arcade.js'
 import {bookAudio} from './book-audio.js';
-import {cheersList,duoLines} from './recorded-coach.js';
+import {castLine} from './cast.js'
 import {motion,stopMotion} from './lips.js';
 import {passage} from './passages.js'
 import {brand} from './brand.js';
@@ -61,12 +61,7 @@ async function speak(t,trigger){
  if(kind==='unavailable'&&trigger){trigger.title='إعادة محاولة النطق';toast('تعذّر النطق. اضغط على الكلمة لإعادة المحاولة')}
 
 }
-async function coachAI(l,event){
- if(l.mapLesson||!cloud||l.aiRequested||!['correct','done'].includes(event))return;
- // Request sparingly; every other response comes from the reviewed local Egyptian Arabic phrases.
- if(event==='correct'&&l.streak<3)return;l.aiRequested=true;
- try{const token=await cloud.getToken();const r=await fetch('/api/coach',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({grade:data.profile.grade,event,streak:Math.min(100,l.streak)})});if(!r.ok)return;const d=await r.json();if(lesson!==l||l.coachEvent!==event||typeof d.text!=='string')return;l.nextCoach={event,text:d.text}}catch{}
-}
+const lessonPal=l=>l.maze?5:l.review?4:Math.max(0,skills.indexOf(l.track))
 let coachTimer;
 async function speakLessonCoach(l,force=false){
  if(!l||data.prefs.coachVoice===false||document.querySelector('dialog.whisper[open]')?.open)return;
@@ -77,10 +72,8 @@ async function speakLessonCoach(l,force=false){
  if(lesson!==l||l.coach!==phrase||data.prefs.coachVoice===false)return;l.voiceAvailable=kind;const label=document.querySelector('.coach-voice-state');if(label)label.textContent=voiceLabel(kind)
 }
 function setCoach(l,event,spoken=true){
- stopWord();l.coachEvent=event;const suggested=l.nextCoach?.event===event?l.nextCoach.text:null;const pal=l.maze?5:l.review?4:Math.max(0,skills.indexOf(l.track))
- const cue=['start','correct','wrong','done'].indexOf(event)
- l.coach=pal>=4&&cue>=0?duoLines[(pal-4)*4+cue]:event==='correct'?cheersList[pal]:encouragement(data.profile.grade,event,undefined,suggested,true)
- if(suggested)l.nextCoach=null;
+ stopWord();l.coachEvent=event
+ l.coach=castLine(lessonPal(l),event)
  clearTimeout(coachTimer);l.voiceAvailable=null;
  if(data.prefs.coachVoice!==false&&spoken){
   // Keep speech independent of the question transition. Play after the feedback cue.
@@ -90,7 +83,7 @@ function setCoach(l,event,spoken=true){
    coachTimer=setTimeout(ready,data.prefs.sound===false?0:event==='done'?460:360);
   }
  }
- if(spoken)coachAI(l,event)
+
 }
 function onboard(edit=false){let p=data.profile||{name:'',grade:3,term:1};return '<div class="onboard"><div class="onboard-visual">'+img('amero')+'<h1>كل يوم اكتشاف جديد</h1><p class="muted">تعلّم الإنجليزية مع أميرو وجوجو.</p></div><div class="onboard-form">'+brand()+'<h2>'+(edit?'تعديل المسار':'أهلًا بك في AMERGO!')+'</h2><p class="muted">اختر مرحلتك الدراسية لنجهز تجربة التعلم المناسبة لك.</p><form id="profile-form" class="form"><label>اسم العرض <input name="name" maxlength="24" placeholder="مثال: عبد الله" value="'+esc(p.name)+'" required autocomplete="off"></label><div class="fields"><label>الصف الدراسي<select name="grade">'+GRADES.map((g,i)=>'<option value="'+(i+1)+'" '+(p.grade===i+1?'selected':'')+'>'+g+'</option>').join('')+'</select></label><label>الفصل الدراسي<select name="term"><option value="1" '+(p.term===1?'selected':'')+'>الترم الأول</option><option value="2" '+(p.term===2?'selected':'')+'>الترم الثاني</option></select></label></div><small>استخدم اسم عرض مختصرًا؛ سيتم حفظ تقدمك في حسابك.</small><button class="primary" type="submit">'+(edit?'حفظ المسار':'ابدأ رحلة التعلم')+' '+icon('chev')+'</button></form></div></div>'}
 function note(){return '<div class="note">'+icon('info')+'<span>'+(data.profile.term===1?'تدريبات أصلية موسّعة لجميع الوحدات الست. لم نراجع بعد كل كلمة وكل درس في الكتاب؛ المحتوى الإضافي للتدريب.':'الترم الثاني: لم يُتحقق من كتابه بعد. التدريبات الحالية عامة وليست مرتبطة بالمنهج.')+'</span></div>'}
@@ -206,7 +199,7 @@ function stepMaze(l,to){
    const r=round(store(),scopeBank(data.profile.grade,data.profile.term,l.unit,'all'))
    const next=r.qs.find(q=>q.id!==l.qs[l.index].id)||r.qs[0]
    l.master=createMastery([next]);l.qs=l.master.queue;l.index=0;l.level=r.level
-   l.checked=false;l.selected='';l.built=[];l.coachEvent='next';l.coach=encouragement(data.profile.grade,'start',4,null,true);l.voiceAvailable=null;sound('next')
+   l.checked=false;l.selected='';l.built=[];l.coachEvent='next';l.coach=castLine(lessonPal(l),'next');l.voiceAvailable=null;sound('next')
   }
  }
  render();window.scrollTo(0,0)
@@ -244,10 +237,10 @@ if(b.dataset.chapter){const [u,j]=b.dataset.chapter.split('-').map(Number);selec
 if(b.dataset.section){start(b.dataset.section,false,selected.unit,null,false,selected.n);return}
 if(b.dataset.listen){clearTimeout(coachTimer);stopSystemVoice();stopWord();playSystemVoice(lesson.qs[lesson.index].script,'en',{volume:data.prefs.voiceVolume??.85,token:cloud?.getToken,grade:data.profile.grade,term:data.profile.term}).then(v=>{if(v==='unavailable'){b.textContent='إعادة محاولة الاستماع';toast('الصوت غير متاح. افتح نص الاستماع.')}else if(v!=='cancelled')b.textContent='اسمع النص'});return}
 if(b.dataset.dictionary!==undefined){clearTimeout(coachTimer);stopSystemVoice();stopWord();openDictionary({word:b.dataset.dictionary,grade:data.profile.grade,term:data.profile.term,token:cloud?.getToken,volume:data.prefs.voiceVolume??.85});return}if(b.dataset.learn){learnScope={track:b.dataset.learn,unit:Number(b.dataset.unit)||activeUnit(store())};go('learn');return}if(b.dataset.maze){start('all',false,Number(b.dataset.unit),null,false,null,true);return}if(b.dataset.move!==undefined&&lesson?.maze){stepMaze(lesson,Number(b.dataset.move));return}if(b.dataset.challenge){start(b.dataset.challenge,false,Number(b.dataset.unit),null,true);return}if(b.dataset.nav){if(route==='lesson'&&lesson?.index<lesson.qs.length&&!confirm('هل تريد الخروج من التدريب؟ تم حفظ الإجابات السابقة.'))return;go(b.dataset.nav);return}if(b.id==='replay-coach'){if(lesson&&data.prefs.coachVoice!==false)speakLessonCoach(lesson,true);return}if(b.id==='toggle-coach'){data.prefs.coachVoice=data.prefs.coachVoice===false;if(data.prefs.coachVoice){speakLessonCoach(lesson,true)}else{clearTimeout(coachTimer);stopSystemVoice()};save();render();return}if(b.id==='next-study-stage'){const next=nextStudyStage(lesson);if(next){if(next.section)start(next.section,false,selected.unit,null,false,selected.n);else if(next.mapLesson!==undefined)start(next.track,false,next.unit,null,false,next.mapLesson);else if(next.track==='all')start(next.track,false,next.unit);else{learnScope={track:next.track,unit:next.unit};go('learn')}}return}if(b.id==='continue-practice'){continuePractice();return}if(b.dataset.rank){rankAction(b.dataset.rank);return}if(b.dataset.start){start(b.dataset.start,false,b.dataset.unit===undefined?activeUnit(store()):Number(b.dataset.unit));return}if(b.dataset.review){start('review',true);return}if(b.dataset.speak){speak(b.dataset.speak,b);return}if(b.id==='logout'){cloud?.logout();return}if(b.id==='reset'){if(confirm('حذف تقدم التدريب في حسابك؟')){data={profile:null,profiles:{},prefs:{sound:true,reduce:false}};save();go('onboard')}return}if(b.id==='exit'){if(confirm('الخروج من التدريب؟'))go(lesson?.mapLesson?'chapter':'home');return}if(!lesson||route!=='lesson')return;
-let l=lesson,q=l.qs[l.index];if(b.dataset.answer!==undefined&&!l.checked){l.selected=b.dataset.answer;render()}else if(b.dataset.letter!==undefined&&!l.checked){l.built.push(Number(b.dataset.letter));l.selected=l.built.map(i=>q.letters[i]).join('');render()}else if(b.dataset.undobuilt!==undefined&&!l.checked){l.built.splice(Number(b.dataset.undobuilt),1);l.selected=l.built.map(i=>q.letters[i]).join('');render()}else if(b.id==='check'){if(l.checked){if(l.maze){l.selected='';l.built=[];l.checked=false;render();return}const transition=nextMastery(l.master,l.index);l.index=transition.index;l.qs=transition.queue;l.selected='';l.built=[];l.checked=false;pronSeq++;pronAudio?.pause();if(transition.done){sound('complete');setCoach(l,'done')}else{sound(transition.retry?'retry':'next');l.coachEvent='next';l.coach=encouragement(data.profile.grade,'start',l.master.retry?4:5,null,true);l.voiceAvailable=null}render();window.scrollTo(0,0);return}if(!l.selected.trim())return;l.ok=correct(q,l.selected);l.checked=true;recordMastery(l.master,q,l.ok);if(l.ok){l.correct++;l.streak++}else l.streak=0;setCoach(l,l.ok?'correct':'wrong');let before=store();let next=applyAttempt(before,q,l.ok);const day=todayKey();const ids=new Set(before.daily?.day===day?before.daily.ids:[]);if(!l.generated){if(l.ok)ids.add(q.id);else ids.delete(q.id)}next.daily={day,ids:[...ids],count:(before.daily?.day===day?before.daily.count||0:0)+1};if(l.generated)delete next.cards[q.id];if(l.ok&&q.track!=='listen'&&cloud?.submitRank&&!l.generated)cloud.submitRank(q.id,l.selected).catch(()=>{});l.xp+=next.xp-before.xp;data.profiles[stateKey()]=next;save();sound(l.ok?'correct':'wrong');render();if(l.maze&&l.ok)window.scrollTo(0,0);else document.querySelector('.feedback')?.scrollIntoView?.({block:'nearest'})}});
+let l=lesson,q=l.qs[l.index];if(b.dataset.answer!==undefined&&!l.checked){l.selected=b.dataset.answer;render()}else if(b.dataset.letter!==undefined&&!l.checked){l.built.push(Number(b.dataset.letter));l.selected=l.built.map(i=>q.letters[i]).join('');render()}else if(b.dataset.undobuilt!==undefined&&!l.checked){l.built.splice(Number(b.dataset.undobuilt),1);l.selected=l.built.map(i=>q.letters[i]).join('');render()}else if(b.id==='check'){if(l.checked){if(l.maze){l.selected='';l.built=[];l.checked=false;render();return}const transition=nextMastery(l.master,l.index);l.index=transition.index;l.qs=transition.queue;l.selected='';l.built=[];l.checked=false;pronSeq++;pronAudio?.pause();if(transition.done){sound('complete');setCoach(l,'done')}else{sound(transition.retry?'retry':'next');l.coachEvent='next';l.coach=castLine(lessonPal(l),'next');l.voiceAvailable=null}render();window.scrollTo(0,0);return}if(!l.selected.trim())return;l.ok=correct(q,l.selected);l.checked=true;recordMastery(l.master,q,l.ok);if(l.ok){l.correct++;l.streak++}else l.streak=0;setCoach(l,l.ok?'correct':'wrong');let before=store();let next=applyAttempt(before,q,l.ok);const day=todayKey();const ids=new Set(before.daily?.day===day?before.daily.ids:[]);if(!l.generated){if(l.ok)ids.add(q.id);else ids.delete(q.id)}next.daily={day,ids:[...ids],count:(before.daily?.day===day?before.daily.count||0:0)+1};if(l.generated)delete next.cards[q.id];if(l.ok&&q.track!=='listen'&&cloud?.submitRank&&!l.generated)cloud.submitRank(q.id,l.selected).catch(()=>{});l.xp+=next.xp-before.xp;data.profiles[stateKey()]=next;save();sound(l.ok?'correct':'wrong');render();if(l.maze&&l.ok)window.scrollTo(0,0);else document.querySelector('.feedback')?.scrollIntoView?.({block:'nearest'})}});
 app.addEventListener('input',e=>{if(e.target.id==='typed'&&lesson){lesson.selected=e.target.value;$('#check').disabled=!lesson.selected.trim()}});
 app.addEventListener('keydown',e=>{if(!e.isComposing&&e.key==='Enter'&&e.target.id==='typed'){e.preventDefault();$('#check')?.click()}});
-app.addEventListener('change',e=>{if(e.target.id==='sound'){data.prefs.sound=e.target.checked;save()}if(e.target.id==='coachVoice'){data.prefs.coachVoice=e.target.checked;save();if(e.target.checked)playSystemVoice('يلا يا بطل، مغامرة جديدة!','ar',{token:cloud?.getToken,volume:data.prefs.voiceVolume??.85}).then(k=>toast(voiceLabel(k)));else stopSystemVoice()}if(['sfxVolume','voiceVolume'].includes(e.target.id)){data.prefs[e.target.id]=Number(e.target.value)/100;save();if(e.target.id==='sfxVolume')sound('correct')}if(e.target.id==='reduce'){data.prefs.reduce=e.target.checked;save();render()}});
+app.addEventListener('change',e=>{if(e.target.id==='sound'){data.prefs.sound=e.target.checked;save()}if(e.target.id==='coachVoice'){data.prefs.coachVoice=e.target.checked;save();if(e.target.checked)playSystemVoice(castLine(5,'intro'),'ar',{token:cloud?.getToken,volume:data.prefs.voiceVolume??.85}).then(k=>toast(voiceLabel(k)));else stopSystemVoice()}if(['sfxVolume','voiceVolume'].includes(e.target.id)){data.prefs[e.target.id]=Number(e.target.value)/100;save();if(e.target.id==='sfxVolume')sound('correct')}if(e.target.id==='reduce'){data.prefs.reduce=e.target.checked;save();render()}});
 render();
 
 

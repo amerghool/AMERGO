@@ -1,6 +1,6 @@
 import {practiceBank} from './practice.js'
 import {shuffled,GRADES} from './engine.js'
-import {cheersList,duoLines} from './recorded-coach.js'
+import {castLine} from './cast.js'
 import {playSystemVoice,stopSystemVoice} from './system-voice.js'
 import {effect} from './sfx.js'
 import sprites from './friends.js'
@@ -33,8 +33,8 @@ export function arcade(grade,unit,prefs={},shared=null){
  if(!Number.isInteger(unit)||unit<1||unit>6)unit=1
  function close(){clearTimeout(timer);stopSystemVoice();dlg.remove();if(shared)location.replace(location.pathname)}
  dlg.onclose=close
- function voice(i,preview=false){
-  if(!muted||preview)playSystemVoice(i===5?duoLines[5]:cheersList[i],'ar',{volume:prefs.voiceVolume??.85,pal:i})
+ function voice(i,event){
+  if(!muted||event==='intro')playSystemVoice(castLine(i,event),'ar',{volume:prefs.voiceVolume??.85,pal:i})
  }
  function frame(body){
   dlg.innerHTML='<div class="arc-head"><button data-act="back">'+(mode==null?'إغلاق':'رجوع')+'</button><strong>ألعاب أميرجو</strong><button data-act="mute">'+(muted?'شغّل الصوت':'اكتم الصوت')+'</button></div>'+body
@@ -51,7 +51,7 @@ export function arcade(grade,unit,prefs={},shared=null){
   stopSystemVoice();mode=m;seed=s;deck=cards(grade,unit,m,s)
   order=shuffled(deck.map((_,i)=>i),seed+65)
   done=[];selected=[];miss=index=0;note='';locked=false
-  draw();dlg.scrollTop=0
+  draw();dlg.scrollTop=0;if(!shared)voice(guides[mode],'start')
  }
  const button=(a,n,t,cls='',off=false)=>'<button dir="auto" data-act="'+a+'" data-n="'+n+'" class="'+cls+'" '+(off?'disabled':'')+'>'+esc(t)+'</button>'
  function draw(){
@@ -72,7 +72,7 @@ export function arcade(grade,unit,prefs={},shared=null){
   if(!ok)miss++
   if(prefs.sound!==false)effect(ok?'correct':'wrong')
   draw();dlg.querySelector('.arc-board').classList.add(ok?'hit':'oops')
-  if(ok)voice(guides[mode])
+  voice(guides[mode],ok?(index+1===deck.length?'done':'correct'):'wrong')
   timer=setTimeout(()=>{
    if(ok){if(mode===0)done.push(selected[0]%10);index++}
    selected=[];locked=false;note='';draw()
@@ -92,7 +92,7 @@ export function arcade(grade,unit,prefs={},shared=null){
   }
   if(locked)return
   if(a==='play')begin(n,Math.floor(Math.random()*1e9))
-  if(a==='hear'){dlg.querySelector('.arc-cast .coach')?.classList.remove('coach');b.classList.add('coach');voice(n,true)}
+  if(a==='hear'){dlg.querySelector('.arc-cast .coach')?.classList.remove('coach');b.classList.add('coach');voice(n,'intro')}
   if(a==='pair'){
    if(!selected.length||Math.floor(n/10)===Math.floor(selected[0]/10)){selected=[n];draw()}
    else check(n%10===selected[0]%10)

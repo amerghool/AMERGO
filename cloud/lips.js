@@ -36,9 +36,11 @@ export function motion(source,selector='.coach'){
  const clean=()=>{done=true;cancelAnimationFrame(raf);node?.style.removeProperty('filter');filter?.remove()}
  current=clean
  for(const e of ['ended','end','error','pause'])source.addEventListener?.(e,clean,{once:true})
- if(source.src?.startsWith('data:audio/')&&window.OfflineAudioContext){
+ const local=source.src?.startsWith(location.origin+'/cast/')
+ if((local||source.src?.startsWith('data:audio/'))&&window.OfflineAudioContext){
   const decoder=new OfflineAudioContext(1,1,22050)
-  decoder.decodeAudioData(Uint8Array.from(atob(source.src.split(',')[1]),c=>c.charCodeAt(0)).buffer).then(b=>frames=power(b.getChannelData(0),b.sampleRate)).catch(()=>{})
+  const data=local?fetch(source.src,{cache:'force-cache'}).then(r=>r.arrayBuffer()):Promise.resolve(Uint8Array.from(atob(source.src.split(',')[1]),c=>c.charCodeAt(0)).buffer)
+  data.then(buf=>decoder.decodeAudioData(buf)).then(b=>frames=power(b.getChannelData(0),b.sampleRate)).catch(()=>{})
  }
  function tick(now){
   if(done||source.ended||source.paused||now-start>45000)return clean()
