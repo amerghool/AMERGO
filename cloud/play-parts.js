@@ -8,3 +8,15 @@ export function playParts(player,body,onError){
  player.onended=()=>queue.length?next().catch(onError):done?.call(player)
  return next()
 }
+
+export async function retryAudio(body,token,grade,pal,signal){
+ if(!body.retry||body.audio)return
+ const auth=await token()
+ if(!auth)throw Error('سجّل الدخول تاني')
+ const response=await fetch('/api/study-chat',{method:'POST',signal,
+  headers:{Authorization:'Bearer '+auth,'Content-Type':'application/json'},
+  body:JSON.stringify({consent:true,grade,pal,readAloud:pal==null,retry:body.retry,reply:body.text,messages:[{role:'user',content:'Replay'}]})})
+ const d=await response.json()
+ if(!response.ok||!d.audio||d.text!==body.text)throw Error(d.error||'الصوت مش متاح دلوقتي')
+ Object.assign(body,d)
+}

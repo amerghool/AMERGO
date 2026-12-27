@@ -1,4 +1,4 @@
-import {playParts} from './play-parts.js'
+import {playParts,retryAudio} from './play-parts.js'
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function studyChatMarkup(){return `<section class="study-chat" data-study-chat>
  <div class="chat-welcome"><h2>اسأل أميرو</h2><p class="muted">اكتب بالعربي أو الإنجليزي، وأميرو يشرح لك ويتمرن معاك.</p></div>
@@ -26,10 +26,20 @@ export function mountStudyChat(panel,grade,token){
    const r=await fetch('/api/study-chat',{method:'POST',headers:{Authorization:'Bearer '+auth,'Content-Type':'application/json'},body:JSON.stringify({grade,consent:true,readAloud:!!$('[data-say]')?.checked,messages:next}),signal:controller.signal});
    const body=await r.json().catch(()=>({}));if(!r.ok||!body.text)throw Error(body.error||'تعذر الاتصال الآن.');
    if(closed)return;history=[...next,{role:'assistant',content:body.text}].slice(-8);const message=add('assistant',body.text);show('');
-   if(body.audio){
+   if(body.audio||body.retry){
     const b=document.createElement('button');b.type='button';b.className='plain';b.textContent='اسمع الرد'
-    b.onclick=()=>{player?.pause();player=new Audio();playParts(player,body,()=>show('اضغط اسمع الرد لتشغيل الصوت')).catch(()=>show("اضغط اسمع الرد لتشغيل الصوت"))}
-    message.append(b);if($('[data-say]').checked)b.click()
+    if(!body.audio)b.textContent='إعادة محاولة الصوت'
+    b.onclick=async()=>{
+     b.disabled=true
+     try{
+      if(!body.audio)await retryAudio(body,token,grade,null,controller.signal)
+      if(closed||!b.isConnected)return
+      b.textContent='اسمع الرد';show('')
+      player?.pause();player=new Audio()
+      await playParts(player,body,()=>show('اضغط اسمع الرد لتشغيل الصوت'))
+     }catch{show('تعذّر تشغيل الصوت. جرّب تاني.')}finally{b.disabled=false}
+    }
+    message.append(b);if(body.audio&&$('[data-say]').checked)b.click()
    }else if($('[data-say]')?.checked)show('الصوت المصري غير متاح الآن. الرد مكتوب فوق.')
  
   }catch(e){if(!closed){item.remove();input.value=text;show(e.message||'حاول مرة تانية.')}}finally{busy=false;if(!closed)sendButton.disabled=false}

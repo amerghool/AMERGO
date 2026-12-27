@@ -1,4 +1,4 @@
-import {playParts} from './play-parts.js'
+import {playParts,retryAudio} from './play-parts.js'
 import {motion,stopMotion} from './lips.js';
 import {capture} from './capture.js'
 export const pals=['فِنّو','موج','برق','طيّار','جوجو','أميرو']
@@ -6,7 +6,7 @@ export function companion(i,face,grade,cloud,q,volume){
  const dialog=document.createElement('dialog')
  dialog.className='whisper'
  dialog.dir='rtl'
- dialog.innerHTML='<button class="exit" aria-label="إغلاق">×</button><div class="speaker">'+face+'</div><div class="bars" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div><strong>'+('أميرو'+(i===5?'':' بصوت '+pals[i]))+(q?' · تلميح':' · محادثة مباشرة')+'</strong><p role="status">اختار لغة الكلام وابدأ. بعد كل رد هسمعك تاني. الجلسة بتنتهي بعد ١٠ ثواني سكوت.</p><select aria-label="لغة السؤال"><option value="ar-EG">عربي</option><option value="en-US">English</option></select><button class="primary">ابدأ الكلام</button><button class="plain" hidden data-replay>اسمع الرد تاني</button><form><input maxlength="240" required placeholder="أو اكتب سؤالك"><button class="secondary">اسأل</button></form><small>بالضغط على ابدأ، بتوافق على معالجة الصوت عبر Groq أو خدمة المتصفح، ونطق الرد عبر Microsoft وإرسال السؤال للمساعد. ما تقولش بيانات شخصية.</small>'
+ dialog.innerHTML='<button class="exit" aria-label="إغلاق">×</button><div class="speaker">'+face+'</div><div class="bars" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div><strong>'+('أميرو'+(i===5?'':' بصوت '+pals[i]))+(q?' · تلميح':' · محادثة مباشرة')+'</strong><p role="status">اختار لغة الكلام وابدأ. بعد كل رد هسمعك تاني. الجلسة بتنتهي بعد ١٠ ثواني سكوت.</p><select aria-label="لغة السؤال"><option value="ar-EG">عربي</option><option value="en-US">English</option></select><button class="primary">ابدأ الكلام</button><button class="plain" hidden data-replay>اسمع الرد تاني</button><form><input maxlength="240" required placeholder="أو اكتب سؤالك"><button class="secondary">اسأل</button></form><small>بالضغط على ابدأ، بتوافق على معالجة الصوت عبر Groq أو خدمة المتصفح، ونطق الرد عبر Microsoft أو Groq وإرسال السؤال للمساعد. ما تقولش بيانات شخصية.</small>'
  document.body.append(dialog);dialog.showModal()
  const status=dialog.querySelector('p'),btn=dialog.querySelector('.primary'),form=dialog.querySelector('form'),abort=new AbortController()
  let rec,timer,player,pending,live=false,history=[]
@@ -26,20 +26,28 @@ export function companion(i,face,grade,cloud,q,volume){
    const d=await res.json();if(!res.ok||!d.text)throw Error(d.error||"تعذّر الرد دلوقتي")
    line=d.text
    if(q&&[q.answer,...(q.options||[])].some(a=>a&&new RegExp('(^|[^a-zء-ي])'+String(a).toLowerCase().replace(/[^a-zء-ي0-9 ]/g,'.')+'($|[^a-zء-ي])').test(line.toLowerCase())))line=hints[i]
-   if(d.audio&&line===d.text)clip=d;history.push(turn,{role:"assistant",content:line})
+   if((d.audio||d.retry)&&line===d.text)clip=d;history.push(turn,{role:"assistant",content:line})
    }catch(e){offline=true;issue=e.message?.match(/[ء-ي]/)?e.message:'تعذّر الاتصال بالمساعد'
    if(!q)line='جرّب تسألني تاني بعد شوية.'
   }
   if(!dialog.open)return
   btn.disabled=false;if(live)btn.textContent='إنهاء الصوت';status.textContent=(offline?issue+' · ':'')+line
   const replay=dialog.querySelector('[data-replay]')
-  replay.hidden=!clip
+  replay.hidden=!clip;replay.textContent=clip?.audio?'اسمع الرد تاني':'إعادة محاولة الصوت'
   replay.onclick=async()=>{
    live=false;disconnect();stop();
+   if(!clip.audio){
+    replay.disabled=true;btn.disabled=true
+    try{await retryAudio(clip,()=>cloud.getToken(),grade,i,abort.signal)}
+    catch{status.textContent=line+' · تعذّر تحميل الصوت. جرّب تاني.';return}
+    finally{replay.disabled=false;btn.disabled=false}
+    if(!dialog.open)return
+    replay.textContent='اسمع الرد تاني';status.textContent=line
+   }
    const audio=player=new Audio();audio.volume=volume
    try{await playParts(audio,clip,()=>{if(player===audio){dialog.classList.remove('talking');status.textContent=line+' · اضغط لإعادة الصوت'}});if(player===audio)motion(audio,'.speaker')}catch{status.textContent=line+' · اتأكد من إعدادات الصوت'}
   }
-  if(clip&&typeof Audio==='function'){
+  if(clip?.audio&&typeof Audio==='function'){
    const audio=player=new Audio();audio.volume=volume
    audio.onended=()=>{if(player!==audio)return;dialog.classList.remove('talking');player=null;if(live&&dialog.open)listen()}
    try{await playParts(audio,clip,()=>{if(player===audio){dialog.classList.remove('talking');status.textContent=line+' · اضغط لإعادة الصوت'}});if(player===audio){motion(audio,'.speaker');dialog.classList.add('talking')};return}catch{if(player!==audio)return;player=null}

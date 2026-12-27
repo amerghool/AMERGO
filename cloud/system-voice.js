@@ -19,16 +19,16 @@ export async function playSystemVoice(text,language,{grade=6,term=1,token=null,v
  const key=language+':'+text;
  if(token&&typeof Audio==='function'){
   try{
-   let url=cache.get(key);
+   let {url,provider}=cache.get(key)||{};
    if(!url){const auth=await token();if(id!==sequence)return 'cancelled';if(auth){
     const resp=await fetch('/api/voice',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth},body:JSON.stringify({text,language,grade,term}),signal:AbortSignal.timeout(18000)});
-    if(resp.ok){const blob=await resp.blob();if(blob.size>44&&blob.size<4194304){url=URL.createObjectURL(blob);if(cache.size>=24){const old=cache.keys().next().value;URL.revokeObjectURL(cache.get(old));cache.delete(old)}cache.set(key,url)}}
+    if(resp.ok){const blob=await resp.blob();if(blob.size>44&&blob.size<4194304){url=URL.createObjectURL(blob);if(cache.size>=24){const old=cache.keys().next().value;URL.revokeObjectURL(cache.get(old).url);cache.delete(old)}provider=resp.headers?.get('X-Amergo-Voice');cache.set(key,{url,provider})}}
    }}
    if(id!==sequence)return 'cancelled';
-   if(url){current=new Audio(url);current.volume=Math.max(0,Math.min(1,volume));await current.play();if(id===sequence)motion(current,globalThis.document?.querySelector?.('.arcade[open]')?'.arcade .coach, .arcade .arc-guide':'.coach');return id===sequence?(language==='ar'?'groq-ar-sa':'groq-en'):'cancelled'}
+   if(url){current=new Audio(url);current.volume=Math.max(0,Math.min(1,volume));await current.play();if(id===sequence)motion(current,globalThis.document?.querySelector?.('.arcade[open]')?'.arcade .coach, .arcade .arc-guide':'.coach');return id===sequence?(provider||(language==='ar'?'groq-ar-sa':'groq-en')):'cancelled'}
   }catch{}
  }
  if(id!==sequence)return 'cancelled';
  return 'unavailable';
 }
-export const voiceLabel=kind=>({'elevenlabs-recorded':'تسجيل ElevenLabs','groq-ar-sa':'صوت Groq عربي (سعودي)','groq-en':'صوت Groq إنجليزي',unavailable:'الصوت غير متاح الآن',loading:'جارٍ تجهيز الصوت…'}[kind]||'');
+export const voiceLabel=kind=>({'ar-EG-ShakirNeural':'شاكِر · مصري','en-GB-RyanNeural':'Ryan · British English','elevenlabs-recorded':'تسجيل ElevenLabs','groq-ar-sa':'صوت Groq عربي (سعودي)','groq-en':'صوت Groq إنجليزي',unavailable:'الصوت غير متاح الآن',loading:'جارٍ تجهيز الصوت…'}[kind]||'');
