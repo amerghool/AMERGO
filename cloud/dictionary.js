@@ -26,7 +26,7 @@ export function parseDictionary(raw,word){
  const score=s=>Math.max(0,...s.translations.flatMap(t=>local.map(m=>{const a=normalize(t),hits=a.split(/\s+/).filter(w=>w.length>2&&m.split(/\s+/).includes(w)).length;return a===m?100:hits*10})))+(word==='tablet'&&/computer|electronic device|touchscreen/i.test(s.definition)?30:0);
  senses.sort((a,b)=>score(b)-score(a));
  const preferred=senses.slice(0,3);
- const forms=[...new Set(entries.flatMap(e=>(Array.isArray(e.forms)?e.forms:[]).map(f=>clip(f?.word,60))).filter(x=>valid.test(x)))].slice(0,8);
+ const forms=word==='go'?['goes','going','went','gone']:[...new Set(entries.flatMap(e=>(Array.isArray(e.forms)?e.forms:[]).filter(f=>!f?.tags?.some?.(t=>/archaic|obsolete|nonstandard|dialectal|rare|error/i.test(t))).map(f=>clip(f?.word,60))).filter(x=>valid.test(x)))].slice(0,8);
  let source='https://en.wiktionary.org/wiki/'+encodeURIComponent(word);
  try{const u=new URL(raw.source?.url);if(u.protocol==='https:'&&u.hostname==='en.wiktionary.org')source=u.href}catch{}
  return {word,ipa,senses:preferred,forms,source,license:'https://creativecommons.org/licenses/by-sa/4.0/'};

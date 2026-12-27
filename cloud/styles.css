@@ -359,3 +359,44 @@ body.reduce .go-mission,body.reduce .go-mission .progress i{transition:none}body
 
 /* Adventure stations and lightweight dimensional maze tiles. */
 .maze-launch{position:relative;z-index:1;display:flex;align-items:center;gap:12px;width:min(100%,290px);padding:14px;background:#e8e0ff;color:#38236c;border:2px solid #b9a6ef;border-radius:18px;box-shadow:0 6px 0 #9279d3;text-align:start;min-height:74px}.maze-launch span:last-child{display:grid;gap:4px}.maze-launch small{font-size:12px}.maze-launch-icon{display:grid;place-items:center;width:52px;height:52px;background:#fff;border-radius:14px;flex:none}.maze-launch:active{transform:translateY(4px);box-shadow:0 2px 0 #9279d3}.maze-board{margin:12px auto;padding:14px;width:min(100%,420px);box-sizing:border-box;background:#f0edff;border:1px solid #c9b9f3;border-radius:20px}.maze-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#38236c}.maze-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;direction:ltr;padding:6px;background:#ddd4f5;border-radius:12px}.maze-cell{aspect-ratio:1.25;display:grid;place-items:center;border-radius:7px;font-weight:900;min-width:0;color:#14674a}.maze-wall{background:#7360ad;box-shadow:0 4px 0 #49377e;transform:translateY(-2px)}.maze-road{background:#fff}.maze-cleared{background:#b7eacb}.maze-player{background:#ffd17b;box-shadow:0 3px 0 #d89b3e;animation:maze-hop .25s ease-out}.maze-avatar{width:100%;height:100%;max-height:52px;object-fit:contain}.maze-board small{display:block;margin-top:10px;color:#38236c;text-align:center}@keyframes maze-hop{from{transform:scale(.8)}to{transform:scale(1)}}@media(prefers-reduced-motion:reduce){.maze-player{animation:none}}body.reduce .maze-player{animation:none}
+
+/* Adventure islands */
+.map-welcome,.quick,.jump,.treasure,.stone{display:flex;align-items:center;justify-content:center;gap:8px}
+.map-welcome{justify-content:space-between}.map-welcome .mini-amero{width:clamp(68px,20vw,110px);height:auto}
+.map-welcome h1{font-size:clamp(20px,5.6vw,30px)}.map-welcome p,.lab p{margin:4px 0;font-size:14px}
+.quick>*{flex:1;display:grid;justify-items:center;align-content:center;min-width:0;font-size:clamp(12px,3.6vw,15px);padding:8px 2px}
+.quick button,.jump a,.study{border:1px solid #c6dcf8;background:white;border-radius:15px;color:#143c83;box-shadow:0 4px #c7dcf9;font-weight:800;min-height:44px}
+.jump a{flex:1;text-align:center;line-height:42px;text-decoration:none;max-width:70px}
+.island{scroll-margin-top:100px;border-radius:28px;overflow:hidden;background:radial-gradient(ellipse at 0 38%,#c8e4ff 0 10%,transparent 10.4%),radial-gradient(ellipse at 100% 64%,#c8e4ff 0 11%,transparent 11.4%),#e3f2ff;box-shadow:inset 0 -6px #bfdbf9}
+.island:nth-of-type(even){background-color:#dcfaf6;box-shadow:inset 0 -6px #b5e7ed}
+.island header{background:linear-gradient(125deg,#1143b8,#237cff);padding:16px 22px;color:white;box-shadow:0 5px #123f9e;position:relative;z-index:1}
+.island:nth-of-type(even) header{background:linear-gradient(125deg,#046e88,#049792);box-shadow:0 5px #035870}
+.island h2{color:white;margin:0;font-size:22px;line-height:1.35;text-align:right}
+.bend{position:relative;height:620px;width:min(100%,480px);margin:auto}
+.bend>svg{width:100%;height:600px;position:absolute;inset:0}
+.dock,.pal,.treasure{position:absolute;translate:-50% -50%}
+.dock{display:grid;justify-items:center;gap:8px}
+.d0{left:28%;top:80px}.d1{left:72%;top:220px}.d2{left:28%;top:360px}.d3{left:72%;top:480px}
+.stone{flex-direction:column;gap:0;background:linear-gradient(#fff,#ecf6ff);border-radius:43%;width:119px;height:94px;border:4px solid #fff;box-shadow:0 4px #84beff,0 10px #2268cd,0 15px 8px #17479845;color:#102e66;line-height:1.3;padding:0;font-size:15px}
+.stone small{font-size:12px;font-weight:bold;color:#345d90}
+.stone.d3{box-shadow:0 4px #ffd88b,0 10px #de7516,0 15px 8px #77420c33}
+.study{padding:3px 12px;font-size:13px;min-height:40px;margin-top:5px}
+.treasure{left:50%;top:570px;width:205px;background:linear-gradient(#226bf9,#154ecd);box-shadow:0 6px #082e91;border-radius:20px;color:white;font-size:17px;font-weight:800;padding:8px}
+.pal{width:clamp(84px,30%,138px);pointer-events:none}
+.one{left:74%;top:82px}.two{left:26%;top:227px}.three{left:74%;top:362px}
+.pal img,.buddy{width:100%;aspect-ratio:1;display:block;object-fit:contain;filter:drop-shadow(0 9px 4px #17479826)}
+.buddy{background-size:200% 200%;background-repeat:no-repeat}
+.buddy-1{background-position:right top}.buddy-2{background-position:left bottom}.buddy-3{background-position:right bottom}
+.coach .buddy{width:76px;flex:none}
+.lab{display:grid;justify-items:center;text-align:center;gap:8px;padding:10px;background:#e8f5ff;border-radius:23px;margin:8px auto;color:#143970}
+.tiles{display:grid;width:min(100%,270px);grid-template-columns:repeat(5,1fr);background:#2453a6;border:4px solid #2453a6;border-radius:14px;overflow:hidden;box-shadow:0 6px #102f76,0 11px 10px #20479230;transform:perspective(760px) rotateX(9deg)}
+.tiles button{display:grid;place-items:center;aspect-ratio:1;min-width:0;width:100%;padding:0;min-height:0;border:solid #2453a6;border-radius:0;background:#fafdff;color:#153e85;font:bold 23px sans-serif;opacity:1;box-shadow:none}
+.tiles button:enabled{background:#ffb73e;box-shadow:inset 0 -4px #ea8011}
+.tiles button.visited{background:#c5e4ff}.tiles button.visited:enabled{background:#76c3ff;box-shadow:inset 0 -4px #368ce9}
+.tiles .here{background:#94eedc}.tiles img,.tiles svg{width:90%;height:auto;max-width:42px}
+.go-custom-icon{filter:drop-shadow(0 3px 1px #183c7020)}.panel:not(.lesson){box-shadow:0 5px #deebfa,0 10px 18px #153b6c09}
+body .choice:not(.correct,.wrong,.sel){box-shadow:0 4px #cddff4}
+@keyframes hoverPal{50%{transform:translateY(-6px) rotate(3deg)}}
+@media(prefers-reduced-motion:no-preference){body:not(.reduce) .pal{animation:hoverPal 3.4s ease-in-out infinite}body:not(.reduce) .two{animation-delay:-1.6s}body:not(.reduce) .three{animation-delay:-2.3s}}
+body .stone:active,body .treasure:active,body .quick button:active{transform:translateY(4px);box-shadow:0 2px #194897}
+.buddy{background-image:var(--friends)}.study{min-height:44px}

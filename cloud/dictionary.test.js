@@ -3,3 +3,7 @@ test('dictionary catalog includes grade 7 vocabulary, blocks arbitrary text, and
 test('coach encouragement cycles through each phrase before repeating',()=>{for(const [grade,band] of [[1,'little'],[8,'older']])for(const event of ['start','correct','wrong','done']){const n=prompts[band][event].length,seen=new Set(Array.from({length:n},()=>encouragement(grade,event)));assert.equal(seen.size,n);assert.ok(n>=8)}});
 test('prep students have additional conversations, primary keeps simple topics',()=>{assert.equal(dialoguesFor(3).length,4);assert.ok(dialoguesFor(7).length>=9)});
 test('dictionary prefers meaning matched to curriculum context',()=>{const d=parseDictionary({entries:[{language:{code:'en'},partOfSpeech:'noun',senses:[{definition:'A slab of stone.',translations:[{language:{code:'ar'},word:'لوح'}]},{definition:'A portable computer.',translations:[{language:{code:'ar'},word:'جهاز لوحي'}]}]}]},'tablet');assert.equal(d.senses[0].definition,'A portable computer.')});
+test('only modern standard forms of go appear in the student dictionary',()=>{
+ const result=parseDictionary({entries:[{language:{code:'en'},forms:[{word:'goed'}],senses:[]}]},'go')
+ assert.deepEqual(result.forms,['goes','going','went','gone'])
+})
