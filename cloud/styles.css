@@ -458,3 +458,87 @@ dialog.whisper{width:min(420px,95vw);max-height:92dvh;padding:20px;border-radius
 @keyframes arrive{from{opacity:0;translate:0 12px}}
 @keyframes pal-hop{40%{translate:0 -10px;rotate:8deg}70%{rotate:-5deg}}
 @keyframes pal-tilt{45%{rotate:-11deg}75%{rotate:4deg}}
+
+/* Pocket arcade */
+body:has(dialog.arcade[open]){overflow:hidden}
+.arc-entry,.game-tile,.arc-guide,.arc-head{display:flex;align-items:center;text-align:start;gap:12px}
+.arc-entry,.arcade .game-tile{width:100%;border:0;border-radius:26px;color:white;padding:8px 16px;background:radial-gradient(circle at 85% 110%,#5ebeff 0 22%,transparent 22.5%),linear-gradient(115deg,#0734ab,#086bff);box-shadow:0 5px #072f9d}
+.arc-entry span,.game-tile span{flex:1}
+.arc-entry b,.game-tile b{display:block;font-size:1.26rem}
+.arc-entry small,.arcade small{display:block;font-size:.9rem;line-height:1.6}
+.arc-entry strong,.game-tile{font-size:1.6rem}
+.arc-entry img,.arcade :is(img,.buddy){width:96px;height:96px;object-fit:contain;flex:none;margin:0}
+.arcade{width:min(100%,510px);height:min(94dvh,850px);max-height:100dvh;max-width:100%;margin:auto;border:0;border-radius:32px;background:#f3f8ff;color:#112d64;padding:0 18px calc(24px + env(safe-area-inset-bottom));text-align:center;font:inherit;overscroll-behavior:contain}
+.arcade::backdrop{background:#07194599;backdrop-filter:blur(5px)}
+.arc-head{position:sticky;top:0;background:#f3f8ff;z-index:3;padding:12px 0;justify-content:space-between;gap:4px}
+.arcade button,.arcade select{font-family:inherit;font-weight:800;cursor:pointer;border-radius:17px;min-height:46px;touch-action:manipulation}
+.arcade button:not(.game-tile),.arcade select{background:white;border:2px solid #d6e5fa;color:#143779;padding:9px 13px;box-shadow:0 3px #d6e5fa;font-size:1rem;overflow-wrap:anywhere}
+.arcade .arc-head button{font-size:.85rem;padding:6px}
+.arcade .game-tile{margin:16px auto;min-height:110px}
+.arcade .tile-1{background:linear-gradient(120deg,#5826b6,#8847ee);box-shadow:0 5px #421993}
+.arcade .tile-2{background:linear-gradient(120deg,#006353,#008271);box-shadow:0 5px #014a40}
+.arcade button:active,.arc-entry:active{translate:0 3px;box-shadow:none}
+.arcade .arc-cast{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.arcade .arc-cast button{display:grid;justify-items:center;min-width:0;padding:4px}
+.arc-cast :is(img,.buddy){width:min(23vw,98px);height:min(23vw,98px)}
+.arc-guide{margin:10px auto 20px;justify-content:center}
+.arc-guide :is(img,.buddy){width:clamp(90px,30vw,138px);height:clamp(90px,30vw,138px)}
+.arc-guide progress{display:block;width:100%;margin-top:10px;accent-color:#047a63}
+.arc-board{background:white;border-radius:26px;padding:20px 12px;box-shadow:0 6px 24px #174d9912}
+.arcade .pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;direction:ltr}
+.arcade .pairs button{min-height:60px}
+.arcade .tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:18px auto}
+.arcade .tiles button{min-width:42px;font-size:1.15rem}
+.arcade button.picked,.arcade button.arc-next{color:white;background:#075cef;border-color:#075cef}
+.arcade button:disabled{opacity:.32}
+.arcade .arc-built{font-size:1.6rem;letter-spacing:3px;overflow-wrap:anywhere;color:#084bac;font-weight:800}
+.arcade [role=status]{min-height:44px;padding:8px;font-weight:800}
+.arcade button.arc-share{background:#ffb149;color:#402000;border:0;box-shadow:0 4px #e78510;width:100%}
+.arcade .share-result input{width:100%;direction:ltr}
+.arcade .hit{outline:3px solid #0db483}.arcade .oops{outline:3px solid #f68b48}
+body .map-welcome img.mini-amero{width:clamp(96px,29vw,162px)}
+body.page-lesson .lesson .coach :is(.buddy,img){width:clamp(85px,26vw,134px);height:clamp(85px,26vw,134px);max-height:none;flex:none;object-fit:contain}
+body.page-lesson .guide-reaction :is(img,.buddy){width:78px;height:78px}
+@media(max-width:560px){
+ dialog.arcade{height:100dvh;border-radius:0;padding-inline:12px}
+ .arc-head{padding-top:max(10px,env(safe-area-inset-top))}
+ body.page-lesson .lesson .coach{gap:8px}
+ body.page-lesson .lesson .coach .bubble{min-width:0;overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce) :is(.arcade[open],.lesson.new-turn .word){animation:arrive .25s ease-out}
+ body:not(.reduce) .game-tile{animation:arrive .35s ease-out backwards}
+ body:not(.reduce) .tile-1{animation-delay:70ms}
+ body:not(.reduce) .tile-2{animation-delay:140ms}
+ body:not(.reduce) :is(.arc-entry img,.arc-guide.won img,.arc-guide.won .buddy){animation:arcBounce 3.6s ease-in-out infinite}
+ body:not(.reduce) .lesson.new-turn .coach :is(.buddy,img){animation:pal-hop .55s ease-out}
+ body:not(.reduce) .arc-board.hit{animation:pal-hop .42s ease}
+ body:not(.reduce) .arc-board.oops{animation:arcShake .3s ease}
+}
+@keyframes arcBounce{10%{translate:0 -6px;rotate:4deg}20%{translate:0;rotate:0deg}}
+@keyframes arcShake{30%{translate:-5px}70%{translate:5px}}
+.arcade .arc-guide>div{min-width:0;flex:1}
+.arcade .arc-guide progress{min-width:0;max-width:100%}
+.arcade .arc-board h2{overflow-wrap:anywhere}
+.arcade .arc-guide small{overflow-wrap:anywhere}
+body .voice-pals :is(img,.buddy){width:min(100%,104px)}
+body .whisper .speaker{width:clamp(140px,39vw,188px)}
+@media(max-width:760px){
+ body.page-lesson:has(.lesson) :is(.mobile-nav,.top){display:none}
+ body.page-lesson:has(.lesson) .main{padding:env(safe-area-inset-top,0) 12px 22px}
+ body.page-lesson .lesson-top{position:sticky;top:0;z-index:5;background:#f4f8ff;padding:10px 0;border-radius:16px}
+ body.page-lesson .lesson .lesson-actions{position:sticky;bottom:0;z-index:4;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:white;box-shadow:0 -10px 15px #ffffffeb}
+ body.page-lesson .lesson-actions>span{display:none}
+ body.page-lesson .lesson .lesson-actions #check{width:100%;min-height:54px;border-radius:18px}
+ body.page-lesson .lesson :is(.choice,.answerbox,.letter-bank,.feedback){scroll-margin-block:94px 104px}
+ body.page-lesson .lesson .coach{align-items:center}
+ body.page-lesson .lesson .coach .bubble{flex:1}
+ body.page-lesson .lesson .coach .bubble .coach-voice-state{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce) .lesson.new-turn .lesson-actions{animation:arrive .34s .1s backwards}
+ body:not(.reduce) .lesson .choice.sel{animation:pick-answer .23s ease-out}
+ body:not(.reduce) .mobile-nav .active .go-custom-icon{transition:transform .22s ease}
+ body:not(.reduce) .arcade .picked{animation:pick-answer .22s ease-out}
+}
+@keyframes pick-answer{50%{scale:.96}}

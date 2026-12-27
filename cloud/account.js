@@ -1,3 +1,4 @@
+import {arcade,challenge} from './arcade.js'
 import {brand} from './brand.js';
 import {tutorMarkup,mountTutor,closeTutor} from './tutor-ui.js';
 import {bindSoundControls} from './sfx.js';
@@ -57,7 +58,9 @@ mount.addEventListener('submit',async e=>{
 status.querySelector('#sync-retry').addEventListener('click',()=>sync?.flush());
 status.querySelector('#sync-reload').addEventListener('click',()=>{if(confirm('إعادة التحميل ستتجاهل التغييرات غير المحفوظة على هذا الجهاز.'))location.reload()});
 window.addEventListener('beforeunload',e=>{if(sync?.hasPending()){e.preventDefault();e.returnValue=''}});
-if(!SUPABASE_URL||!SUPABASE_PUBLISHABLE_KEY)show('unconfigured');
+const sharedGame=challenge(new URLSearchParams(location.search).get('game'))
+if(sharedGame&&!location.hash&&!location.search.includes('code='))arcade(sharedGame[0],sharedGame[1],{},sharedGame)
+else if(!SUPABASE_URL||!SUPABASE_PUBLISHABLE_KEY)show('unconfigured');
 else{
  client=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  client.auth.onAuthStateChange((event,session)=>{

@@ -1,3 +1,4 @@
+import {arcade} from './arcade.js'
 import {bookAudio} from './book-audio.js';
 import {cheersList,duoLines} from './recorded-coach.js';
 import {motion,stopMotion} from './lips.js';
@@ -69,15 +70,7 @@ async function speakLessonCoach(l,force=false){
  clearTimeout(coachTimer);
  if(!force&&systemVoicePlaying()){l.voiceAvailable='ready';return}
  stopWord();const phrase=l.coach;l.voiceAvailable='loading';
- if(!cheersList.includes(phrase)&&!duoLines.includes(phrase)&&window.speechSynthesis&&window.SpeechSynthesisUtterance){
- const voices=window.speechSynthesis.getVoices().filter(v=>v.lang.startsWith('ar'))
- if(voices.length){
- const idx=Math.max(0,skills.indexOf(l.track)),line=new window.SpeechSynthesisUtterance(phrase)
- line.voice=voices[idx%voices.length];line.lang=line.voice.lang;line.rate=[1,.93,.89,1.05,.97][idx];line.pitch=[1.2,.92,.8,1.32,1][idx];line.volume=data.prefs.voiceVolume??.85
- stopSystemVoice();line.onstart=()=>motion(line);line.onend=line.onerror=()=>document.querySelector('.coach')?.classList.remove('chatting')
- window.speechSynthesis.speak(line);l.voiceAvailable='ready';return
- }}
- const kind=await playSystemVoice(phrase,'ar',{grade:data.profile.grade,term:data.profile.term,token:cloud?.getToken,volume:data.prefs.voiceVolume??.85});
+ const kind=await playSystemVoice(phrase,'ar',{pal:l.maze?5:l.review?4:Math.max(0,skills.indexOf(l.track)),grade:data.profile.grade,term:data.profile.term,token:cloud?.getToken,volume:data.prefs.voiceVolume??.85});
  if(lesson!==l||l.coach!==phrase||data.prefs.coachVoice===false)return;l.voiceAvailable=kind;const label=document.querySelector('.coach-voice-state');if(label)label.textContent=voiceLabel(kind)
 }
 function setCoach(l,event,spoken=true){
@@ -90,7 +83,7 @@ function setCoach(l,event,spoken=true){
   // Keep speech independent of the question transition. Play after the feedback cue.
   if(event==='start')speakLessonCoach(l);else{
    const phrase=l.coach;const started=Date.now();
-   const ready=()=>{if(lesson!==l||data.prefs.coachVoice===false)return;if(systemVoicePlaying()&&Date.now()-started<4500){coachTimer=setTimeout(ready,180);return}if(l.coach===phrase)speakLessonCoach(l);else if(l.coachEvent==='next'&&(!pronAudio||pronAudio.paused))playSystemVoice(phrase,'ar',{volume:data.prefs.voiceVolume??.85})};
+   const ready=()=>{if(lesson!==l||data.prefs.coachVoice===false)return;if(systemVoicePlaying()&&Date.now()-started<4500){coachTimer=setTimeout(ready,180);return}if(l.coach===phrase)speakLessonCoach(l);else if(l.coachEvent==='next'&&(!pronAudio||pronAudio.paused))playSystemVoice(phrase,'ar',{pal:l.maze?5:l.review?4:Math.max(0,skills.indexOf(l.track)),volume:data.prefs.voiceVolume??.85})};
    coachTimer=setTimeout(ready,data.prefs.sound===false?0:event==='done'?460:360);
   }
  }
@@ -146,10 +139,11 @@ function island(u,s){
 }
 function units(){
  const p=data.profile,s=store(),list=unitsFor(p.grade,p.term);
- if(!list.length)return '<div class="stack go-world"><button class="primary" data-maze="1" data-unit="0">تحدي المتاهة · تدريب عام</button><h1>رحلتك مع AMERGO</h1><p class="muted">الترم الثاني: تدريبات عامة مؤقتة حتى استكمال محتوى الوحدات.</p><section class="go-world-unit"><header><h2>General Practice</h2></header><div class="go-world-path">'+tracks.map((t,i)=>'<button class="go-map-review" data-start="'+t.id+'" data-unit="0">'+goIcon(['map','mic','star'][i])+'<strong>'+esc(t.name)+'</strong></button>').join('')+'</div></section></div>';
+ const gameEntry='<button class="arc-entry" data-games="1">'+faces(4)+'<span><b>ألعاب أميرجو</b><small>العب وشارك التحدّي مع صحابك</small></span><strong>‹</strong></button>'
+ if(!list.length)return '<div class="stack go-world">'+gameEntry+'<button class="primary" data-maze="1" data-unit="0">تحدي المتاهة · تدريب عام</button><h1>رحلتك مع AMERGO</h1><p class="muted">الترم الثاني: تدريبات عامة مؤقتة حتى استكمال محتوى الوحدات.</p><section class="go-world-unit"><header><h2>General Practice</h2></header><div class="go-world-path">'+tracks.map((t,i)=>'<button class="go-map-review" data-start="'+t.id+'" data-unit="0">'+goIcon(['map','mic','star'][i])+'<strong>'+esc(t.name)+'</strong></button>').join('')+'</div></section></div>';
  const shortcuts='<div class="jump">'+list.map(u=>'<a href="#unit-'+u.number+'">'+u.number+'</a>').join('')+'</div>'
  const tools='<div class="quick"><button data-dictionary="">القاموس</button><button data-nav="review">راجع أخطاءك</button><button data-rank="open">المتصدرون</button></div>'
- return '<div class="stack go-world"><div class="map-welcome"><div><h1>رحلتك مع AMERGO</h1><p>اختار وحدة وابدأ من أي محطة</p><button class="plain" data-nav="tutor">اسأل أميرو</button></div>'+img('amero','mini-amero')+'</div>'+tools+'<button class="primary" data-start="all" data-unit="0">تدريب الترم بالكامل</button>'+ (route==='units'?list.map(u=>'<section class="panel stack"><h2 dir="ltr">'+u.number+'. '+esc(u.title)+'</h2><div class="quick">'+tracks.map(t=>'<button data-start="'+t.id+'" data-unit="'+u.number+'">'+goIcon(t.id)+t.name+'</button>').join('')+'</div><button class="secondary" data-start="all" data-unit="'+u.number+'">مراجعة الوحدة</button><button class="primary" data-maze="1" data-unit="'+u.number+'">تحدي المتاهة</button></section>').join(''):shortcuts+list.map(u=>island(u,s)).join(''))+'<section class="panel">'+bookLink()+'</section></div>';
+ return '<div class="stack go-world"><div class="map-welcome"><div><h1>رحلتك مع AMERGO</h1><p>اختار وحدة وابدأ من أي محطة</p><button class="plain" data-nav="tutor">اسأل أميرو</button></div>'+img('amero','mini-amero')+'</div>'+gameEntry+tools+'<button class="primary" data-start="all" data-unit="0">تدريب الترم بالكامل</button>'+ (route==='units'?list.map(u=>'<section class="panel stack"><h2 dir="ltr">'+u.number+'. '+esc(u.title)+'</h2><div class="quick">'+tracks.map(t=>'<button data-start="'+t.id+'" data-unit="'+u.number+'">'+goIcon(t.id)+t.name+'</button>').join('')+'</div><button class="secondary" data-start="all" data-unit="'+u.number+'">مراجعة الوحدة</button><button class="primary" data-maze="1" data-unit="'+u.number+'">تحدي المتاهة</button></section>').join(''):shortcuts+list.map(u=>island(u,s)).join(''))+'<section class="panel">'+bookLink()+'</section></div>';
 }
 function review(){let s=store(),due=dueQuestions(s,data.profile.grade),weak=allQuestions(data.profile.grade).filter(q=>s.cards[q.id]?.wins===0);return '<div class="stack"><div><h1>مراجعتك الذكية</h1><p class="muted">استرجع اللي اتعلمته في الوقت المناسب.</p></div><div class="tile-grid"><div class="panel"><h3>حان موعدها</h3><div class="word">'+due.length+'</div></div><div class="panel"><h3>تحتاج تدريبًا</h3><div class="word">'+weak.length+'</div></div></div><section class="panel empty">'+img('gogo')+'<h2>'+(due.length?'جاهز نراجع؟':'مفيش مراجعات مستحقة دلوقتي')+'</h2><p>'+(due.length?'هنراجع التدريبات حسب موعد استرجاعها.':'حل بعض التدريبات الأول، وهيتعمل لك جدول مراجعة تلقائي.')+'</p><button class="primary" '+(due.length?'data-review="due"':'data-nav="home"')+'>'+(due.length?'ابدأ المراجعة':'ابدأ التدريب')+'</button></section><p class="small muted">الجدول الحالي تجريبي: 1، 3، 7، 14، 30 يومًا، وإعادة التدريب بعد الخطأ.</p></div>'}
 function learningPage(){
@@ -242,7 +236,7 @@ function guideScroll(){
 }
 function render(){guideObserver?.disconnect();if(route!=='lesson')previousQuestion=null;document.body.className=(data.profile?tier(data.profile.grade):'')+(data.prefs.reduce?' reduce':'')+' page-'+route;if(route==='onboard'||route==='edit'){app.innerHTML=onboard(route==='edit')}else{let body=route==='chapter'?chapterPage():route==='home'?home():route==='units'?units():route==='review'?review():route==='tutor'?tutor():route==='profile'?profile():route==='rank'?rankMarkup():route==='progress'?progressPage():route==='learn'?learningPage():lessonScreen();app.innerHTML=shell(body);if(route==='lesson'&&lesson)guideScroll();if(route==='tutor'&&app.querySelector)mountTutor(app,data.profile.grade);if(route==='learn'&&cloud&&learnScope?.track!=='grammar')preloadPronunciations(scopeBank(data.profile.grade,data.profile.term,learnScope.unit,learnScope.track).filter(q=>q.level===0).map(q=>q.audio));if(route==='lesson'&&cloud&&lesson)preloadPronunciations(lesson.qs.slice(lesson.index,lesson.index+3).map(q=>q.audio))}}
 app.addEventListener('submit',e=>{if(e.target.id!=='profile-form')return;e.preventDefault();let f=new FormData(e.target);let name=String(f.get('name')).trim(),grade=Number(f.get('grade')),term=Number(f.get('term'));if(!name||name.length>24||!Number.isInteger(grade)||grade<1||grade>9||![1,2].includes(term))return;data.profile={name,grade,term};save();go('home')});
-app.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;if(route==='tutor'&&b.dataset.live!==undefined){stopSystemVoice();stopWord();clearTimeout(coachTimer);const i=+b.dataset.live;companion(i,faces(i),data.profile.grade,cloud,lesson?.qs[lesson.index],data.prefs.voiceVolume??.85);return}
+app.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.games){stopWord();stopSystemVoice();arcade(data.profile.grade,activeUnit(store()),data.prefs);return}if(route==='tutor'&&b.dataset.live!==undefined){stopSystemVoice();stopWord();clearTimeout(coachTimer);const i=+b.dataset.live;companion(i,faces(i),data.profile.grade,cloud,lesson?.qs[lesson.index],data.prefs.voiceVolume??.85);return}
 if(b.dataset.chapter){const [u,j]=b.dataset.chapter.split('-').map(Number);selected=lessons(data.profile.grade,u)[j];go('chapter');return}
 if(b.dataset.section){start(b.dataset.section,false,selected.unit,null,false,selected.n);return}
 if(b.dataset.listen){clearTimeout(coachTimer);stopSystemVoice();stopWord();if(deviceVoice(lesson.qs[lesson.index].script,'en-GB',data.prefs.voiceVolume??.85))return;playSystemVoice(lesson.qs[lesson.index].script,'en',{volume:data.prefs.voiceVolume??.85,token:cloud?.getToken,grade:data.profile.grade,term:data.profile.term}).then(v=>{if(v==='unavailable')toast('الصوت غير متاح. افتح نص الاستماع.')});return}
