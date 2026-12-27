@@ -28,7 +28,7 @@ export async function handler(request,{env=process.env,fetcher=fetch,clientFacto
   if(qu.data!==true)return reply(429,{error:'وصلت للحد اليومي للتجربة. حاول غدًا.'});
   const p=providerRequest(input);
   const upstream=await fetcher('https://api.groq.com/openai/v1/'+p.path,{method:'POST',headers:{...p.headers,Authorization:'Bearer '+env.GROQ_API_KEY},body:p.body,signal:AbortSignal.timeout(25000)});
-  if(!upstream.ok)return reply(upstream.status===429?429:502,{error:'أميرو غير متاح مؤقتًا. جرّب لاحقًا.'});
+  if(!upstream.ok)return reply(upstream.status===429?429:502,{error:'أميرجو AI غير متاح مؤقتًا. جرّب لاحقًا.'});
   if(input.action==='speech'){
    const audio=await upstream.arrayBuffer();
    if(audio.byteLength>4*1024*1024)return reply(502,{error:'الرد الصوتي كبير جدًا.'});

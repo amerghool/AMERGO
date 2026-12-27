@@ -1,12 +1,13 @@
+import {context} from './amergo-session.js'
 import {playParts,retryAudio} from './play-parts.js'
 import {motion,stopMotion} from './lips.js';
 import {capture} from './capture.js'
 export const pals=['فِنّو','موج','برق','طيّار','جوجو','أميرو']
-export function companion(i,face,grade,cloud,q,volume){
+export function companion(i,face,grade,cloud,q,volume,session){
  const dialog=document.createElement('dialog')
  dialog.className='whisper'
  dialog.dir='rtl'
- dialog.innerHTML='<button class="exit" aria-label="إغلاق">×</button><div class="speaker">'+face+'</div><div class="bars" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div><strong>'+('أميرو'+(i===5?'':' بصوت '+pals[i]))+(q?' · تلميح':' · محادثة مباشرة')+'</strong><p role="status">اختار لغة الكلام وابدأ. بعد كل رد هسمعك تاني. الجلسة بتنتهي بعد ١٠ ثواني سكوت.</p><select aria-label="لغة السؤال"><option value="ar-EG">عربي</option><option value="en-US">English</option></select><button class="primary">ابدأ الكلام</button><button class="plain" hidden data-replay>اسمع الرد تاني</button><form><input maxlength="240" required placeholder="أو اكتب سؤالك"><button class="secondary">اسأل</button></form><small>بالضغط على ابدأ، بتوافق على معالجة الصوت عبر Groq أو خدمة المتصفح، ونطق الرد عبر Microsoft أو Groq وإرسال السؤال للمساعد. ما تقولش بيانات شخصية.</small>'
+ dialog.innerHTML='<button class="exit" aria-label="إغلاق">×</button><div class="speaker">'+face+'</div><div class="bars" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div><strong>'+('أميرجو AI · بصوت '+pals[i])+(q?' · تلميح':' · محادثة مباشرة')+'</strong><p role="status">اختار لغة الكلام وابدأ. بعد كل رد هسمعك تاني. الجلسة بتنتهي بعد ١٠ ثواني سكوت.</p><select aria-label="لغة السؤال"><option value="ar-EG">عربي</option><option value="en-US">English</option></select><button class="primary">ابدأ الكلام</button><button class="plain" hidden data-replay>اسمع الرد تاني</button><form><input maxlength="240" required placeholder="أو اكتب سؤالك"><button class="secondary">اسأل</button></form><small>بالضغط على ابدأ، بتوافق على معالجة الصوت عبر Groq أو خدمة المتصفح، ونطق الرد عبر Microsoft أو Groq وإرسال السؤال للمساعد. ما تقولش بيانات شخصية.</small>'
  document.body.append(dialog);dialog.showModal()
  const status=dialog.querySelector('p'),btn=dialog.querySelector('.primary'),form=dialog.querySelector('form'),abort=new AbortController()
  let rec,timer,player,pending,live=false,history=[]
@@ -22,11 +23,13 @@ export function companion(i,face,grade,cloud,q,volume){
   try{
    const token=await cloud.getToken()
    if(!token)throw Error("سجّل الدخول عشان تكلمني")
-   const turn={role:"user",content:JSON.stringify({question:text.slice(0,240),exercise:q?.word,skill:q?.track})};const res=await fetch('/api/study-chat',{method:'POST',signal:typeof AbortSignal.any==="function"?AbortSignal.any([abort.signal,AbortSignal.timeout(34000)]):abort.signal,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({grade,pal:i,consent:true,hint:!!q,messages:[...history.slice(-4),turn]})})
+   const turn={role:"user",content:q?JSON.stringify({question:text.slice(0,240),exercise:q.word,skill:q.track}):text.slice(0,240)}
+   const messages=session?session.next(turn.content):context(history,turn.content)
+   const res=await fetch('/api/study-chat',{method:'POST',signal:typeof AbortSignal.any==="function"?AbortSignal.any([abort.signal,AbortSignal.timeout(34000)]):abort.signal,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({grade,pal:i,consent:true,hint:!!q,mode:session?.mode||'explain',messages})})
    const d=await res.json();if(!res.ok||!d.text)throw Error(d.error||"تعذّر الرد دلوقتي")
    line=d.text
    if(q&&[q.answer,...(q.options||[])].some(a=>a&&new RegExp('(^|[^a-zء-ي])'+String(a).toLowerCase().replace(/[^a-zء-ي0-9 ]/g,'.')+'($|[^a-zء-ي])').test(line.toLowerCase())))line=hints[i]
-   if((d.audio||d.retry)&&line===d.text)clip=d;history.push(turn,{role:"assistant",content:line})
+   if((d.audio||d.retry)&&line===d.text)clip=d;if(!d.discard){history=[...messages,{role:"assistant",content:line}];session?.spoken(messages,line)}
    }catch(e){offline=true;issue=e.message?.match(/[ء-ي]/)?e.message:'تعذّر الاتصال بالمساعد'
    if(!q)line='جرّب تسألني تاني بعد شوية.'
   }

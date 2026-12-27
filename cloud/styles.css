@@ -542,3 +542,41 @@ body .whisper .speaker{width:clamp(140px,39vw,188px)}
  body:not(.reduce) .arcade .picked{animation:pick-answer .22s ease-out}
 }
 @keyframes pick-answer{50%{scale:.96}}
+
+/* App controls and the independent chess room */
+body input[type=checkbox]:is([type=checkbox]){
+ appearance:none!important;-webkit-appearance:none!important;flex:0 0 46px!important;min-width:46px!important;width:46px!important;height:27px!important;min-height:27px!important;max-height:27px;box-sizing:border-box;cursor:pointer;position:relative;align-self:center;background:#738299!important;border:none!important;border-radius:24px!important;padding:0!important;margin:0 3px;transition:background .18s
+}
+body input[type=checkbox]::before{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:white;box-shadow:0 2px 4px #10275744;transition:transform .18s}
+body input[type=checkbox]:checked:is([type=checkbox]){background:#075cef!important}
+body input[type=checkbox]:checked::before{transform:translateX(19px)}
+body input[type=checkbox]:focus-visible{outline:3px solid #ff991e;outline-offset:3px}
+.volume-step,.ai-modes,.ch-tools,.chess-room header,.chess-launch{display:flex;align-items:center;gap:8px}
+.volume-step{direction:ltr;background:#ebf4ff;border-radius:18px;padding:3px;gap:3px}
+.volume-step output{min-width:42px;text-align:center;font-weight:800;color:#133469}
+.volume-step button,.ai-modes button,.ch-tools button,.chess-room header button{background:#e1eeff;color:#133b72;border:none;border-radius:14px;min-height:44px;font-weight:800;font-family:inherit;cursor:pointer}
+.volume-step button,.chess-room header button{width:44px;font-size:22px;background:#fff;box-shadow:0 2px 5px #20479920}
+.profile-panel .setting{flex-wrap:wrap}
+.ai-modes,.ch-tools{gap:5px;flex-wrap:wrap}
+.ai-modes button,.ch-tools button{flex:1;padding:7px 5px;font-size:.9rem;min-width:55px}
+.ai-modes button[aria-pressed=true],.ch-tools button[aria-pressed=true]{background:#075cef;color:white}
+.chess-launch{background:#113457;color:white;padding:10px 16px;border-radius:22px;border:0;box-shadow:0 4px #08233c;font-family:inherit;cursor:pointer;text-align:start;flex-wrap:wrap}
+.chess-launch strong{color:#ffbf61;font-size:35px;line-height:1.15}
+.chess-launch span{font-weight:800;font-size:1.1rem;flex:1;white-space:nowrap}
+.chess-launch small{color:#cce7ff}
+.chess-room{border:0;border-radius:26px;margin:auto;width:min(98vw,545px);max-width:100vw;max-height:96dvh;box-sizing:border-box;padding:14px;background:#f3f8ff;color:#113457;font:inherit;overscroll-behavior:contain}
+.chess-room::backdrop{background:#06152dbb;backdrop-filter:blur(5px)}
+.chess-room header{justify-content:space-between;margin-bottom:12px;font-size:1.2rem}
+.chess-room p{text-align:center;margin:9px 0;font-weight:bold}
+.ch-grid{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;overflow:hidden;border-radius:12px;margin:0 auto 14px;width:min(100%,max(260px,calc(96dvh - 235px)))}
+.ch-grid button{position:relative;min-height:0;min-width:0;display:grid;place-items:center;border:none;border-radius:0;padding:0;box-shadow:none;touch-action:manipulation;cursor:pointer}
+.ch-grid .sea{background:#6093af;color:#112d45}.ch-grid .ice{background:#e3f2f5;color:#345773}
+.ch-grid .recent{background:#b5d697}.ch-grid .picked{background:#ffca6c}.ch-grid .danger{background:#ff8474}
+.ch-grid button:focus-visible{outline:3px solid #085add;outline-offset:-3px}
+.ch-grid svg{position:absolute;width:88%;height:88%;filter:drop-shadow(0 2px 1px #13274030)}
+.ch-grid small,.ch-grid i{position:absolute;font:700 9px sans-serif}
+.ch-grid small{top:2px;left:2px}.ch-grid i{bottom:1px;right:2px}
+.ch-grid .target::after{content:"";position:absolute;inset:34%;background:#033b6ea6;border-radius:50%}
+.ch-grid .target:has(svg)::after{inset:3%;border:3px solid #f27925;background:transparent}
+body:has(.chess-room[open]){overflow:hidden}
+@media(max-width:420px){.ai-modes{display:grid;grid-template-columns:1fr 1fr}.chess-room{padding:10px}.chess-launch small{font-size:.72rem}.mobile-nav button span{white-space:normal}}
