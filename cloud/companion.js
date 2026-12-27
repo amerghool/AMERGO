@@ -1,31 +1,40 @@
+import {capture} from './capture.js'
 export const pals=['فِنّو','موج','برق','طيّار','جوجو']
 export function companion(i,face,grade,cloud,q,volume){
  const dialog=document.createElement('dialog')
  dialog.className='whisper'
  dialog.dir='rtl'
- dialog.innerHTML='<button class="exit" aria-label="إغلاق">×</button><div class="speaker">'+face+'<i></i></div><strong>'+pals[i]+(q?' · تلميح':' · محادثة مباشرة')+'</strong><p role="status">اسألني عن طريقة الحل. الميكروفون بيقفل بعد ١٠ ثواني سكوت.</p><select aria-label="لغة السؤال"><option value="ar-EG">عربي</option><option value="en-US">English</option></select><button class="primary">ابدأ الكلام</button><form><input maxlength="240" required placeholder="أو اكتب سؤالك"><button class="secondary">اسأل</button></form><small>التعرّف على الصوت من المتصفح. نص السؤال بيتبعت للمساعد. ما تقولش بيانات شخصية.</small>'
+ dialog.innerHTML='<button class="exit" aria-label="إغلاق">×</button><div class="speaker">'+face+'<i></i></div><div class="bars" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div><strong>'+pals[i]+(q?' · تلميح':' · محادثة مباشرة')+'</strong><p role="status">اختار لغة الكلام وابدأ. بعد كل رد هسمعك تاني. الجلسة بتنتهي بعد ١٠ ثواني سكوت.</p><select aria-label="لغة السؤال"><option value="ar-EG">عربي</option><option value="en-US">English</option></select><button class="primary">ابدأ الكلام</button><form><input maxlength="240" required placeholder="أو اكتب سؤالك"><button class="secondary">اسأل</button></form><small>بالضغط على ابدأ، بتوافق على معالجة الصوت عبر Groq أو خدمة المتصفح وإرسال السؤال للمساعد. ما تقولش بيانات شخصية.</small>'
  document.body.append(dialog);dialog.showModal()
  const status=dialog.querySelector('p'),btn=dialog.querySelector('.primary'),form=dialog.querySelector('form'),abort=new AbortController()
- let rec,timer,utter,live=false,history=[]
- function stop(){clearTimeout(timer);const r=rec;rec=null;r?.abort();btn.textContent='ابدأ الكلام'}
+ let rec,timer,utter,player,pending,live=false,history=[]
+ function stop(){dialog.classList.remove("hearing");clearTimeout(pending);player?.pause();player=null;dialog.classList.remove("talking");clearTimeout(timer);const r=rec;rec=null;r?.abort();btn.textContent='ابدأ الكلام'}
  dialog.querySelector('.exit').onclick=()=>dialog.close()
- dialog.onclose=()=>{live=false;stop();abort.abort();if(utter)window.speechSynthesis?.cancel();dialog.remove()}
+ dialog.onclose=()=>{live=false;disconnect();stop();abort.abort();if(utter)window.speechSynthesis?.cancel();dialog.remove()}
  async function ask(text){
   if(!text.trim()||btn.disabled)return;stop();if(utter){utter.onend=utter.onerror=null;window.speechSynthesis?.cancel();dialog.classList.remove("talking")}
   const hints=['اقرأ المطلوب وحدد نوع الكلمة قبل ما تختار.', 'دوّر على كلمة بتحدد الزمن، وبعدين راجع الفاعل.', 'حدّد مين اللي بيعمل الفعل. مفرد ولا جمع؟','اسمع مرة للفكرة ومرة للتفاصيل، وبعدها جرّب تاني.', 'استبعد الاختيارات اللي مش ماشية مع معنى الجملة.']
   if(q?.type==='typing'&&q.track==='words'&&q.answer.length>2)hints[0]='الكلمة فيها '+q.answer.length+' حروف. افتكر صوت أول حرف.'
   btn.disabled=true;status.textContent='بفكّر معاك…'
-  let line=hints[i],offline=false
+  let line=hints[i],offline=false,clip,issue=''
   try{
    const token=await cloud.getToken()
-   const turn={role:"user",content:JSON.stringify({question:text.slice(0,240),exercise:q?.word,skill:q?.track})};const res=await fetch('/api/study-chat',{method:'POST',signal:abort.signal,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({grade,consent:true,hint:!!q,messages:[...history.slice(-4),turn]})})
-   const d=await res.json();if(!res.ok||!d.text)throw Error()
+   if(!token)throw Error("سجّل الدخول عشان تكلمني")
+   const turn={role:"user",content:JSON.stringify({question:text.slice(0,240),exercise:q?.word,skill:q?.track})};const res=await fetch('/api/study-chat',{method:'POST',signal:typeof AbortSignal.any==="function"?AbortSignal.any([abort.signal,AbortSignal.timeout(22000)]):abort.signal,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({grade,pal:i,consent:true,hint:!!q,messages:[...history.slice(-4),turn]})})
+   const d=await res.json();if(!res.ok||!d.text)throw Error(d.error||"تعذّر الرد دلوقتي")
    line=d.text
    if(q&&[q.answer,...(q.options||[])].some(a=>a&&new RegExp('(^|[^a-zء-ي])'+String(a).toLowerCase().replace(/[^a-zء-ي0-9 ]/g,'.')+'($|[^a-zء-ي])').test(line.toLowerCase())))line=hints[i]
-   history.push(turn,{role:"assistant",content:line})
-  }catch{offline=true}
+   if(d.audio&&line===d.text)clip=d.audio;history.push(turn,{role:"assistant",content:line})
+   }catch(e){offline=true;issue=e.message?.match(/[ء-ي]/)?e.message:'تعذّر الاتصال بالمساعد'
+   if(!q)line='جرّب تسألني تاني بعد شوية.'
+  }
   if(!dialog.open)return
-  btn.disabled=false;if(live)btn.textContent='إنهاء الصوت';status.textContent=(offline?'تلميح محفوظ · ':'')+line
+  btn.disabled=false;if(live)btn.textContent='إنهاء الصوت';status.textContent=(offline?issue+' · ':'')+line
+  if(clip&&typeof Audio==='function'){
+   const audio=player=new Audio('data:audio/wav;base64,'+clip);audio.volume=volume
+   audio.onended=()=>{if(player!==audio)return;dialog.classList.remove('talking');player=null;if(live&&dialog.open)listen()}
+   try{await audio.play();if(player===audio)dialog.classList.add('talking');return}catch{if(player!==audio)return;player=null}
+  }
   const synth=window.speechSynthesis;if(!synth){status.textContent+=' · الرد الصوتي غير مدعوم';if(live)listen();return}
   synth.cancel();utter=new SpeechSynthesisUtterance(line);utter.lang=/[ء-ي]/.test(line)?'ar-EG':'en-US'
   const voices=synth.getVoices().filter(v=>v.lang.startsWith(utter.lang.slice(0,2)))
@@ -35,18 +44,58 @@ export function companion(i,face,grade,cloud,q,volume){
   const speaking=utter;utter.onend=utter.onerror=()=>{if(speaking!==utter)return;dialog.classList.remove('talking');if(live&&dialog.open)listen()}
   synth.speak(utter)
  }
- form.onsubmit=e=>{e.preventDefault();ask(form.querySelector('input').value)}
- btn.onclick=()=>{clearTimeout(timer);if(live){live=false;stop();window.speechSynthesis?.cancel();return}live=true;listen()}
+ form.onsubmit=e=>{e.preventDefault();disconnect();live=false;ask(form.querySelector('input').value)}
+ btn.onclick=()=>{clearTimeout(timer);if(live){live=false;disconnect();stop();window.speechSynthesis?.cancel();return}live=true;listen()}
+ let stream,ctx,release,turnNo=0
+ function disconnect(){
+  turnNo++;release?.();release=null;stream?.getTracks().forEach(t=>t.stop());stream=null;ctx?.close();ctx=null
+ }
+ async function record(){
+  const seq=++turnNo
+  try{
+   ctx??=new (window.AudioContext||window.webkitAudioContext)()
+   await ctx.resume()
+   if(!stream){
+    const incoming=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})
+    if(seq!==turnNo||!live||!dialog.open){incoming.getTracks().forEach(t=>t.stop());return}
+    stream=incoming
+   }
+   if(seq!==turnNo||!live)return
+   stream.getTracks().forEach(t=>t.enabled=true)
+   dialog.classList.add('hearing');btn.textContent='إيقاف'
+   if(!history.length)status.textContent='سامعك…'
+   release=await capture(stream,ctx,{
+    silence:()=>dialog.close(),failed:()=>{disconnect();live=false;stop();status.textContent='التسجيل توقف. جرّب تاني.'},
+    send:async blob=>{
+     if(!live||!dialog.open||turnNo!==seq)return
+     stream.getTracks().forEach(t=>t.enabled=false)
+     dialog.classList.remove('hearing');status.textContent='بسمع سؤالك…'
+     try{
+      if(!blob.size||blob.size>1048576)throw Error('جرّب جملة أقصر.')
+      const auth=await cloud.getToken()
+      const res=await fetch('/api/study-chat',{method:'POST',headers:{Authorization:'Bearer '+auth,'Content-Type':blob.type,'X-Language':dialog.querySelector('select').value.slice(0,2)},body:blob,signal:abort.signal})
+      const d=await res.json()
+      if(!res.ok||!d.text)throw Error(d.error||'الصوت مش واضح.')
+      if(seq===turnNo&&dialog.open&&live)ask(d.text)
+     }catch(e){if(seq===turnNo){disconnect();live=false;stop();status.textContent=e.message||'اكتب سؤالك مؤقتًا.'}}
+    }
+   })
+  }catch{if(seq===turnNo){disconnect();browserListen()}}
+ }
  function listen(){
+  if(window.MediaRecorder&&navigator.mediaDevices?.getUserMedia&&cloud)record()
+  else browserListen()
+ }
+ function browserListen(){
   const R=window.SpeechRecognition||window.webkitSpeechRecognition
   if(!R){live=false;status.textContent='المتصفح مش بيدعم الميكروفون هنا. اكتب سؤالك.';return}
   window.speechSynthesis?.cancel()
   const r=rec=new R();r.lang=dialog.querySelector('select').value;r.interimResults=true;r.continuous=true
   const reset=()=>{clearTimeout(timer);timer=setTimeout(()=>{stop();dialog.close()},10000)}
-  r.onstart=()=>{if(rec===r){reset();btn.textContent='إيقاف';status.textContent='سامعك…'}}
-  r.onresult=e=>{if(rec!==r)return;reset();const part=e.results[e.resultIndex];status.textContent=part[0].transcript;if(part.isFinal)ask(part[0].transcript)}
+  r.onstart=()=>{if(rec===r){reset();btn.textContent='إيقاف';dialog.classList.add('hearing');if(!history.length)status.textContent='سامعك…'}}
+  r.onresult=e=>{if(rec!==r)return;reset();const part=e.results[e.resultIndex];status.textContent=part[0].transcript;clearTimeout(pending);if(part.isFinal)ask(part[0].transcript);else pending=setTimeout(()=>{if(live&&dialog.open)ask(part[0].transcript)},1100)}
   r.onerror=e=>{if(e.error==='no-speech')return;if(rec===r){live=false;stop();status.textContent='اتأكد من إذن الميكروفون أو اكتب سؤالك.'}}
-  r.onend=()=>{if(rec===r){rec=null;btn.textContent='إعادة الاستماع';live=false}}
+  r.onend=()=>{if(rec===r){dialog.classList.remove("hearing");rec=null;btn.textContent='إعادة الاستماع';live=false}}
   try{r.start()}catch{live=false;stop();status.textContent='اكتب سؤالك أو حاول تشغيل الميكروفون تاني.'}
  }
 }

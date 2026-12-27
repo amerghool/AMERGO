@@ -1,3 +1,4 @@
+import {passage} from './passages.js'
 import {brand} from './brand.js';
 import {openDictionary} from './dictionary-ui.js';
 import {playSystemVoice,stopSystemVoice,voiceLabel,systemVoicePlaying} from './system-voice.js';
@@ -119,9 +120,7 @@ function sectionBank(track){
  return picked
  }
  const vocab=subset('words'),verbs=subset('verbs'),grammar=subset('grammar')
- const terms=vocab.map(q=>q.word)
- const script='Welcome to our lesson. Today’s topic is '+title+'. Listen to these words. '+terms.join('. ')+'.'
- const listen=terms.slice(0,3).map((answer,i)=>({track:'listen',unit,id:'listen-'+p.grade+'-'+unit+'-'+n+'-'+i,word:'♫',prompt:'اسمع القائمة واختار الكلمة '+['الأولى','الثانية','الثالثة'][i],answer,options:[...new Set(terms)],type:'choice',level:0,script,explanation:script}))
+ const listen=passage(p.grade,selected)
  return {words:vocab,verbs,grammar,listen,all:[...vocab,...verbs,...grammar,...listen]}[track]
 }
 function chapterPage(){
