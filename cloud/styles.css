@@ -431,3 +431,10 @@ dialog.whisper{width:min(420px,95vw);max-height:92dvh;padding:20px;border-radius
 .official-listening a{text-decoration:none}.official-listening span{font-size:14px}
 .coach img,.speaker img{animation:none!important}
 .go-result>.buddy{width:120px;margin:auto}
+.voice-room{margin:12px auto 24px;max-width:820px;padding:18px;background:linear-gradient(150deg,#e1f1ff,#f8fbff);border:1px solid #c9e2ff;border-radius:25px;text-align:center;color:#163969}
+.voice-room h2,.voice-room p{margin:0 0 10px}.voice-room p{font-size:14px;line-height:1.65}
+.voice-pals{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.voice-pals button{display:grid;justify-items:center;align-items:center;gap:6px;color:#16479b;background:white;border-radius:16px;padding:8px 3px;box-shadow:0 4px #c3daf8}
+.voice-pals button:first-child{outline:2px solid #ff8c2a}.voice-pals button:active{transform:translateY(3px)}
+.voice-pals :is(img,.buddy){width:min(100%,74px);aspect-ratio:1;object-fit:contain}
+@media(max-width:650px){.voice-pals{grid-template-columns:repeat(3,minmax(0,1fr))}.voice-pals :is(img,.buddy){width:min(100%,55px)}}

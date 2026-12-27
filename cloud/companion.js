@@ -1,11 +1,11 @@
 import {motion,stopMotion} from './lips.js';
 import {capture} from './capture.js'
-export const pals=['فِنّو','موج','برق','طيّار','جوجو']
+export const pals=['فِنّو','موج','برق','طيّار','جوجو','أميرو']
 export function companion(i,face,grade,cloud,q,volume){
  const dialog=document.createElement('dialog')
  dialog.className='whisper'
  dialog.dir='rtl'
- dialog.innerHTML='<button class="exit" aria-label="إغلاق">×</button><div class="speaker">'+face+'</div><div class="bars" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div><strong>'+pals[i]+(q?' · تلميح':' · محادثة مباشرة')+'</strong><p role="status">اختار لغة الكلام وابدأ. بعد كل رد هسمعك تاني. الجلسة بتنتهي بعد ١٠ ثواني سكوت.</p><select aria-label="لغة السؤال"><option value="ar-EG">عربي</option><option value="en-US">English</option></select><button class="primary">ابدأ الكلام</button><button class="plain" hidden data-replay>اسمع الرد تاني</button><form><input maxlength="240" required placeholder="أو اكتب سؤالك"><button class="secondary">اسأل</button></form><small>بالضغط على ابدأ، بتوافق على معالجة الصوت عبر Groq أو خدمة المتصفح، ونطق الرد عبر Microsoft وإرسال السؤال للمساعد. ما تقولش بيانات شخصية.</small>'
+ dialog.innerHTML='<button class="exit" aria-label="إغلاق">×</button><div class="speaker">'+face+'</div><div class="bars" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div><strong>'+('أميرو'+(i===5?'':' بصوت '+pals[i]))+(q?' · تلميح':' · محادثة مباشرة')+'</strong><p role="status">اختار لغة الكلام وابدأ. بعد كل رد هسمعك تاني. الجلسة بتنتهي بعد ١٠ ثواني سكوت.</p><select aria-label="لغة السؤال"><option value="ar-EG">عربي</option><option value="en-US">English</option></select><button class="primary">ابدأ الكلام</button><button class="plain" hidden data-replay>اسمع الرد تاني</button><form><input maxlength="240" required placeholder="أو اكتب سؤالك"><button class="secondary">اسأل</button></form><small>بالضغط على ابدأ، بتوافق على معالجة الصوت عبر Groq أو خدمة المتصفح، ونطق الرد عبر Microsoft وإرسال السؤال للمساعد. ما تقولش بيانات شخصية.</small>'
  document.body.append(dialog);dialog.showModal()
  const status=dialog.querySelector('p'),btn=dialog.querySelector('.primary'),form=dialog.querySelector('form'),abort=new AbortController()
  let rec,timer,utter,player,pending,live=false,history=[]
@@ -17,7 +17,7 @@ export function companion(i,face,grade,cloud,q,volume){
   const hints=['اقرأ المطلوب وحدد نوع الكلمة قبل ما تختار.', 'دوّر على كلمة بتحدد الزمن، وبعدين راجع الفاعل.', 'حدّد مين اللي بيعمل الفعل. مفرد ولا جمع؟','اسمع مرة للفكرة ومرة للتفاصيل، وبعدها جرّب تاني.', 'استبعد الاختيارات اللي مش ماشية مع معنى الجملة.']
   if(q?.type==='typing'&&q.track==='words'&&q.answer.length>2)hints[0]='الكلمة فيها '+q.answer.length+' حروف. افتكر صوت أول حرف.'
   btn.disabled=true;status.textContent='بفكّر معاك…'
-  let line=hints[i],offline=false,clip,issue=''
+  let line=hints[i]||hints[0],offline=false,clip,issue=''
   try{
    const token=await cloud.getToken()
    if(!token)throw Error("سجّل الدخول عشان تكلمني")
@@ -47,7 +47,7 @@ export function companion(i,face,grade,cloud,q,volume){
   synth.cancel();utter=new SpeechSynthesisUtterance(line);utter.lang=/[ء-ي]/.test(line)?'ar-EG':'en-US'
   const voices=synth.getVoices().filter(v=>v.lang.startsWith(utter.lang.slice(0,2)))
   if(voices.length)utter.voice=voices[i%voices.length]
-  utter.pitch=[1.2,.92,.8,1.32,1][i];utter.rate=[1,.93,.89,1.05,.97][i];utter.volume=volume
+  utter.pitch=[1.2,.92,.8,1.32,1,1.07][i];utter.rate=[1,.93,.89,1.05,.97,1][i];utter.volume=volume
   utter.onstart=()=>{motion(utter,'.speaker');dialog.classList.add('talking')}
   const speaking=utter;utter.onend=utter.onerror=()=>{if(speaking!==utter)return;dialog.classList.remove('talking');if(live&&dialog.open)listen()}
   synth.speak(utter)

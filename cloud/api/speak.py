@@ -1,3 +1,5 @@
+import socket
+import aiohttp
 import asyncio
 import hashlib
 import hmac
@@ -12,11 +14,12 @@ EN = "en-US-GuyNeural"
 
 async def synth(text, voice):
     out = bytearray()
-    async for chunk in edge_tts.Communicate(text, voice).stream():
-        if chunk["type"] == "audio":
-            out.extend(chunk["data"])
-            if len(out) > 1_500_000:
-                raise ValueError("audio too long")
+    async with aiohttp.TCPConnector(family=socket.AF_INET) as connector:
+        async for chunk in edge_tts.Communicate(text, voice, connector=connector, connect_timeout=3, receive_timeout=5).stream():
+            if chunk["type"] == "audio":
+                out.extend(chunk["data"])
+                if len(out) > 1_500_000:
+                    raise ValueError("audio too long")
     if not out:
         raise ValueError("no audio")
     return Response(bytes(out), media_type="audio/mpeg",

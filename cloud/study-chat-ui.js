@@ -4,7 +4,7 @@ export function studyChatMarkup(){return `<section class="study-chat" data-study
  <div class="study-messages" data-study-messages aria-live="polite"><div class="study-message assistant">أهلًا! أنا أميرو. اسألني عن أي كلمة أو قاعدة إنجليزية، أو ابدأ محادثة بالإنجليزي. 😊</div></div>
  <div class="study-suggestions"><button class="secondary" type="button" data-study-prompt="اشرحلي الفرق بين present simple وpresent continuous">اشرح قاعدة</button><button class="secondary" type="button" data-study-prompt="Let's practise an English conversation about school.">ابدأ محادثة</button><button class="secondary" type="button" data-study-prompt="علمني خمس كلمات إنجليزية جديدة مع أمثلة">كلمات جديدة</button></div>
  <label class="study-consent"><input type="checkbox" data-study-consent> أوافق على إرسال الرسائل التعليمية إلى Groq. لن أشارك معلومات شخصية. للطلاب الصغار بموافقة ولي الأمر أو إشراف المعلم.</label>
- <label class="study-consent"><input type="checkbox" data-say> اسمع الرد بصوت أميرو عبر Microsoft</label>
+ <label class="study-consent"><input type="checkbox" data-say> اسمع الرد بصوت أميرو عبر Microsoft أو Groq</label>
  <form data-study-form class="study-composer"><textarea data-study-input dir="auto" rows="2" maxlength="600" placeholder="اكتب سؤالك هنا…" aria-label="رسالة إلى أميرو"></textarea><button type="submit" class="primary" data-study-send>إرسال ↑</button></form>
  <div data-study-status class="small muted" role="status"></div><button type="button" class="plain" data-study-new>محادثة جديدة</button>
  </section>`}
@@ -25,9 +25,9 @@ export function mountStudyChat(panel,grade,token){
    const r=await fetch('/api/study-chat',{method:'POST',headers:{Authorization:'Bearer '+auth,'Content-Type':'application/json'},body:JSON.stringify({grade,consent:true,readAloud:!!$('[data-say]')?.checked,messages:next}),signal:controller.signal});
    const body=await r.json().catch(()=>({}));if(!r.ok||!body.text)throw Error(body.error||'تعذر الاتصال الآن.');
    if(closed)return;history=[...next,{role:'assistant',content:body.text}].slice(-8);const message=add('assistant',body.text);show('');
-   if(body.audio&&body.mime==='audio/mpeg'){
+   if(body.audio){
     const b=document.createElement('button');b.type='button';b.className='plain';b.textContent='اسمع الرد'
-    b.onclick=()=>{player?.pause();player=new Audio('data:audio/mpeg;base64,'+body.audio);player.play().catch(()=>show('اضغط اسمع الرد لتشغيل الصوت'))}
+    b.onclick=()=>{player?.pause();player=new Audio('data:'+(body.mime==='audio/mpeg'?'audio/mpeg':'audio/wav')+';base64,'+body.audio);player.play().catch(()=>show('اضغط اسمع الرد لتشغيل الصوت'))}
     message.append(b);if($('[data-say]').checked)b.click()
    }else if($('[data-say]')?.checked)show('الصوت المصري غير متاح الآن. الرد مكتوب فوق.')
  
