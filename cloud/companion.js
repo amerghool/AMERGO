@@ -1,14 +1,15 @@
+import {motion,stopMotion} from './lips.js';
 import {capture} from './capture.js'
 export const pals=['فِنّو','موج','برق','طيّار','جوجو']
 export function companion(i,face,grade,cloud,q,volume){
  const dialog=document.createElement('dialog')
  dialog.className='whisper'
  dialog.dir='rtl'
- dialog.innerHTML='<button class="exit" aria-label="إغلاق">×</button><div class="speaker">'+face+'<i></i></div><div class="bars" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div><strong>'+pals[i]+(q?' · تلميح':' · محادثة مباشرة')+'</strong><p role="status">اختار لغة الكلام وابدأ. بعد كل رد هسمعك تاني. الجلسة بتنتهي بعد ١٠ ثواني سكوت.</p><select aria-label="لغة السؤال"><option value="ar-EG">عربي</option><option value="en-US">English</option></select><button class="primary">ابدأ الكلام</button><form><input maxlength="240" required placeholder="أو اكتب سؤالك"><button class="secondary">اسأل</button></form><small>بالضغط على ابدأ، بتوافق على معالجة الصوت عبر Groq أو خدمة المتصفح وإرسال السؤال للمساعد. ما تقولش بيانات شخصية.</small>'
+ dialog.innerHTML='<button class="exit" aria-label="إغلاق">×</button><div class="speaker">'+face+'</div><div class="bars" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div><strong>'+pals[i]+(q?' · تلميح':' · محادثة مباشرة')+'</strong><p role="status">اختار لغة الكلام وابدأ. بعد كل رد هسمعك تاني. الجلسة بتنتهي بعد ١٠ ثواني سكوت.</p><select aria-label="لغة السؤال"><option value="ar-EG">عربي</option><option value="en-US">English</option></select><button class="primary">ابدأ الكلام</button><form><input maxlength="240" required placeholder="أو اكتب سؤالك"><button class="secondary">اسأل</button></form><small>بالضغط على ابدأ، بتوافق على معالجة الصوت عبر Groq أو خدمة المتصفح وإرسال السؤال للمساعد. ما تقولش بيانات شخصية.</small>'
  document.body.append(dialog);dialog.showModal()
  const status=dialog.querySelector('p'),btn=dialog.querySelector('.primary'),form=dialog.querySelector('form'),abort=new AbortController()
  let rec,timer,utter,player,pending,live=false,history=[]
- function stop(){dialog.classList.remove("hearing");clearTimeout(pending);player?.pause();player=null;dialog.classList.remove("talking");clearTimeout(timer);const r=rec;rec=null;r?.abort();btn.textContent='ابدأ الكلام'}
+ function stop(){stopMotion();dialog.classList.remove("hearing");clearTimeout(pending);player?.pause();player=null;dialog.classList.remove("talking");clearTimeout(timer);const r=rec;rec=null;r?.abort();btn.textContent='ابدأ الكلام'}
  dialog.querySelector('.exit').onclick=()=>dialog.close()
  dialog.onclose=()=>{live=false;disconnect();stop();abort.abort();if(utter)window.speechSynthesis?.cancel();dialog.remove()}
  async function ask(text){
@@ -33,14 +34,14 @@ export function companion(i,face,grade,cloud,q,volume){
   if(clip&&typeof Audio==='function'){
    const audio=player=new Audio('data:audio/wav;base64,'+clip);audio.volume=volume
    audio.onended=()=>{if(player!==audio)return;dialog.classList.remove('talking');player=null;if(live&&dialog.open)listen()}
-   try{await audio.play();if(player===audio)dialog.classList.add('talking');return}catch{if(player!==audio)return;player=null}
+   try{await audio.play();if(player===audio){motion(audio,'.speaker');dialog.classList.add('talking')};return}catch{if(player!==audio)return;player=null}
   }
   const synth=window.speechSynthesis;if(!synth){status.textContent+=' · الرد الصوتي غير مدعوم';if(live)listen();return}
   synth.cancel();utter=new SpeechSynthesisUtterance(line);utter.lang=/[ء-ي]/.test(line)?'ar-EG':'en-US'
   const voices=synth.getVoices().filter(v=>v.lang.startsWith(utter.lang.slice(0,2)))
   if(voices.length)utter.voice=voices[i%voices.length]
   utter.pitch=[1.2,.92,.8,1.32,1][i];utter.rate=[1,.93,.89,1.05,.97][i];utter.volume=volume
-  utter.onstart=()=>dialog.classList.add('talking')
+  utter.onstart=()=>{motion(utter,'.speaker');dialog.classList.add('talking')}
   const speaking=utter;utter.onend=utter.onerror=()=>{if(speaking!==utter)return;dialog.classList.remove('talking');if(live&&dialog.open)listen()}
   synth.speak(utter)
  }
@@ -99,3 +100,4 @@ export function companion(i,face,grade,cloud,q,volume){
   try{r.start()}catch{live=false;stop();status.textContent='اكتب سؤالك أو حاول تشغيل الميكروفون تاني.'}
  }
 }
+
