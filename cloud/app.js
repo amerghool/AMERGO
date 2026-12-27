@@ -1,3 +1,4 @@
+import {brand} from './brand.js';
 import {openDictionary} from './dictionary-ui.js';
 import {playSystemVoice,stopSystemVoice,voiceLabel} from './system-voice.js';
 import {effect as sound,setSoundPreference} from './sfx.js';
@@ -25,7 +26,7 @@ const mastery=(s,track,unit=1)=>{const qs=questions(data.profile.grade,track,uni
 const activeUnit=s=>data.profile.term===1?(unitsFor(data.profile.grade,1).find(u=>tracks.some(t=>mastery(s,t.id,u.number)<100))?.number||6):1;
 const store=()=>data.profiles[stateKey()]??(data.profiles[stateKey()]=fresh());
 const icon=(n,s=24)=>{const p={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',book:'<path d="M12 7c-3-3-7-3-9-2v15c3-1 6-1 9 1 3-2 6-2 9-1V5c-2-1-6-1-9 2zM12 7v14"/>',repeat:'<path d="M4 11a8 8 0 0 1 14-5l2 2M20 3v5h-5M20 13a8 8 0 0 1-14 5l-2-2M4 21v-5h5"/>',mic:'<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',bolt:'<path d="m13 2-9 12h7l-1 8 10-13h-7z"/>',puzzle:'<path d="M4 4h6a3 3 0 1 0 6 0h4v6a3 3 0 1 1 0 6v4h-6a3 3 0 1 0-6 0H4v-6a3 3 0 1 0 0-6z"/>',star:'<path d="m12 2 3 6 7 1-5 5 1 8-6-4-6 4 1-8-5-5 7-1z"/>',flame:'<path d="M13 2C6 8 4 11 5 16a7 7 0 0 0 14 0c1-4-2-7-4-9 0 3-1 4-3 5 1-5 0-7 1-10z"/>',chev:'<path d="m15 5-7 7 7 7"/>',check:'<path d="m5 12 4 4L19 6"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',volume:'<path d="M3 9h4l5-5v16l-5-5H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/>',map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M10 2h4l1 4 4 1 3 4-3 3-1 4-4 1-3 3-4-3-1-4-4-1v-4l4-1 1-4z"/>'}[n]||'';return '<svg class="'+(n==='chev'?'chev':'')+'" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
-const brand=()=>'<div class="brand" aria-label="AMERGO"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="#6D28D9" d="M128 16 156 100 240 128 162 154 102 94Z"/><path fill="#4520A0" d="M16 128 94 102 154 162 128 240 100 156Z"/></svg><span>amer<span>go</span></span></div>';
+
 const img=(n,cls='')=>'<img class="'+cls+'" src="'+(window.AMERGO_ASSETS?.[n]||n+'.png')+'" alt="'+(n==='amero'?'أميرو':'جوجو')+'">';
 const navs=[['home','home','الرئيسية'],['units','map','المنهج'],['review','repeat','المراجعة'],['progress','star','تقدمي'],['tutor','mic','أميرو AI'],['profile','user','حسابي']];
 const navigation=(m=false)=>'<nav class="'+(m?'mobile-nav':'nav')+'" aria-label="التنقل">'+navs.map(([r,i,l])=>'<button class="'+(route===r?'active':'')+'" data-nav="'+r+'" '+(route===r?'aria-current="page"':'')+'>'+icon(i)+'<span>'+l+'</span></button>').join('')+'</nav>';
@@ -38,7 +39,7 @@ async function speak(t){
  const record=await lookupPronunciation(t);if(seq!==pronSeq||!['lesson','learn'].includes(route))return;
  if(record){
   try{pronAudio=recordingPlayer(record,data.prefs.voiceVolume??.85);await pronAudio.play();if(seq!==pronSeq)return;
-   if(source){source.replaceChildren();const a=document.createElement('a');a.href=record.source;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Wikimedia Commons';const lic=document.createElement('a');lic.href=record.license;lic.target='_blank';lic.rel='noopener noreferrer';lic.textContent=record.licenseName;source.append('تسجيل قاموسي '+({uk:'بريطاني',us:'أمريكي',au:'أسترالي'}[record.accent]||'إنجليزي')+' '+record.ipa+' · ',a,' · ',lic)}return;
+   if(source){source.replaceChildren();const a=document.createElement('a');a.href=record.source;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Wikimedia Commons';const lic=document.createElement('a');lic.href=record.license;lic.target='_blank';lic.rel='noopener noreferrer';lic.textContent=record.licenseName;source.append('تسجيل قاموسي '+({uk:'بريطاني',us:'أمريكي',au:'أسترالي'}[record.accent]||'إنجليزي')+' '+record.ipa+' · ',a,' · ',lic,record.author?' · '+record.author:'')}return;
   }catch{}
  }
  const kind=await playSystemVoice(t,'en',{grade:data.profile.grade,term:data.profile.term,token:cloud?.getToken,volume:data.prefs.voiceVolume??.85});if(seq===pronSeq&&source)source.textContent=voiceLabel(kind)+' · نطق آلي بديل عن التسجيل القاموسي.';

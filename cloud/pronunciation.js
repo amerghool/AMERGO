@@ -17,7 +17,7 @@ export async function lookupPronunciation(word,fetcher=fetch){
  if(!/^[A-Za-z][A-Za-z '-]{0,59}$/.test(word))return null;
  const key=keyOf(word),known=cachedPronunciation(key);if(known!==undefined)return known;if(inflight.has(key))return inflight.get(key);
  const request=(async()=>{let rec=null;try{
-  const r=await fetcher('/api/pronunciation?word='+encodeURIComponent(key),{signal:AbortSignal.timeout(4200)});if(r.ok){const d=await r.json(),expected='/api/pronunciation?word='+encodeURIComponent(key)+'&audio=1';if(d.audio===expected&&safeURL(d.source,'commons.wikimedia.org')&&safeURL(d.license,'creativecommons.org'))rec=d}
+  const r=await fetcher('/api/pronunciation?word='+encodeURIComponent(key),{signal:AbortSignal.timeout(4700)});if(r.ok){const d=await r.json(),expected='/api/pronunciation?word='+encodeURIComponent(key)+'&audio=1';if(d.audio===expected&&safeURL(d.source,'commons.wikimedia.org')&&safeURL(d.license,'creativecommons.org'))rec=d}
  }catch{}finally{if(cache.size>=300)cache.delete(cache.keys().next().value);cache.set(key,{value:rec,until:Date.now()+(rec?86400000:120000)});inflight.delete(key)}return rec})();
  inflight.set(key,request);return request;
 }

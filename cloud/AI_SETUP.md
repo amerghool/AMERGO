@@ -9,3 +9,5 @@ Vercel environment variables:
 Configure on the intended trial deployment environment and redeploy. Do not expose or commit secrets. Check model access, terms, rate limits and provider spending controls; no guarantee of free usage.
 Quota migration ai_quota.sql has been applied and tested on the selected project: 15 daily operations per account, 120 across the project, UTC, no message data stored. Every chat, transcription and speech call independently consumes one operation. API checks identity and quota before calling Groq. Tests use a mocked provider, not a live key.
 Arabic TTS model is Saudi dialect, not Egyptian. Chat prompt uses short age-appropriate explanations; generated replies can be wrong and curriculum mapping is not complete. Enable only for adult testing until reviewed.
+
+Separate study_chat_quota.sql budgets: chat 30 operations/account/day and 240/project/day; practice generation 10/account/day and 80/project/day. Existing shared voice/coach budgets remain unchanged. Ordinary exercises remain unlimited. Upstream provider limits still apply.
