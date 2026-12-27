@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s),out=$('#result'),container=$('#frames');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const sizes=[[320,568],[360,640],[375,667],[390,844],[414,896],[768,1024],[1024,768],[1366,900]];
-const screens=['home','units','learning','lesson','dictionary','review','progress','tutor','guided','profile','rank','edit','onboard'];
+const screens=['home','units','learning','lesson','feedback','dictionary','review','progress','tutor','guided','profile','rank','edit','onboard'];
 let busy=false;
 async function create(width,height,grade,onboard=false){
  container.replaceChildren();const f=document.createElement('iframe');f.width=width;f.height=height;f.dataset.query='grade='+grade+(onboard?'&onboard':'');
@@ -13,7 +13,7 @@ async function create(width,height,grade,onboard=false){
 const click=(f,sel)=>{const e=[...f.contentDocument.querySelectorAll(sel)].find(e=>e.getClientRects().length&&!e.disabled);if(!e)throw Error('Missing '+sel);e.click()};
 async function route(f,screen){
  if(screen==='home'||screen==='onboard')return;
- if(screen==='learning'||screen==='lesson'){click(f,'.go-skills [data-learn="words"]');if(screen==='lesson')click(f,'[data-start="words"]');}
+ if(['learning','lesson','feedback'].includes(screen)){click(f,'.go-skills [data-learn="words"]');if(screen!=='learning')click(f,'[data-start="words"]');if(screen==='feedback'){click(f,'[data-answer]');click(f,'#check');}}
  else if(screen==='dictionary'){click(f,'[data-dictionary=""]');click(f,'[data-dict-word]');}
  else if(screen==='rank'){click(f,'[data-rank="open"]');await wait(20);}
  else{click(f,'[data-nav="'+(screen==='guided'?'tutor':screen==='edit'?'profile':screen)+'"]');if(screen==='guided')click(f,'[data-tutor-view=guided]');if(screen==='edit')click(f,'[data-nav=edit]');}
@@ -47,7 +47,9 @@ async function run(){
  }
  const bad=results.filter(r=>r.scroll>r.contentWidth+3||r.bad.length||r.over.length);
  const small=results.filter(r=>r.short.length).map(r=>({width:r.width,grade:r.grade,screen:r.screen,short:r.short}));
- out.textContent=JSON.stringify({state:'complete',tested:results.length,issues:bad,failures,smallTargets:small.filter(r=>r.width<=414).slice(0,15)},null,1);
+ out.textContent=JSON.stringify({state:'complete',tested:results.length,issues:bad.slice(0,4),failures,smallTargets:small.filter(r=>r.width<=414).slice(0,3)},null,1);
  }catch(e){out.textContent='QA error '+e.message;}finally{busy=false}
 }
 $('#run').onclick=run;$('#reload').onclick=async()=>{if(busy)return;let width=Number($('#width').value),height=sizes.find(x=>x[0]===width)?.[1]||640,grade=Number($('#grade').value),screen=$('#screen').value;const f=await create(width,height,grade,screen==='onboard');await route(f,screen);out.textContent=JSON.stringify(audit(f,screen,grade),null,2)};
+
+run();

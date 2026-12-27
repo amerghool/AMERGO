@@ -5,7 +5,7 @@ export function dictionaryCatalog(){
  if(inventory)return inventory;
  const words=new Map();
  for(let grade=1;grade<=9;grade++)for(const term of [1,2])for(const q of scopeBank(grade,term,0)){
-  if(q.level!==0||!['words','verbs'].includes(q.track)||!valid.test(q.word))continue;
+  if(!/[ء-ي]/.test(q.answer)||q.level!==0||!['words','verbs'].includes(q.track)||!valid.test(q.word))continue;
   const word=q.word.toLowerCase().trim(),r=words.get(word)||{word,meanings:[],grades:[]};
   if(!r.meanings.includes(q.answer))r.meanings.push(q.answer);
   if(!r.grades.includes(grade))r.grades.push(grade);
