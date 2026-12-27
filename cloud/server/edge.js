@@ -1,6 +1,6 @@
 import {createHmac} from 'node:crypto'
 export async function edgeReply(text,env,fetcher){
- if(!env.VERCEL_PROJECT_PRODUCTION_URL||env.AMERGO_ENABLE_VOICE!=='true')return null
+ if(env.AMERGO_EDGE_TTS!=='true'||!env.VERCEL_PROJECT_PRODUCTION_URL||env.AMERGO_ENABLE_VOICE!=='true')return null
  const voice=/[ء-ي]/.test(text)?'ar-EG-ShakirNeural':'en-US-GuyNeural'
  const body=JSON.stringify({text,voice}),stamp=String(Math.floor(Date.now()/1000))
  const signature=createHmac('sha256',env.GROQ_API_KEY).update('amergo-speech:'+stamp+':'+body).digest('hex')

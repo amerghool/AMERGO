@@ -48,11 +48,3 @@ async def speak(request: Request):
     except Exception:
         raise HTTPException(502,"Speech unavailable") from None
 
-@app.get("/api/speak")
-async def preview():
-    try:
-        response=await asyncio.wait_for(synth("أهلاً بيك في أميرجو. خلّينا نتعلّم مع بعض.",AR),7)
-        response.headers["Cache-Control"]="public, s-maxage=86400"
-        return response
-    except Exception as exc:
-        raise HTTPException(502,type(exc).__name__) from None
