@@ -12,7 +12,7 @@ test('onboarding, practice, saved XP and age/term switching',async()=>{
  assert.match(app.innerHTML,/profile-form/);assert.doesNotMatch(app.innerHTML,/name="goal"|هدفك اليومي/);
  const submit=(grade,term)=>events.submit({target:{id:'profile-form',values:{name:'عبد الله',grade:String(grade),term:String(term)}},preventDefault(){}});
  const click=(dataset={},id='')=>events.click({target:{closest:()=>({dataset,id,disabled:false})}});
- submit(7,1);assert.match(document.body.className,/advanced/);assert.match(app.innerHTML,/عبد الله/);assert.match(app.innerHTML,/إنجازك اليوم/);assert.doesNotMatch(app.innerHTML,/هدف اليوم/);
+ submit(7,1);assert.match(document.body.className,/advanced/);assert.match(app.innerHTML,/عبد الله/);assert.match(app.innerHTML,/رحلتك مع AMERGO/);assert.match(app.innerHTML,/Unit Review/);assert.doesNotMatch(app.innerHTML,/اكتشف مهاراتك|مسار الإتقان/);assert.doesNotMatch(app.innerHTML,/هدف اليوم/);
  click({nav:'units'});assert.match(app.innerHTML,/Life in a Digital World/);assert.match(app.innerHTML,/Global Citizens/);click({start:'words'});let q=questions(7,'words')[0];click({answer:q.answer});click({},'check');
  assert.match(app.innerHTML,/إجابة صحيحة/);assert.match(app.innerHTML,/10 XP/);
  const saved=()=>JSON.parse(storage.get('amergo-preview-v1'));
