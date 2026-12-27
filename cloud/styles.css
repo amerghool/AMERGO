@@ -311,3 +311,5 @@ body,.advanced .main,.little .main,.junior .main{background:var(--go-canvas)}
 }
 @media(prefers-reduced-motion:reduce){.go-custom-icon,.go-launch-grid button{transition:none}}
 body.reduce .go-custom-icon,body.reduce .go-launch-grid button{transition:none}
+
+.go-step{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:10px;position:relative}.go-step-number{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e5efff;color:#1748b8;font-weight:800;box-shadow:0 3px 0 #bfd5f8}.go-step .track{width:100%;min-width:0}.go-step:not(:last-child):before{content:"";position:absolute;right:16px;top:calc(50% + 19px);height:calc(50% - 10px);border-right:2px dashed #b4cef4}.unit-entry[open]{border-color:#9dbef9}.unit-entry summary{min-height:62px}.go-dashboard .journey-node.current .journey-mark{animation:go-node-pulse 2.5s ease-in-out infinite}@keyframes go-node-pulse{50%{box-shadow:0 3px 0 #173d98,0 0 0 6px #70a5ff44}}@media(prefers-reduced-motion:reduce){.go-dashboard .journey-node.current .journey-mark{animation:none}}body.reduce .go-dashboard .journey-node.current .journey-mark{animation:none}
