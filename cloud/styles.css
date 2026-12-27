@@ -332,3 +332,27 @@ body.reduce .go-mission,body.reduce .go-mission .progress i{transition:none}body
 
 /* Flat illustration direction, no glass or gradients on the trail. */
 .go-world-unit>header:after,.go-map-orb:before{display:none}.go-world-unit>header{box-shadow:none;border-radius:14px}.go-map-orb,.go-map-stop.stop-2 .go-map-orb{background:#2865df;outline:0;border:0;box-shadow:0 6px 0 #1745a5}.go-map-stop.map-done .go-map-orb{background:#16885c;box-shadow:0 6px 0 #09613e}.go-map-review{outline:0;border-radius:16px;box-shadow:0 5px 0 #c55a12}.go-map-stop summary strong{background:transparent;color:#17345a}.map-companion{position:relative;z-index:1;justify-self:end;width:100px;pointer-events:none}.map-character{display:block;width:100%;height:100px;object-fit:contain}.map-tools button{flex:1;min-height:44px}.map-welcome h1{font-size:clamp(22px,4vw,32px)}.go-world-path{background:#fff;border-radius:0 0 20px 20px}.go-map-menu{box-shadow:none;border-radius:14px}
+
+/* Mobile-first trail and exercise ergonomics */
+@media(max-width:690px){
+.go-world{width:100%;min-width:0;gap:16px}
+.go-world-unit{min-width:0;width:100%}
+.go-world-unit>header{padding:16px;overflow-wrap:anywhere}
+.go-world-unit>header h2{font-size:clamp(18px,5vw,24px);line-height:1.3}
+.go-world-path{padding:26px 8px 34px;gap:26px}
+.go-map-stop{width:min(100%,280px);min-width:0}
+.go-map-stop:nth-child(4n+2) summary{transform:translateX(15%)!important}
+.go-map-stop:nth-child(4n+3) summary{transform:translateX(-15%)!important}
+.go-map-stop summary{min-height:100px;touch-action:manipulation}
+.go-map-menu{width:100%;box-sizing:border-box;padding:10px;gap:8px}
+.go-map-menu button,.map-tools button{min-height:48px;white-space:normal;overflow-wrap:anywhere;font-size:14px}
+.map-welcome{min-width:0}.map-welcome img{max-width:100%;height:auto}
+.map-tools{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))}
+.map-companion{width:76px}.map-character{height:76px}
+.go-map-review{min-height:96px;max-width:100%}
+.main{min-width:0;padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))}
+.mobile-nav{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+.lesson .choice,.lesson-actions button{min-height:48px;touch-action:manipulation}
+.lesson input,.lesson textarea{font-size:16px;max-width:100%;box-sizing:border-box}
+}
+@media(max-width:360px){.map-tools{grid-template-columns:repeat(2,minmax(0,1fr))}.map-tools button:last-child{grid-column:1/-1}.go-map-menu{grid-template-columns:1fr}.go-map-stop:nth-child(4n+2) summary{transform:translateX(10%)!important}.go-map-stop:nth-child(4n+3) summary{transform:translateX(-10%)!important}}
