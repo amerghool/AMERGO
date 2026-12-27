@@ -1,3 +1,4 @@
+import {edgeReply} from '../server/edge.js';
 import {createClient} from '@supabase/supabase-js';
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from '../config.js';
 const json=(status,data)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
@@ -50,6 +51,10 @@ export async function handler(req,{env=process.env,fetcher=fetch,clientFactory=c
  if(typeof text!=='string'||!text.trim())return json(502,{error:'لم يصل رد واضح. حاول تاني.'});
  if(personal.test(text))return json(200,{text:'خلّينا نركز على تعلّم الإنجليزي بدون مشاركة أي معلومات شخصية. اسألني عن كلمة أو قاعدة.'});
  const reply=text.trim().slice(0,1000)
+ if(id!==null||input.readAloud===true){
+  const audio=await edgeReply(reply,env,fetcher)
+  if(audio)return json(200,audio)
+ }
  if(id!==null&&env.AMERGO_ENABLE_VOICE==='true'&&reply.length<=200){
   const ar=/[ء-ي]/.test(reply)
   const voice=(ar?['fahad','abdullah','sultan','noura','lulwa']:['troy','daniel','austin','hannah','diana'])[id]
