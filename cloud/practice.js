@@ -5,7 +5,7 @@ export const levels=['سهل','متوسط','صعب'];
 export const todayKey=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());
 const uniq=a=>[...new Set(a)];
 const mixOptions=(answer,others)=>[answer,...uniq(others).filter(x=>x!==answer).slice(0,3)];
-export function practiceBank(grade,term,unit,track){
+function basePracticeBank(grade,term,unit,track){
  if(term!==1){
   const bank=demo(grade,track);
   return bank.flatMap(q=>{
@@ -38,6 +38,20 @@ export function practiceBank(grade,term,unit,track){
   const recall={...meaning,id:id+'-recall',level:2,type:'typing',prompt:'اكتب بالإنجليزية من ذاكرتك',word:ar,answer:en,options:null,audio:null};
   return [meaning,reverse,recall];
  });
+}
+// Additional original retrieval exercises; existing IDs and mastery remain unchanged.
+export function practiceBank(grade,term,unit,track){
+ const base=basePracticeBank(grade,term,unit,track);
+ if(term!==1||track==='grammar')return base;
+ const meanings=base.filter(q=>q.id.endsWith('-meaning'));
+ const extra=meanings.flatMap(q=>{
+  const distractors=meanings.filter(x=>x.id!==q.id&&x.answer!==q.answer);
+  const options=mixOptions(q.answer,distractors.map(x=>x.answer));
+  if(options.length<3)return [];
+  return [{...q,id:q.id+'-listen',level:1,word:'استمع ثم اختر المعنى',prompt:'استمع إلى الكلمة واختر معناها',options,audio:q.word},
+  {...q,id:q.id+'-spell',level:2,type:'typing',word:'استمع ثم اكتب',prompt:'استمع واكتب الكلمة بالإنجليزية',answer:q.word,options:null,audio:q.word}];
+ });
+ return [...base,...extra];
 }
 export function scopeBank(g,t,unit,track='all'){
  return (t===1?(unit?[unit]:[1,2,3,4,5,6]):[0]).flatMap(u=>(track==='all'?tracks.map(x=>x.id):[track]).flatMap(k=>practiceBank(g,t,u,k)));

@@ -10,5 +10,4 @@ await mkdir('dist/fonts',{recursive:true});for(const f of ['arabic-regular.woff'
 await mkdir('dist/icons',{recursive:true});for(const n of [180,192,512])await writeFile('dist/icons/icon-'+n+'.png',iconPNG(n));
 const version=createHash('sha256').update(await readFile('dist/account.bundle.js')).update(await readFile('dist/styles.css')).update(await readFile('dist/index.html')).update(await readFile('dist/manifest.webmanifest')).update(await readFile('sw.js')).update(iconPNG(512)).update(iconPNG(192)).update(iconPNG(180)).update(await readFile('fonts/arabic-regular.woff')).update(await readFile('fonts/arabic-bold.woff')).update(await readFile('fonts/english-regular.woff')).update(await readFile('fonts/english-bold.woff')).digest('hex').slice(0,12);await writeFile('dist/sw.js',(await readFile('sw.js','utf8')).replace('__BUILD__',version));
 await build({entryPoints:['qa-entry.js'],bundle:true,format:'esm',minify:true,outfile:'dist/qa-fixture.js'});
-await copyFile('qa.html','dist/qa.html');
-await copyFile('qa-runner.js','dist/qa-runner.js');
+for(const f of ['qa.html','qa-runner.js'])await copyFile(f,'dist/'+f);

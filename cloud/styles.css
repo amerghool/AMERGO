@@ -286,3 +286,116 @@ body,.advanced .main,.little .main,.junior .main{background:var(--go-canvas)}
 .finish-phrase{color:#164eb0;margin-block:10px}
 .dictionary-dialog [data-dict-word]{margin:4px;min-height:44px;max-width:95%;overflow-wrap:anywhere}
 @media(max-width:420px){.lesson-actions #check{flex-basis:100%}.lesson .feedback{font-size:1rem}.lesson .replay-coach{min-height:44px}}
+
+/* GO app: custom illustrated destinations and direct practice. */
+.go-launch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.go-launch h2{margin:0 0 14px}
+.go-launch-grid button{display:flex;flex-direction:column;align-items:flex-start;text-align:start;gap:6px;min-width:0;min-height:120px;padding:14px;background:#edf5ff;color:#17345a;border:1px solid #c9ddfa;border-radius:22px;box-shadow:0 5px 0 #c9ddfa;transition:transform .15s,box-shadow .15s}
+.go-launch-grid button:nth-child(2),.go-launch-grid button:nth-child(3){background:#fff2e5;border-color:#f5d0ac;box-shadow:0 5px 0 #f5d0ac}
+.go-launch-grid button strong{font-size:15px;line-height:1.5}.go-launch-grid button small{font-size:12px;color:#52637b}.go-launch-grid button:active{transform:translateY(4px);box-shadow:none}
+.go-custom-icon{flex:none;overflow:visible;transition:transform .2s ease}.nav button .go-custom-icon{width:32px;height:32px}
+@media(max-width:690px){
+.mobile-nav{inset-inline:0;bottom:0;border-radius:23px 23px 0 0;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));gap:3px;box-shadow:0 -5px 22px #123b7d15}
+.mobile-nav button{min-height:65px;gap:3px;border:0;border-radius:18px;color:#536684}
+.mobile-nav button .go-custom-icon{width:33px;height:33px}
+.mobile-nav button.active{background:#e5efff;color:#063fc0}
+.mobile-nav button.active::after{display:none}
+.mobile-nav button.active .go-custom-icon{transform:translateY(-2px) scale(1.08)}
+.mobile-nav button.nav-amero,.mobile-nav button.nav-amero.active{background:#fff1e3;color:#873d0b;box-shadow:none}
+.mobile-nav button.nav-amero .go-custom-icon{width:39px;height:39px}
+.mobile-nav button:active .go-custom-icon{transform:scale(.88)}
+.mobile-nav button span{font-size:10px}
+.main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+.go-launch-grid{gap:10px}.go-launch-grid button{min-height:116px;padding:12px}
+.go-dashboard .go-main .go-launch{padding:15px}
+}
+@media(prefers-reduced-motion:reduce){.go-custom-icon,.go-launch-grid button{transition:none}}
+body.reduce .go-custom-icon,body.reduce .go-launch-grid button{transition:none}
+
+.go-step{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:10px;position:relative}.go-step-number{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e5efff;color:#1748b8;font-weight:800;box-shadow:0 3px 0 #bfd5f8}.go-step .track{width:100%;min-width:0}.go-step:not(:last-child):before{content:"";position:absolute;right:16px;top:calc(50% + 19px);height:calc(50% - 10px);border-right:2px dashed #b4cef4}.unit-entry[open]{border-color:#9dbef9}.unit-entry summary{min-height:62px}.go-dashboard .journey-node.current .journey-mark{animation:go-node-pulse 2.5s ease-in-out infinite}@keyframes go-node-pulse{50%{box-shadow:0 3px 0 #173d98,0 0 0 6px #70a5ff44}}@media(prefers-reduced-motion:reduce){.go-dashboard .journey-node.current .journey-mark{animation:none}}body.reduce .go-dashboard .journey-node.current .journey-mark{animation:none}
+
+.go-missions{display:grid;gap:12px}.go-mission{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;text-align:start;padding:13px;border:1px solid #cbdcf6;border-radius:20px;background:#f4f8ff;color:#17345a;box-shadow:0 4px 0 #dbe7fa;transition:transform .16s,box-shadow .16s}.go-mission>span{display:grid;gap:5px;min-width:0}.go-mission small{color:#536684;font-size:12px}.go-mission b{font-size:13px;direction:ltr}.go-mission:active{transform:translateY(3px);box-shadow:none}.go-mission.mission-done{background:#e9f8ef;border-color:#a8dfbd;box-shadow:0 4px 0 #bfe5cd}.go-mission.mission-done b{color:#17733b}.go-mission .progress i{transition:width .35s ease}.go-mission .go-custom-icon{width:42px;height:42px}
+.page-units .unit-entry[open]>summary,.page-progress .progress-banner,.page-review .empty,.page-profile .profile-panel{animation:go-arrive .28s ease-out both}
+@keyframes go-arrive{from{opacity:.75;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.lesson .choice.sel{transform:translateY(2px);transition:transform .12s}.lesson .choice.correct{animation:go-correct .35s ease-out}@keyframes go-correct{40%{transform:scale(1.025)}100%{transform:scale(1)}}
+@media(max-width:350px){.go-mission{grid-template-columns:34px minmax(0,1fr) auto;gap:7px;padding:10px}.go-mission .go-custom-icon{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){.go-mission,.go-mission .progress i{transition:none}.page-units .unit-entry[open]>summary,.page-progress .progress-banner,.page-review .empty,.page-profile .profile-panel,.lesson .choice.correct{animation:none}}
+body.reduce .go-mission,body.reduce .go-mission .progress i{transition:none}body.reduce .unit-entry[open]>summary,body.reduce .progress-banner,body.reduce .empty,body.reduce .profile-panel,body.reduce .lesson .choice.correct{animation:none}
+
+.go-world-unit{border-radius:26px;overflow:hidden;background:#edf5ff;border:1px solid #c9dcfa}.go-world-unit>header{background:#124bd5;color:white;padding:20px}.go-world-unit>header h2{color:white;margin:5px 0 0}.go-world-unit>header small{color:#d4e4ff;font-weight:800}.go-world-path{position:relative;display:grid;gap:26px;padding:24px 12px 30px;justify-items:center}.go-world-path:before{content:"";position:absolute;top:40px;bottom:70px;left:50%;border-left:5px dotted #b5ccef}.go-map-stop{position:relative;width:min(100%,320px);z-index:1;text-align:center}.go-map-stop summary{display:grid;justify-items:center;gap:10px;cursor:pointer;list-style:none}.go-map-stop summary::-webkit-details-marker{display:none}.go-map-orb{display:grid;place-items:center;width:76px;height:68px;border-radius:50%;background:#2465e5;box-shadow:0 7px 0 #1746a9,0 10px 15px #123a7522;transition:transform .15s}.go-map-orb svg{width:42px;height:42px;filter:drop-shadow(0 2px 0 #ffffff66)}.go-map-stop.stop-2 summary{transform:translateX(24%)}.go-map-stop.stop-3 summary{transform:translateX(-24%)}.go-map-stop.stop-2 .go-map-orb{background:#ff973d;box-shadow:0 7px 0 #d56a19}.go-map-stop summary:active .go-map-orb{transform:translateY(5px)}.go-map-menu{display:grid;gap:9px;background:white;padding:14px;border-radius:18px;margin-top:12px;border:1px solid #cbdcf6}.go-map-review{position:relative;z-index:1;display:grid;justify-items:center;gap:5px;background:#ff973d;color:#302009;border-radius:20px;padding:15px 25px;box-shadow:0 6px 0 #d56a19;border:0}.go-map-review svg{width:44px;height:44px}.go-map-review:active{transform:translateY(4px)}.go-map-stop summary:focus-visible,.go-map-review:focus-visible{outline:3px solid #1746a9;outline-offset:5px}@media(prefers-reduced-motion:reduce){.go-map-orb{transition:none}}body.reduce .go-map-orb{transition:none}
+
+/* GO expedition: a distinct, lightweight game-map visual system. */
+.go-world{max-width:760px;margin-inline:auto;width:100%}.go-world-unit{background:radial-gradient(ellipse at 12% 28%,#d7eaff 0 9%,transparent 10%),radial-gradient(ellipse at 91% 65%,#e0edff 0 12%,transparent 13%),#f2f7ff;border:1px solid #d3e2f8;box-shadow:0 8px 24px #173d9810;border-radius:30px}.go-world-unit>header{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(125deg,#063fc0,#397af1);padding:22px 24px}.go-world-unit>header:after{content:"";position:absolute;z-index:-1;width:150px;height:150px;border:22px solid #ffffff19;border-radius:42%;right:-45px;top:-65px;transform:rotate(28deg)}.go-world-unit>header small{display:inline-block;padding:5px 11px;background:#ffffff24;border-radius:20px;letter-spacing:1.5px}.go-world-path{gap:38px;padding:34px 16px 36px}.go-world-path:before{border:0;width:100%;left:0;top:24px;bottom:25px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 420' preserveAspectRatio='none'%3E%3Cpath d='M160 0 C160 55 236 55 236 115 S84 170 84 230 S160 300 160 420' fill='none' stroke='%23c4d8f5' stroke-width='10' stroke-linecap='round' stroke-dasharray='1 15'/%3E%3C/svg%3E");background-size:100% 100%;background-repeat:no-repeat}.go-map-stop summary{gap:12px}.go-map-orb{width:88px;height:78px;background:linear-gradient(155deg,#6299ff,#1c58db 72%);border:3px solid #91b8ff;box-shadow:0 8px 0 #1746a9,0 14px 20px #1d4d9b26;position:relative}.go-map-orb:before{content:"";position:absolute;inset:5px 15px auto;height:10px;background:#ffffff44;border-radius:50%}.go-map-orb svg{width:48px;height:48px}.go-map-stop.stop-2 .go-map-orb{background:linear-gradient(150deg,#ffbc70,#ff8629);border-color:#ffd3a0;box-shadow:0 8px 0 #c55a12,0 14px 20px #b9652226}.go-map-stop summary strong{background:white;border:1px solid #d5e3f7;border-radius:99px;padding:5px 16px;color:#234574;font-size:14px;box-shadow:0 3px 0 #dce8f9}.go-map-menu{box-shadow:0 8px 24px #1746a918;border-radius:24px}.go-map-review{background:linear-gradient(145deg,#ffb45d,#ff8b30);border:3px solid #ffd1a0;box-shadow:0 8px 0 #c55a12,0 16px 25px #c55a1225;min-width:170px}.go-map-review strong{font-size:17px}.go-map-review small{font-weight:700}.go-map-review svg{width:56px;height:56px}.go-map-stop[open] .go-map-orb{outline:5px solid #bcd7ff;outline-offset:4px}@media(max-width:350px){.go-world-path{padding-inline:8px}.go-map-orb{width:76px;height:68px}.go-map-stop.stop-2 summary{transform:translateX(19%)}.go-map-stop.stop-3 summary{transform:translateX(-19%)}}
+
+/* Map-first: clean continuous trail, accessible stations and clear completion. */
+.go-world{max-width:650px;gap:20px}.go-world-unit{background:transparent;border:0;box-shadow:none;border-radius:24px;overflow:visible}.go-world-unit>header{border-radius:20px;background:#164ecf;box-shadow:0 5px 0 #103ba0;padding:18px 22px}.go-world-unit:nth-of-type(even)>header{background:#0e7182;box-shadow:0 5px 0 #095460}.go-world-path{gap:30px;padding:32px 8px 42px}.go-world-path:before{background:none;border-left:4px dashed #c6d8ee;width:0;left:50%;top:24px;bottom:28px}.go-map-stop{width:min(100%,300px)}.go-map-stop summary{gap:8px;transform:none!important}.go-map-stop:nth-child(4n+2) summary{transform:translateX(22%)!important}.go-map-stop:nth-child(4n+3) summary{transform:translateX(-22%)!important}.go-map-orb{width:80px;height:74px;border:0;background:#2865df;box-shadow:0 7px 0 #123fa7;outline:5px solid #e4edff;outline-offset:4px}.go-map-stop.stop-2 .go-map-orb{background:#2865df;box-shadow:0 7px 0 #123fa7}.go-map-stop.map-done .go-map-orb{background:#16885c;box-shadow:0 7px 0 #09613e;outline-color:#d3f1e3}.go-map-stop summary strong{box-shadow:none;border:0;background:#f5f8ff;font-size:13px}.go-map-menu{border:1px solid #d6e3f5;box-shadow:0 10px 24px #123a7512;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center}.go-map-menu button{min-height:48px}.go-map-menu button:last-child{background:#ff9b39;color:#412300}.go-map-review{min-width:190px;background:#ff9b39;border:0;box-shadow:0 7px 0 #c55a12;outline:5px solid #fff0dc;outline-offset:4px}.go-map-stop[open] .go-map-menu{animation:go-arrive .25s ease-out}.go-map-stop:not(.map-done) summary:hover .go-map-orb{transform:translateY(-3px)}@media(prefers-reduced-motion:reduce){.go-map-stop[open] .go-map-menu{animation:none}}body.reduce .go-map-stop[open] .go-map-menu{animation:none}
+
+/* Flat illustration direction, no glass or gradients on the trail. */
+.go-world-unit>header:after,.go-map-orb:before{display:none}.go-world-unit>header{box-shadow:none;border-radius:14px}.go-map-orb,.go-map-stop.stop-2 .go-map-orb{background:#2865df;outline:0;border:0;box-shadow:0 6px 0 #1745a5}.go-map-stop.map-done .go-map-orb{background:#16885c;box-shadow:0 6px 0 #09613e}.go-map-review{outline:0;border-radius:16px;box-shadow:0 5px 0 #c55a12}.go-map-stop summary strong{background:transparent;color:#17345a}.map-companion{position:relative;z-index:1;justify-self:end;width:100px;pointer-events:none}.map-character{display:block;width:100%;height:100px;object-fit:contain}.map-tools button{flex:1;min-height:44px}.map-welcome h1{font-size:clamp(22px,4vw,32px)}.go-world-path{background:#fff;border-radius:0 0 20px 20px}.go-map-menu{box-shadow:none;border-radius:14px}
+
+/* Mobile-first trail and exercise ergonomics */
+@media(max-width:690px){
+.go-world{width:100%;min-width:0;gap:16px}
+.go-world-unit{min-width:0;width:100%}
+.go-world-unit>header{padding:16px;overflow-wrap:anywhere}
+.go-world-unit>header h2{font-size:clamp(18px,5vw,24px);line-height:1.3}
+.go-world-path{padding:26px 8px 34px;gap:26px}
+.go-map-stop{width:min(100%,280px);min-width:0}
+.go-map-stop:nth-child(4n+2) summary{transform:translateX(15%)!important}
+.go-map-stop:nth-child(4n+3) summary{transform:translateX(-15%)!important}
+.go-map-stop summary{min-height:100px;touch-action:manipulation}
+.go-map-menu{width:100%;box-sizing:border-box;padding:10px;gap:8px}
+.go-map-menu button,.map-tools button{min-height:48px;white-space:normal;overflow-wrap:anywhere;font-size:14px}
+.map-welcome{min-width:0}.map-welcome img{max-width:100%;height:auto}
+.map-tools{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))}
+.map-companion{width:76px}.map-character{height:76px}
+.go-map-review{min-height:96px;max-width:100%}
+.main{min-width:0;padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))}
+.mobile-nav{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+.lesson .choice,.lesson-actions button{min-height:48px;touch-action:manipulation}
+.lesson input,.lesson textarea{font-size:16px;max-width:100%;box-sizing:border-box}
+}
+@media(max-width:360px){.map-tools{grid-template-columns:repeat(2,minmax(0,1fr))}.map-tools button:last-child{grid-column:1/-1}.go-map-menu{grid-template-columns:1fr}.go-map-stop:nth-child(4n+2) summary{transform:translateX(10%)!important}.go-map-stop:nth-child(4n+3) summary{transform:translateX(-10%)!important}}
+
+/* Adventure stations and lightweight dimensional maze tiles. */
+.maze-launch{position:relative;z-index:1;display:flex;align-items:center;gap:12px;width:min(100%,290px);padding:14px;background:#e8e0ff;color:#38236c;border:2px solid #b9a6ef;border-radius:18px;box-shadow:0 6px 0 #9279d3;text-align:start;min-height:74px}.maze-launch span:last-child{display:grid;gap:4px}.maze-launch small{font-size:12px}.maze-launch-icon{display:grid;place-items:center;width:52px;height:52px;background:#fff;border-radius:14px;flex:none}.maze-launch:active{transform:translateY(4px);box-shadow:0 2px 0 #9279d3}.maze-board{margin:12px auto;padding:14px;width:min(100%,420px);box-sizing:border-box;background:#f0edff;border:1px solid #c9b9f3;border-radius:20px}.maze-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#38236c}.maze-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;direction:ltr;padding:6px;background:#ddd4f5;border-radius:12px}.maze-cell{aspect-ratio:1.25;display:grid;place-items:center;border-radius:7px;font-weight:900;min-width:0;color:#14674a}.maze-wall{background:#7360ad;box-shadow:0 4px 0 #49377e;transform:translateY(-2px)}.maze-road{background:#fff}.maze-cleared{background:#b7eacb}.maze-player{background:#ffd17b;box-shadow:0 3px 0 #d89b3e;animation:maze-hop .25s ease-out}.maze-avatar{width:100%;height:100%;max-height:52px;object-fit:contain}.maze-board small{display:block;margin-top:10px;color:#38236c;text-align:center}@keyframes maze-hop{from{transform:scale(.8)}to{transform:scale(1)}}@media(prefers-reduced-motion:reduce){.maze-player{animation:none}}body.reduce .maze-player{animation:none}
+
+/* Adventure islands */
+.map-welcome,.quick,.jump,.treasure,.stone{display:flex;align-items:center;justify-content:center;gap:8px}
+.map-welcome{justify-content:space-between}.map-welcome .mini-amero{width:clamp(68px,20vw,110px);height:auto}
+.map-welcome h1{font-size:clamp(20px,5.6vw,30px)}.map-welcome p,.lab p{margin:4px 0;font-size:14px}
+.quick>*{flex:1;display:grid;justify-items:center;align-content:center;min-width:0;font-size:clamp(12px,3.6vw,15px);padding:8px 2px}
+.quick button,.jump a,.study{border:1px solid #c6dcf8;background:white;border-radius:15px;color:#143c83;box-shadow:0 4px #c7dcf9;font-weight:800;min-height:44px}
+.jump a{flex:1;text-align:center;line-height:42px;text-decoration:none;max-width:70px}
+.island{scroll-margin-top:100px;border-radius:28px;overflow:hidden;background:radial-gradient(ellipse at 0 38%,#c8e4ff 0 10%,transparent 10.4%),radial-gradient(ellipse at 100% 64%,#c8e4ff 0 11%,transparent 11.4%),#e3f2ff;box-shadow:inset 0 -6px #bfdbf9}
+.island:nth-of-type(even){background-color:#dcfaf6;box-shadow:inset 0 -6px #b5e7ed}
+.island header{background:linear-gradient(125deg,#1143b8,#237cff);padding:16px 22px;color:white;box-shadow:0 5px #123f9e;position:relative;z-index:1}
+.island:nth-of-type(even) header{background:linear-gradient(125deg,#046e88,#049792);box-shadow:0 5px #035870}
+.island h2{color:white;margin:0;font-size:22px;line-height:1.35;text-align:right}
+.bend{position:relative;height:620px;width:min(100%,480px);margin:auto}
+.bend>svg{width:100%;height:600px;position:absolute;inset:0}
+.dock,.pal,.treasure{position:absolute;translate:-50% -50%}
+.dock{display:grid;justify-items:center;gap:8px}
+.d0{left:28%;top:80px}.d1{left:72%;top:220px}.d2{left:28%;top:360px}.d3{left:72%;top:480px}
+.stone{flex-direction:column;gap:0;background:linear-gradient(#fff,#ecf6ff);border-radius:43%;width:119px;height:94px;border:4px solid #fff;box-shadow:0 4px #84beff,0 10px #2268cd,0 15px 8px #17479845;color:#102e66;line-height:1.3;padding:0;font-size:15px}
+.stone small{font-size:12px;font-weight:bold;color:#345d90}
+.stone.d3{box-shadow:0 4px #ffd88b,0 10px #de7516,0 15px 8px #77420c33}
+.study{padding:3px 12px;font-size:13px;min-height:40px;margin-top:5px}
+.treasure{left:50%;top:570px;width:205px;background:linear-gradient(#226bf9,#154ecd);box-shadow:0 6px #082e91;border-radius:20px;color:white;font-size:17px;font-weight:800;padding:8px}
+.pal{width:clamp(84px,30%,138px);pointer-events:none}
+.one{left:74%;top:82px}.two{left:26%;top:227px}.three{left:74%;top:362px}
+.pal img,.buddy{width:100%;aspect-ratio:1;display:block;object-fit:contain;filter:drop-shadow(0 9px 4px #17479826)}
+.buddy{background-size:200% 200%;background-repeat:no-repeat}
+.buddy-1{background-position:right top}.buddy-2{background-position:left bottom}.buddy-3{background-position:right bottom}
+.coach .buddy{width:76px;flex:none}
+.lab{display:grid;justify-items:center;text-align:center;gap:8px;padding:10px;background:#e8f5ff;border-radius:23px;margin:8px auto;color:#143970}
+.tiles{display:grid;width:min(100%,270px);grid-template-columns:repeat(5,1fr);background:#2453a6;border:4px solid #2453a6;border-radius:14px;overflow:hidden;box-shadow:0 6px #102f76,0 11px 10px #20479230;transform:perspective(760px) rotateX(9deg)}
+.tiles button{display:grid;place-items:center;aspect-ratio:1;min-width:0;width:100%;padding:0;min-height:0;border:solid #2453a6;border-radius:0;background:#fafdff;color:#153e85;font:bold 23px sans-serif;opacity:1;box-shadow:none}
+.tiles button:enabled{background:#ffb73e;box-shadow:inset 0 -4px #ea8011}
+.tiles button.visited{background:#c5e4ff}.tiles button.visited:enabled{background:#76c3ff;box-shadow:inset 0 -4px #368ce9}
+.tiles .here{background:#94eedc}.tiles img,.tiles svg{width:90%;height:auto;max-width:42px}
+.go-custom-icon{filter:drop-shadow(0 3px 1px #183c7020)}.panel:not(.lesson){box-shadow:0 5px #deebfa,0 10px 18px #153b6c09}
+body .choice:not(.correct,.wrong,.sel){box-shadow:0 4px #cddff4}
+@keyframes hoverPal{50%{transform:translateY(-6px) rotate(3deg)}}
+@media(prefers-reduced-motion:no-preference){body:not(.reduce) .pal{animation:hoverPal 3.4s ease-in-out infinite}body:not(.reduce) .two{animation-delay:-1.6s}body:not(.reduce) .three{animation-delay:-2.3s}}
+body .stone:active,body .treasure:active,body .quick button:active{transform:translateY(4px);box-shadow:0 2px #194897}
