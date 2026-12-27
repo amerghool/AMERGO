@@ -1,5 +1,5 @@
 import {dictionaryCatalog} from './dictionary.js';
-import {lookupPronunciation,deviceVoice,preloadPronunciations,recordingPlayer} from './pronunciation.js';
+import {lookupPronunciation,preloadPronunciations,recordingPlayer} from './pronunciation.js';
 import {playSystemVoice,stopSystemVoice} from './system-voice.js';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function openDictionary({word='',grade,term,token,volume=.85}={}){

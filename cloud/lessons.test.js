@@ -16,11 +16,12 @@ test('live tutor pauses microphone during reply, resumes and closes after ten se
  const els={},dialog={open:true,showModal(){},close(){this.open=false;this.onclose()},classList:{add(){},remove(){}},remove(){},querySelector(k){return els[k]??={}}}
  let mic,voice,clock
  globalThis.document={createElement:()=>dialog,body:{append(){}}}
- globalThis.window={SpeechRecognition:class{start(){mic=this;this.onstart()}abort(){this.stopped=true}},speechSynthesis:{cancel(){},getVoices(){return []},speak(v){voice=v}}}
- globalThis.SpeechSynthesisUtterance=class{}
+ globalThis.window={SpeechRecognition:class{start(){mic=this;this.onstart()}abort(){this.stopped=true}}}
+ globalThis.Audio=class{play(){voice=this;return Promise.resolve()}pause(){}}
+ t.mock.method(globalThis,'fetch',async()=>({ok:true,json:async()=>({audio:'UklGRg==',text:'Try again.'})}))
  t.mock.method(globalThis,'setTimeout',(fn,ms)=>{assert.equal(ms,10000);clock=fn})
- companion(1,'',7,null,null,.8)
+ companion(1,'',7,{getToken:async()=>'test'},null,.8)
  els['.primary'].onclick();const first=mic
  first.onresult({resultIndex:0,results:[{isFinal:true,0:{transcript:'help'}}]})
- assert.ok(first.stopped);voice.onend();assert.notEqual(mic,first);clock();assert.ok(mic.stopped);assert.ok(!dialog.open)
+ assert.ok(first.stopped);await new Promise(resolve=>setImmediate(resolve));assert.match(voice.src,/^data:audio/);voice.onended();assert.notEqual(mic,first);clock();assert.ok(mic.stopped);assert.ok(!dialog.open)
 })
