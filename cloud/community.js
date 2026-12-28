@@ -6,11 +6,31 @@ const btn=(a,t)=>'<button type="button" class="secondary" data-action="'+a+'">'+
 const enter=(a,t)=>'<form data-form="'+a+'"><input name="code" required dir="ltr" placeholder="الصق الكود هنا" maxlength="36"><button class="primary">'+t+'</button></form>'
 const share=k=>'<input readonly dir="ltr" aria-label="الكود" value="'+esc(k)+'">'+btn('copy','انسخ الكود')
 const bank=g=>scopeBank(+g,1,0)
-function report(attempts=[],grade){
+const course=new Map()
+function indexFor(grade){
+ if(!course.has(grade))course.set(grade,new Map(bank(grade).map(q=>[q.id,q])))
+ return course.get(grade)
+}
+export function recommend(attempts,grade){
+ const latest=new Map(),topics=new Map()
+ for(const x of attempts)if(!latest.has(x.id)||x.at>=latest.get(x.id).at)latest.set(x.id,x)
+ for(const x of latest.values()){
+  const q=indexFor(grade).get(x.id)
+  if(!q||!['words','verbs','grammar'].includes(q.track)||!q.unit)continue
+  const k=q.unit+'-'+q.track
+  const t=topics.get(k)||{track:q.track,unit:q.unit,wrong:0,count:0}
+  t.count++;if(!x.ok)t.wrong++
+  topics.set(k,t)
+ }
+ return [...topics.values()].filter(t=>t.wrong).sort((a,b)=>b.wrong-a.wrong||b.wrong/b.count-a.wrong/a.count)[0]
+}
+function report(attempts=[],grade,teacher=false){
  const a=(attempts||[]).filter(x=>x.at>Date.now()-604800000),wrong=new Map()
  for(const x of a)if(!x.ok)wrong.set(x.id,(wrong.get(x.id)||0)+1)
- const items=new Map(bank(grade).map(q=>[q.id,q.word]))
- return '<p>آخر ٧ أيام · '+a.length+' محاولة · '+a.filter(x=>x.ok).length+' صحيحة</p><p>'+[...wrong].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,n])=>esc(items.get(k)||'تدريب')+' × '+n).join(' · ')+'</p>'
+ const items=indexFor(grade),focus=teacher&&recommend(a,grade)
+ const label=focus&&({words:'الكلمات',verbs:'الأفعال',grammar:'القواعد'})[focus.track]
+ const tip=focus?'<div class="prescribe"><b>الوحدة '+focus.unit+' · '+label+'</b><p>آخر إجابة غير صحيحة في '+focus.wrong+' من '+focus.count+' أسئلة مختلفة.</p><button class="secondary" data-prescribe="'+focus.track+'" data-unit="'+focus.unit+'">جهّز واجب للفصل</button></div>':''
+ return '<p>آخر ٧ أيام · '+a.length+' محاولة · '+a.filter(x=>x.ok).length+' صحيحة</p><p>'+[...wrong].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,n])=>esc(items.get(k)?.word||'تدريب')+' × '+n).join(' · ')+'</p>'+tip
 }
 export function community(el,route,rpc,profile,run){
  let timer,match,locks=false,deck=[],tasks=[],seq=0
@@ -18,10 +38,10 @@ export function community(el,route,rpc,profile,run){
  function html(t){if(alive())el.innerHTML=t+'<p role="status"></p>'}
  function note(msg){const status=el.querySelector('[role=status]');if(status)status.textContent=msg}
  function admin(d){
- html('<h2>الفصول والواجبات</h2><p>طلبات الذكاء التعليمية اليوم · '+Number(d.usage)+'</p>'+btn('print','طباعة التقرير أو حفظ PDF')+'<form data-form="create"><input name="title" placeholder="اسم الفصل" required maxlength="60"><select name="grade">'+GRADES.map((g,i)=>'<option value="'+(i+1)+'">'+g+'</option>').join('')+'</select><button class="primary">إنشاء فصل</button></form>'+d.clubs.map(c=>'<section class="panel"><h3>'+esc(c.title)+' · '+GRADES[c.grade-1]+'</h3>'+share(c.code)+'<form data-form="assign"><input type="hidden" name="code" value="'+esc(c.code)+'"><input name="title" placeholder="عنوان الواجب" maxlength="70" required><select name="unit">'+Array.from({length:6},(_,i)=>'<option value="'+(i+1)+'">الوحدة '+(i+1)+'</option>').join('')+'</select><select name="track"><option value="all">الوحدة كاملة</option><option value="words">كلمات</option><option value="verbs">أفعال</option><option value="grammar">قواعد</option></select><input name="question" placeholder="سؤال إضافي اختياري" maxlength="200"><input name="answer" placeholder="إجابته بالإنجليزية" maxlength="90"><button class="primary">نشر الواجب</button></form><p>'+c.tasks.map(t=>esc(t.title)).join(' · ')+'</p><b>طلاب الفصل · '+c.members.length+'</b>'+report(c.members.flatMap(m=>m.attempts||[]),c.grade)+c.members.map(m=>'<details><summary>طالب '+esc(m.tag)+'</summary>'+report(m.attempts,c.grade)+'</details>').join('')+'</section>').join(''))
+ html('<h2>الفصول والواجبات</h2><p>طلبات الذكاء التعليمية اليوم · '+Number(d.usage)+'</p>'+btn('print','طباعة التقرير أو حفظ PDF')+'<form data-form="create"><input name="title" placeholder="اسم الفصل" required maxlength="60"><select name="grade">'+GRADES.map((g,i)=>'<option value="'+(i+1)+'">'+g+'</option>').join('')+'</select><button class="primary">إنشاء فصل</button></form>'+d.clubs.map(c=>'<section class="panel"><h3>'+esc(c.title)+' · '+GRADES[c.grade-1]+'</h3>'+share(c.code)+'<form data-form="assign"><input type="hidden" name="code" value="'+esc(c.code)+'"><input name="title" placeholder="عنوان الواجب" maxlength="70" required><select name="unit">'+Array.from({length:6},(_,i)=>'<option value="'+(i+1)+'">الوحدة '+(i+1)+'</option>').join('')+'</select><select name="track"><option value="all">الوحدة كاملة</option><option value="words">كلمات</option><option value="verbs">أفعال</option><option value="grammar">قواعد</option></select><input name="question" placeholder="سؤال إضافي اختياري" maxlength="200"><input name="answer" placeholder="إجابته بالإنجليزية" maxlength="90"><button class="primary">نشر الواجب</button></form><p>'+c.tasks.map(t=>esc(t.title)).join(' · ')+'</p><b>طلاب الفصل · '+c.members.length+'</b>'+report(c.members.flatMap(m=>m.attempts||[]),c.grade)+c.members.map(m=>'<details><summary>طالب '+esc(m.tag)+'</summary>'+report(m.attempts,c.grade,true)+'</details>').join('')+'</section>').join(''))
  }
  function arena(d){
- html('<h2>مواجهة مباشرة</h2><p>شارك الكود مع لاعب واحد. الغرفة صالحة لمدة ساعة. تحدّي الأسئلة لطلاب نفس الصف.</p>'+btn('duel','تحدّي ٦ أسئلة')+btn('chess','شطرنج أونلاين')+enter('enter','ادخل الغرفة')+'<h3>دوري الصف الأسبوعي</h3><p>من الإثنين بتوقيت القاهرة · للمشتركين في الترتيب</p>'+d.map((x,i)=>'<p>'+(i<3?['🥇','🥈','🥉'][i]:i+1)+' '+esc(x.alias)+' · '+Number(x.points)+'</p>').join('')+btn('rank','إعدادات الترتيب'))
+ html('<h2>مواجهة مباشرة</h2><p>شارك الكود مع لاعب واحد. الغرفة صالحة لمدة ساعة. تحدّي الأسئلة لطلاب نفس الصف.</p>'+btn('duel','تحدّي ٦ أسئلة')+btn('chess','شطرنج أونلاين')+enter('enter','ادخل الغرفة')+'<h3>دوري الصف الأسبوعي</h3><p>من الإثنين بتوقيت القاهرة · للمشتركين في الترتيب</p>'+(d.length?'<ol class="league-table">'+d.map((x,i)=>'<li><b>'+(i+1)+'</b><span>'+esc(x.alias)+'</span><strong dir="ltr">'+Number(x.points)+' XP</strong></li>').join('')+'</ol>':'<p>لسه مفيش نقاط الأسبوع ده. فعّل الترتيب وابدأ التدريب.</p>')+btn('rank','إعدادات الترتيب'))
  }
  function duel(d){
   if(!alive())return
@@ -29,7 +49,7 @@ export function community(el,route,rpc,profile,run){
   const changed=JSON.stringify(match)!==JSON.stringify(d)
   match=d
   if(!d.ready){
-   if(changed)html('<h2>مستنيين صاحبك</h2>'+share(d.code)+btn('league','رجوع'))
+   if(changed)html('<h2>مستنيين صاحبك</h2><p>ابعته لزميل من نفس الصف، والجولة هتبدأ لما يدخل.</p>'+share(d.code)+btn('league','رجوع'))
   }else if(d.kind==='chess'){
    html('<h2>شطرنج مباشر</h2>'+btn('resume','افتح الرقعة')+btn('league','رجوع'))
    openChess({state:d,rpc});return
@@ -37,7 +57,7 @@ export function community(el,route,rpc,profile,run){
    const step=d.white?d.a:d.b,other=d.white?d.b:d.a
    if(!deck.length)deck=bank(d.grade)
    const q=deck.find(x=>x.id===d.qs[step])
-   const header='<h2>إنت '+(d.white?d.sa:d.sb)+' · منافسك '+(d.white?d.sb:d.sa)+'</h2><small>لعبت '+step+' من '+d.qs.length+' · منافسك '+other+'</small>'
+   const header='<div class="race"><label>تقدّمك <progress max="'+d.qs.length+'" value="'+step+'"></progress></label><label>منافسك <progress max="'+d.qs.length+'" value="'+other+'"></progress></label></div><h2>إنت '+(d.white?d.sa:d.sb)+' · منافسك '+(d.white?d.sb:d.sa)+'</h2><small>لعبت '+step+' من '+d.qs.length+' · منافسك '+other+'</small>'
    if(step===d.qs.length&&other===step){html(header+'<h3>'+(d.sa===d.sb?'تعادل!':(d.sa>d.sb)===d.white?'كسبت التحدّي!':'انتهت الجولة')+'</h3>'+btn('league','رجوع'));return}
    if(changed&&el.dataset.step!==String(step)){
     el.dataset.step=String(step)
@@ -72,6 +92,13 @@ export function community(el,route,rpc,profile,run){
  }
  el.onclick=async e=>{
   const b=e.target.closest('button');if(!b)return
+  if(b.dataset.prescribe){
+   const f=b.closest('section').querySelector('[data-form=assign]')
+   if([...f.querySelectorAll('input:not([type=hidden])')].some(n=>n.value.trim()))return note('راجع مسودة الواجب الحالية أو امسحها الأول.')
+   f.elements.unit.value=b.dataset.unit;f.elements.track.value=b.dataset.prescribe
+   f.elements.title.value='مراجعة '+f.elements.track.selectedOptions[0].textContent+' · الوحدة '+b.dataset.unit
+   f.elements.title.focus();f.scrollIntoView({block:'center'});return
+  }
   if(b.dataset.answerDuel!==undefined)return answer(b.dataset.answerDuel)
   const a=b.dataset.action;if(!a)return
   if(a==='copy'){const field=b.previousElementSibling;field.select();try{await navigator.clipboard.writeText(field.value);b.textContent='تم النسخ'}catch{note('حدّد الكود وانسخه')}return}

@@ -1,5 +1,5 @@
 import {dockIcon} from './nav-art.js'
-const screens={
+const screens={stories:['units','مغامرات القصص'],
  login:['profile','تسجيل الدخول'],signup:['profile','إنشاء حساب طالب'],reset:['profile','استعادة كلمة المرور'],password:['profile','كلمة مرور جديدة'],unconfigured:['profile','الربط قيد الإعداد'],error:['profile','تعذر فتح الحساب'],onboard:['profile','اختيار المسار'],
  home:['home','خريطة التعلّم'],units:['units','التدريب'],review:['review','المراجعة'],progress:['progress','تقدّمي'],profile:['profile','حسابي'],
  club:['units','فصلي'],family:['profile','ولي الأمر'],arena:['arena','المنافسات'],den:['tutor','غرفة الرفاق'],rank:['progress','لوحة المتصدرين'],play:['play','ميدان الألعاب'],chapter:['units','خريطة الدرس'],learn:['units','شرح الدرس'],edit:['profile','تعديل المسار'],

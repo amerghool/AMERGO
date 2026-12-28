@@ -9,12 +9,15 @@ self.onmessage=async({data})=>{
    postMessage({ready:true})
    return
   }
+  const persona=['Finno, a playful vocabulary explorer','Moug, a patient verb coach','Barq, a calm grammar detective','Tayyar, a cheerful listening coach','Gogo, an energetic quiz host','Amero, a kind learning guide'][data.id]||'Amero'
+  const style=data.primary?' Use very short sentences and basic words.':' Use natural everyday English.'
+  const support=data.needsPractice?' Encourage another attempt with a small clue.':' Ask one guiding question.'
   const result=await model.generateInterleaved(data.samples,data.rate,'',{
-   maxNewTokens:220,systemPrompt:'Respond with interleaved text and audio. You are a friendly English tutor for school children. Speak one short sentence in simple English. Give hints only. Never request personal details or reveal answers. Stay on learning English. Current activity: '+data.topic
+   maxNewTokens:220,systemPrompt:'Respond with interleaved text and audio. You are a friendly English tutor for school children. Speak one short sentence in simple English. Give hints only. Never request personal details or reveal answers. Stay on learning English. Your identity is '+persona+'.'+style+support+' Current activity: '+String(data.topic).slice(0,160)
   })
   if(!result.audioCodes?.length)throw Error()
   const audio=await model.decodeAudioCodes(result.audioCodes)
   if(!audio.length)throw Error()
-  postMessage({audio})
+  postMessage({audio,text:result.text||''})
  }catch{postMessage({failed:true})}
 }

@@ -1,3 +1,4 @@
+import {motion} from './lips.js'
 let track,failed=false
 export function listenMarkup(q,book,esc){
  return '<div data-player><div class="soundtrack" dir="ltr"><button data-listen="1" aria-label="اسمع النص">▶</button><div><b dir="rtl">تسجيل التدريب</b><progress max="1" value="0" aria-label="تقدم الاستماع"></progress></div><output>0:00</output><button data-tempo="1" aria-label="سرعة التسجيل">1×</button></div><small role="status"></small><details><summary>نص التسجيل'+(book?' ومرجع الكتاب':'')+'</summary><p dir="ltr">'+esc(q.script)+'</p>'+book+'</details></div>'
@@ -32,6 +33,6 @@ export async function listen(q,tempo,volume){
  audio.volume=volume
  if(tempo)audio.playbackRate=audio.playbackRate===1?.8:1
  else if(!audio.paused)audio.pause()
- else try{await audio.play()}catch{if(track===audio)failed=true}
+ else try{await audio.play();if(track===audio)motion(audio,'.coach',q.script)}catch{if(track===audio)failed=true}
  syncListening()
 }

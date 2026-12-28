@@ -17,3 +17,4 @@ await build({entryPoints:['friends-show.js'],bundle:true,format:'esm',minify:tru
 for(const name of ['friends.html','friends.css'])await copyFile(name,'dist/'+name)
 await import('./compile-listening.mjs')
 await cp('lfm','dist/lfm',{recursive:true})
+await cp('tales','dist/tales',{recursive:true})

@@ -55,6 +55,22 @@ export function shapes(samples,rate,text=''){
  })
 }
 const maps=new Map()
+// Shoulder pivot, distal joint and influence radius in normalized sprite coordinates.
+const joints=[[.68,.65,.815,.56,.092],[.79,.59,.927,.48,.088],[.40,.70,.43,.645,.063],[.68,.61,.765,.53,.087],[.27,.59,.17,.52,.105],[.30,.61,.18,.56,.105]]
+function gesture(id){
+ const key='arm'+id
+ if(maps.has(key))return maps.get(key)
+ const [ax,ay,bx,by,r]=joints[id],dx=bx-ax,dy=by-ay
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=160
+ const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(160,160)
+ for(let j=0;j<160;j++)for(let i=0;i<160;i++){
+  const x=i/160-ax,y=j/160-ay,t=Math.max(0,Math.min(1,(x*dx+y*dy)/(dx*dx+dy*dy)))
+  const dist=Math.hypot(x-t*dx,y-t*dy)/r
+  const w=Math.exp(-Math.pow(dist*.85,4))*Math.min(1,t*1.8)*510
+  pixels.data.set([128-y*w,128+x*w,128,255],4*(j*160+i))
+ }
+ ctx.putImageData(pixels,0,0);const url=canvas.toDataURL();maps.set(key,url);return url
+}
 function jaw(id){
  const [cx,cy,angle,rx,ry]=positions[id]
  function field(vertical){
@@ -76,19 +92,19 @@ function jaw(id){
  }
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
  svg.setAttribute('width','0');svg.setAttribute('height','0');svg.style.position='absolute'
- svg.innerHTML='<defs><filter id="speech-jaw" color-interpolation-filters="sRGB" primitiveUnits="objectBoundingBox"><feImage width="1" height="1" x="0" y="0" result="v" href="'+field(true)+'"/><feDisplacementMap in="SourceGraphic" in2="v" xChannelSelector="R" yChannelSelector="G" scale="0" result="jaw"/><feImage width="1" height="1" x="0" y="0" result="h" href="'+field(false)+'"/><feDisplacementMap in="jaw" in2="h" xChannelSelector="R" yChannelSelector="G" scale="0"/></filter></defs>'
+ svg.innerHTML='<defs><filter id="speech-jaw" color-interpolation-filters="sRGB" primitiveUnits="objectBoundingBox"><feImage width="1" height="1" x="0" y="0" result="v" href="'+field(true)+'"/><feDisplacementMap in="SourceGraphic" in2="v" xChannelSelector="R" yChannelSelector="G" scale="0" result="jaw"/><feImage width="1" height="1" x="0" y="0" result="h" href="'+field(false)+'"/><feDisplacementMap in="jaw" in2="h" xChannelSelector="R" yChannelSelector="G" scale="0" result="face"/><feImage width="1" height="1" x="0" y="0" result="arm" href="'+gesture(id)+'"/><feDisplacementMap in="face" in2="arm" xChannelSelector="R" yChannelSelector="G" scale="0"/></filter></defs>'
  document.body.append(svg)
  return svg
 }
 export function motion(source,selector='.coach',text=''){
  if(typeof requestAnimationFrame!=='function'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('reduce'))return
  stopMotion()
- let node,filter,v,h,raf,frames,level=0,width=0,done=false,oldFilter
+ let node,filter,v,h,arm,raf,frames=source.frames,level=0,width=0,done=false,oldFilter
  const release=()=>{if(node){node.style.filter=oldFilter;node.classList.remove('articulating');delete node.dataset.mouth}filter?.remove()}
  const clean=()=>{if(done)return;done=true;cancelAnimationFrame(raf);release();if(current===clean)current=null}
  current=clean
  for(const e of ['ended','error','pause'])source.addEventListener?.(e,clean,{once:true})
- const local=source.src?.startsWith(location.origin+'/cast/')
+ const local=source.src?.startsWith(location.origin+'/cast/')||source.src?.startsWith(location.origin+'/listening/')||source.src?.startsWith(location.origin+'/tales/')
  if((local||source.src?.startsWith('data:audio/')||source.src?.startsWith('blob:'))&&window.OfflineAudioContext){
   const decoder=new OfflineAudioContext(1,1,22050)
   const data=source.src.startsWith('data:')?Promise.resolve(Uint8Array.from(atob(source.src.split(',')[1]),c=>c.charCodeAt(0)).buffer):fetch(source.src,{cache:'force-cache'}).then(r=>r.arrayBuffer())
@@ -100,13 +116,14 @@ export function motion(source,selector='.coach',text=''){
   if(next&&node!==next){
    release();node=next;oldFilter=node.style.filter
    const id=Number(node.className.match(/buddy-(\d)/)?.[1]??(node.alt==='جوجو'?4:5))
-   filter=jaw(id);[v,h]=filter.querySelectorAll('feDisplacementMap')
+   filter=jaw(id);[v,h,arm]=filter.querySelectorAll('feDisplacementMap')
    node.style.filter='url(#speech-jaw)';node.classList.add('articulating')
   }
   if(node){
    const [a,b,shape]=frames?.[Math.floor(source.currentTime*40)]||(frames?[1,0,'rest']:[.35+.62*Math.cos(source.currentTime*29),.25*Math.sin(source.currentTime*18),'talk'])
    if(node.dataset.mouth!==shape)node.dataset.mouth=shape
    level+=(a-level)*.58;width+=(b-width)*.48
+   arm.setAttribute('scale',(.094*Math.sin(source.currentTime*7.8)*(.55+.45*Math.cos(source.currentTime*3.2))).toFixed(4))
    v.setAttribute('scale',((level<0?.069:.133)*level).toFixed(4));h.setAttribute('scale',(-.074*width).toFixed(4))
   }
   raf=requestAnimationFrame(tick)

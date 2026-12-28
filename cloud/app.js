@@ -1,3 +1,4 @@
+import {storybook,stopStory} from './storybook.js'
 import {micButton,trial,closeTrial} from './local-trial.js'
 import {listenMarkup,listen,syncListening,stopListening} from './listening.js'
 import {pageBar} from './frame.js'
@@ -53,13 +54,13 @@ import {dockIcon} from './nav-art.js'
 const navs=[['home','home','الرئيسية'],['units','map','المنهج'],['review','repeat','المراجعة'],['progress','star','تقدمي'],['arena','arena','المنافسات'],['play','play','الألعاب'],['profile','user','حسابي']];
 const navigation=(m=false)=>{
  const mobileOrder=['home','units','review','progress','profile'],items=m?mobileOrder.map(id=>navs.find(n=>n[0]===id)):navs;
- const current=({learn:'units',lesson:'units',chapter:'home',review:'review',rank:'progress',family:'profile',club:'profile',den:'profile'}[route]||route);
+ const current=({stories:'play',learn:'units',lesson:'units',chapter:'home',review:'review',rank:'progress',family:'profile',club:'profile',den:'profile'}[route]||route);
  return '<nav class="'+(m?'mobile-nav':'nav')+'" aria-label="التنقل">'+items.map(([r,i,l])=>'<button class="'+(current===r?'active ':'')+'" data-nav="'+r+'" '+(current===r?'aria-current="'+(route===r?'page':'location')+'"':'')+'>'+dockIcon(r)+'<span>'+(r==='units'?'التدريب':l)+'</span></button>').join('')+'</nav>';
 };
 const bar=p=>'<span class="progress" role="progressbar" aria-valuenow="'+p+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+p+'%"></i></span>';
 function toast(t){let el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2500)}
 function stopWord(){pronSeq++;pronAudio?.pause();pronAudio=null}
-const sections=['home','units','review','progress','profile','arena','play','den','club','family','chapter','learn','edit','rank']
+const sections=['stories','home','units','review','progress','profile','arena','play','den','club','family','chapter','learn','edit','rank']
 function rememberPage(next){
  if(!window.history?.pushState||!data.profile)return
  const state={screen:next,withinApp:true}
@@ -124,16 +125,21 @@ const pals=mentors.map(m=>m[0])
 let selected=null
 const skills=['words','verbs','grammar','listen','all']
 const faces=i=>i===5?img('amero'):i===4?img('gogo'):friend(i)
+function stageCount(u,n){
+ return skills.filter(k=>store().completed?.[u+'-'+n+'-'+k]).length
+}
+const completedBadge='<span class="stage-complete">✓ مكتملة</span>'
 function chapters(u){
  const list=lessons(data.profile.grade,u.number)
  if(!list.length)return ''
  const current=store().lastStop
  const stops=list.map((x,i)=>{
   const id=u.number+'-'+i
+  const passed=stageCount(u.number,x.n)
   const hot=current?current===id:activeUnit(store())===u.number&&i===0
-  return '<button class="waypoint'+(hot?' highlight':'')+'" data-chapter="'+id+'"><span class="way-face">'+(hot?'<b class="next-flag">'+(current?'كمّل':'ابدأ')+'</b>':'')+faces(i%5)+'</span><span class="way-label" dir="ltr"><small>'+(list.length===1?'Story':'Lesson '+x.n)+' · p. '+x.page+'</small><strong>'+esc(x.title)+'</strong></span></button>'
+  return '<button class="waypoint'+(hot?' highlight':'')+'" data-chapter="'+id+'"><span class="way-face">'+(hot?'<b class="next-flag">'+(current?'كمّل':'ابدأ')+'</b>':'')+faces(i%5)+'</span><span class="way-label" dir="ltr"><small>'+(list.length===1?'Story':'Lesson '+x.n)+' · p. '+x.page+'</small><strong>'+esc(x.title)+'</strong>'+(passed===skills.length?completedBadge:passed?'<small>'+passed+' / '+skills.length+' مراحل</small>':'')+'</span></button>'
  }).join('')
- return '<div class="lesson-trail"><small>دروس الكتاب · تدريبات من بنك الوحدة</small>'+stops+'</div>'
+ return '<div class="lesson-trail"><small>دروس الكتاب</small>'+stops+'</div>'
 }
 function sectionBank(track){
  const {unit,n,title}=selected,p=data.profile
@@ -149,14 +155,14 @@ function sectionBank(track){
  return {words:vocab,verbs,grammar,listen,all:[...vocab,...verbs,...grammar,...listen]}[track]
 }
 function chapterPage(){
- const x=selected,p=data.profile,book=officialBook(p.grade,p.term)
- return '<section class="stack go-world"><div class="island"><header><small>UNIT '+x.unit+' · '+(lessons(p.grade,x.unit).length===1?'Story':'Lesson '+x.n)+'</small><h2 dir="ltr">'+esc(x.title)+'</h2><a style="color:white" target="_blank" rel="noopener" href="'+book.officialBookUrl+'#page='+x.page+'">افتح صفحة الدرس في الكتاب · '+x.page+'</a></header>'+bookAudio(p,x,book)+'<div class="chapters">'+skills.map((k,i)=>'<button data-section="'+k+'">'+faces(i)+'<span><small>رفيقك '+pals[i]+'</small><strong>'+['الكلمات','الأفعال','القواعد','نص الاستماع الإضافي','تدريب الدرس'][i]+'</strong></span>'+goIcon(['words','verbs','grammar','mic','star'][i])+'</button>').join('')+'</div></div><p class="muted">العناوين من الكتاب. الأنشطة ونص الاستماع تدريبات إضافية من بنك الوحدة وقد تتكرر بين الدروس.</p></section>'
+ const x=selected,p=data.profile,book=officialBook(p.grade,p.term),reference=bookAudio(p,x,book)
+ return '<section class="stack go-world"><div class="island"><header><small>UNIT '+x.unit+' · '+(lessons(p.grade,x.unit).length===1?'Story':'Lesson '+x.n)+'</small><h2 dir="ltr">'+esc(x.title)+'</h2><a style="color:white" target="_blank" rel="noopener" href="'+book.officialBookUrl+'#page='+x.page+'">افتح صفحة الدرس في الكتاب · '+x.page+'</a></header>'+(reference?'<details class="book-ref"><summary>مرجع الاستماع في كتاب الوزارة</summary>'+reference+'</details>':'')+'<div class="chapter-count">'+stageCount(x.unit,x.n)+' / '+skills.length+' مراحل</div><div class="chapters">'+skills.map((k,i)=>'<button data-section="'+k+'">'+faces(i)+'<span><small>رفيقك '+pals[i]+'</small><strong>'+['الكلمات','الأفعال','القواعد','نص الاستماع الإضافي','تدريب الدرس'][i]+'</strong>'+(store().completed?.[x.unit+'-'+x.n+'-'+k]?completedBadge:'')+'</span>'+goIcon(['words','verbs','grammar','mic','star'][i])+'</button>').join('')+'</div></div><p class="muted">العناوين من الكتاب. الأنشطة ونص الاستماع تدريبات إضافية من بنك الوحدة وقد تتكرر بين الدروس.</p></section>'
 }
 function island(u,s){
  const cards=tracks.map((t,i)=>{
  const bank=scopeBank(data.profile.grade,data.profile.term,u.number,t.id)
  const count=bank.filter(q=>s.cards[q.id]?.wins>0).length
- return '<div class="dock d'+i+'"><button class="stone" data-start="'+t.id+'" data-unit="'+u.number+'">'+goIcon(count===bank.length?'star':t.id)+'<strong>'+t.name+'</strong><small dir="ltr">'+count+' / '+bank.length+'</small></button><button class="study" data-learn="'+t.id+'" data-unit="'+u.number+'">ذاكر أولًا</button></div>'
+ return '<div class="dock d'+i+'"><button class="stone" data-start="'+t.id+'" data-unit="'+u.number+'">'+goIcon(count===bank.length?'star':t.id)+'<strong>'+t.name+'</strong>'+(count&&count===bank.length?completedBadge:'')+'<small dir="ltr">'+count+' / '+bank.length+'</small></button><button class="study" data-learn="'+t.id+'" data-unit="'+u.number+'">ذاكر أولًا</button></div>'
  }).join('')
  return '<section class="island world'+u.number+'" id="unit-'+u.number+'">'+landscape(u.number)+'<header><small>الوحدة '+u.number+'</small><h2 dir="ltr">'+esc(u.title)+'</h2></header>'+chapters(u)+'<button class="primary" data-boss="'+u.number+'">تحدّي الزعيم جوجو · ١٠ أسئلة</button><div class="bend"><svg viewBox="0 0 400 600" preserveAspectRatio="none" aria-hidden="true"><path d="M200 0 C200 50 112 20 112 80 S288 130 288 220 S112 270 112 360 S288 410 288 490 Q288 552 200 566" fill="none" stroke="#b0cef3" stroke-width="23"/><path d="M200 0 C200 50 112 20 112 80 S288 130 288 220 S112 270 112 360 S288 410 288 490 Q288 552 200 566" fill="none" stroke="white" stroke-width="6" stroke-dasharray="9 10"/></svg>'+cards+'<div class="pal one">'+friend((u.number-1)%4)+'</div><div class="pal two">'+img(u.number%2?'gogo':'amero')+'</div><div class="pal three">'+friend((u.number+1)%4)+'</div><button class="dock d3 stone" data-start="all" data-unit="'+u.number+'">'+goIcon('star')+'<strong>مراجعة الوحدة</strong><small>Unit Review</small></button><button class="treasure" data-maze="1" data-unit="'+u.number+'">'+goIcon('chest')+' تحدي المتاهة</button></div></section>'
 }
@@ -172,7 +178,8 @@ function hub(extra=""){
  const pool=scopeBank(data.profile.grade,data.profile.term,unit)
  const done=pool.filter(q=>s.cards[q.id]?.wins>0).length
  const report=data.profile.term===1?'<section class="rail-report"><h2>تقدّم الوحدة '+unit+'</h2><div>'+dockIcon('progress')+'<span>'+done+' من '+pool.length+' سؤال صح</span></div><progress max="'+(pool.length||1)+'" value="'+done+'"></progress><button data-nav="progress">اعرض التفاصيل ←</button></section>':''
- return hero+(data.profile.term===1?'<button class="spell-launch" data-spell="'+unit+'">✦ تسميع ذكي <small>تصحيح فوري</small></button>':'')+''+report+'<details class="extras"><summary>كل الأدوات</summary><a href="/friends.html" style="display:block;text-align:center;padding:9px 12px;color:#1149bf;background:#edf5ff;border-radius:14px;font-weight:800;text-decoration:none;grid-column:1/-1">▶ اسمع أصوات الرفاق الستة</a><div class="trail-tools"><button data-nav="den">رفيقي · '+balance(s)+' 🪙</button><button data-nav="club">الفصل</button><button data-night>'+(data.prefs.night?'وضع النهار':'وضع الليل')+'</button><button data-nav="arena">المنافسات</button><button data-nav="play">ألعاب أكتر</button><button data-nav="family">ولي الأمر</button></div>'+extra+'</details>'
+ const launches='<nav class="launches" aria-label="استكشف">'+[['stories','units','قصص'],['arena','arena','الدوري'],['play','play','الألعاب'],['den','tutor','المتجر']].map(([r,k,t])=>'<button data-nav="'+r+'">'+dockIcon(k)+'<span>'+t+'</span></button>').join('')+'</nav>'
+ return hero+launches+(data.profile.term===1?'<button class="spell-launch" data-spell="'+unit+'">تسميع ذكي</button>':'')+''+report+'<details class="extras"><summary>المزيد</summary><a href="/friends.html" style="display:block;text-align:center;padding:9px 12px;color:#1149bf;background:#edf5ff;border-radius:14px;font-weight:800;text-decoration:none;grid-column:1/-1">▶ اسمع أصوات الرفاق الستة</a><div class="trail-tools"><button data-nav="den">رفيقي · '+balance(s)+' 🪙</button><button data-nav="club">الفصل</button><button data-night>'+(data.prefs.night?'وضع النهار':'وضع الليل')+'</button><button data-nav="arena">المنافسات</button><button data-nav="play">ألعاب أكتر</button><button data-nav="family">ولي الأمر</button></div>'+extra+'</details>'
 }
 function training(list,s){
  const current=activeUnit(s)
@@ -232,7 +239,9 @@ function teach(i){
 }
 function suggestion(id){
  const plan=myPlan(),i=id??plan.guide,focus=plan.summaries[i]
- return '<article class="mentor-plan">'+faces(i)+'<div><b>اقتراح '+pals[i]+' · '+mentors[i][2]+'</b><p>'+focus.note+'</p><button class="primary" data-teach="'+i+'">'+(i===4?'تحدّي الزعيم':'ابدأ تدريبك الشخصي')+'</button></div></article>'
+ const last=focus.items.find(q=>store().cards[q.id]?.wins===0&&q.track==='words'&&/^[a-z ]{2,26}$/i.test(q.word))
+ const memory=last?'فاكر كلمة <bdi>'+esc(last.word)+'</bdi>؟ نجرّبها تاني.':focus.note
+ return '<article class="mentor-plan">'+faces(i)+'<div><b>اقتراح '+pals[i]+' · '+mentors[i][2]+'</b><p>'+memory+'</p><button class="primary" data-teach="'+i+'">'+(i===4?'تحدّي الزعيم':'ابدأ تدريبك الشخصي')+'</button></div></article>'
 }
 function volumeControl(id,value){
  const n=Math.round(value*100)
@@ -318,7 +327,7 @@ function guideHint(l,i){
  return '<div class="instant-tip" aria-live="polite">'+(t?'<b>'+pals[i]+' · '+(t.busy?'بفكّر معاك…':t.local?'تلميح سريع':'تلميح')+'</b> <span dir="auto">'+esc(t.text)+'</span>':'<button class="plain partner-hint" data-ask-guide="'+i+'">✦ تلميح من '+pals[i]+'</button><small>بالضغط بتوافق على إرسال نص التمرين فقط إلى Groq بإذن ولي الأمر.</small>')+'</div>'
 }
 let answerMic=null
-document.addEventListener?.('visibilitychange',()=>{if(document.hidden){closeTrial();stopListening();stopAnswer();pauseBuddy()}else if(route==='lesson')watchBuddy()})
+document.addEventListener?.('visibilitychange',()=>{if(document.hidden){stopStory();closeTrial();stopListening();stopAnswer();pauseBuddy()}else if(route==='lesson')watchBuddy()})
 function stopAnswer(){
  const r=answerMic;answerMic=null
  if(!r)return
@@ -406,7 +415,7 @@ async function showTip(l){closeTrial();stopListening();pauseBuddy();
  }catch{tip.local=true}
  finally{clearTimeout(timer);tip.busy=false;paint()}
 }
-function lessonScreen(){let l=lesson;if(l.index>=l.qs.length){const next=nextStudyStage(l);return '<div class="screen"><section class="panel result go-result"><div class="go-confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>'+(l.maze?img('amero','celebrate'):faces(lessonPal(l)))+'<h1>'+(l.kind==='boss'?'غلبت جوجو!':l.maze?'وصلت للكنز!':'أتقنت الجولة!')+'</h1><p class="muted">أحسنت يا '+esc(data.profile.name)+'! جاوبت صح على كل أسئلة الجولة.</p><p class="finish-phrase">'+esc(l.coach)+'</p><div class="row"><span class="stat">'+icon('check')+' '+(l.maze?l.maze.steps+' خطوات':l.master.passed.size+'/'+l.master.initial)+'</span><span class="stat">'+icon('bolt')+' +'+l.xp+' XP</span></div>'+(next?'<button class="primary" id="next-study-stage">'+next.label+' '+icon('chev',18)+'</button>':'')+'<button class="'+(next?'secondary':'primary')+'" id="continue-practice">'+(l.kind==='boss'?'تحدّي جديد':l.kind==='personal'?'شوف اقتراح رفيقك':l.mapLesson?'خريطة الدرس':l.maze?'متاهة جديدة':'كمّل التدريب')+' '+icon('chev',18)+'</button>'+(!l.kind&&!l.mapLesson&&!l.review&&!l.generated?challengeButton(l.track,l.unit,store()):'')+'<button class="secondary" data-nav="home">العودة للرئيسية</button></section></div>'}
+function lessonScreen(){let l=lesson;if(l.index>=l.qs.length){const next=nextStudyStage(l);return '<div class="screen"><section class="panel result go-result"><div class="go-confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>'+(l.maze?img('amero','celebrate'):faces(lessonPal(l)))+(l.mapLesson?completedBadge:'')+'<h1>'+(l.kind==='boss'?'غلبت جوجو!':l.maze?'وصلت للكنز!':'أتقنت الجولة!')+'</h1><p class="muted">أحسنت يا '+esc(data.profile.name)+'! جاوبت صح على كل أسئلة الجولة.</p><p class="finish-phrase">'+esc(l.coach)+'</p><div class="row"><span class="stat">'+icon('check')+' '+(l.maze?l.maze.steps+' خطوات':l.master.passed.size+'/'+l.master.initial)+'</span><span class="stat">'+icon('bolt')+' +'+l.xp+' XP</span></div>'+(next?'<button class="primary" id="next-study-stage">'+next.label+' '+icon('chev',18)+'</button>':'')+'<button class="'+(next?'secondary':'primary')+'" id="continue-practice">'+(l.kind==='boss'?'تحدّي جديد':l.kind==='personal'?'شوف اقتراح رفيقك':l.mapLesson?'خريطة الدرس':l.maze?'متاهة جديدة':'كمّل التدريب')+' '+icon('chev',18)+'</button>'+(!l.kind&&!l.mapLesson&&!l.review&&!l.generated?challengeButton(l.track,l.unit,store()):'')+'<button class="secondary" data-nav="home">العودة للرئيسية</button></section></div>'}
 if(l.maze&&l.checked&&l.ok)return '<div class="screen"><button class="exit" id="exit" aria-label="الخروج">×</button><div class="feedback good" role="status">'+esc(l.coach)+' · '+l.xp+' XP</div>'+mazeView(l)+'</div>'
 const guide=lessonPal(l)
 const motto=['اربط الكلمة بصورة','دوّر على الزمن','مين الفاعل؟','اسمع الفكرة الأول','استبعد وبعدين اختار','خطوة كمان في المتاهة'][guide]
@@ -433,7 +442,7 @@ function guideScroll(){syncListening();
  },{threshold:[0,.3,.65,1]})
  guideObserver.observe(coach)
 }
-let worldRequested=false;function render(){closeTrial();document.documentElement?.classList?.toggle("night",!!data.prefs.night);guideObserver?.disconnect();if(route!=='lesson')previousQuestion=null;document.body.className=(data.profile?tier(data.profile.grade):'')+(data.prefs.reduce?' reduce':'')+' page-'+route;if(route==='onboard'||route==='edit'){app.innerHTML=route==='edit'?shell('<div class="inside">'+pageBar('edit')+onboard(true)+'</div>'):onboard(false)}else{let body=route==='play'?'<section class="panel playfield"></section>':['club','family','arena'].includes(route)?'<section class="panel community" id="community"></section>':route==='den'?suggestion(store().pal??5)+room(store(),faces,pals,personal(store(),allQuestions(data.profile.grade)).learned):route==='chapter'?chapterPage():route==='home'?home():route==='units'?units():route==='review'?review():route==='profile'?profile():route==='rank'?rankMarkup():route==='progress'?progressPage():route==='learn'?learningPage():lessonScreen();const labels={arena:['arena','المنافسات','العب مع صاحبك أو تابع دوري الصف.'],club:['units','فصلي','واجباتك ومجموعتك في مكان واحد.'],family:['profile','ولي الأمر','اربط حسابك وتابع التقدّم.'],den:['tutor','غرفة الرفاق','اختار رفيقك وجهّزه للمغامرة.']}
+let worldRequested=false;function render(){closeTrial();stopStory();document.documentElement?.classList?.toggle("night",!!data.prefs.night);guideObserver?.disconnect();if(route!=='lesson')previousQuestion=null;document.body.className=(data.profile?tier(data.profile.grade):'')+(data.prefs.reduce?' reduce':'')+' page-'+route;if(route==='onboard'||route==='edit'){app.innerHTML=route==='edit'?shell('<div class="inside">'+pageBar('edit')+onboard(true)+'</div>'):onboard(false)}else{let body=route==='stories'?'<section class="storybook"></section>':route==='play'?'<section class="panel playfield"></section>':['club','family','arena'].includes(route)?'<section class="panel community" id="community"></section>':route==='den'?suggestion(store().pal??5)+room(store(),faces,pals,personal(store(),allQuestions(data.profile.grade)).learned):route==='chapter'?chapterPage():route==='home'?home():route==='units'?units():route==='review'?review():route==='profile'?profile():route==='rank'?rankMarkup():route==='progress'?progressPage():route==='learn'?learningPage():lessonScreen();const labels={arena:['arena','المنافسات','العب مع صاحبك أو تابع دوري الصف.'],club:['units','فصلي','واجباتك ومجموعتك في مكان واحد.'],family:['profile','ولي الأمر','اربط حسابك وتابع التقدّم.'],den:['tutor','غرفة الرفاق','اختار رفيقك وجهّزه للمغامرة.']}
  const label=labels[route]
  app.innerHTML=shell(route==='lesson'?body:'<div class="inside '+(route==='home'?'map-frame':'')+'">'+pageBar(route,route!=='home')+(label?'<p class="page-note">'+label[2]+'</p>':'')+body+'</div>');
  if(window.dispatchEvent){
@@ -442,6 +451,7 @@ let worldRequested=false;function render(){closeTrial();document.documentElement
   }
   window.dispatchEvent(new Event('journey-view'))
  }
+ if(route==='stories')storybook(app.querySelector('.storybook'),store(),save,faces,data.profile.grade)
  if(route==='play')playground(app.querySelector('.playfield'),data.profile.grade,data.prefs,faces);
  if(['club','family','arena'].includes(route))community(app.querySelector('#community'),route,cloud?.rpc,data.profile,t=>{
   if(t==='rank'){document.querySelector('[data-nav="home"]')?.click();app.querySelector('[data-rank]')?.click();return}
@@ -450,9 +460,20 @@ let worldRequested=false;function render(){closeTrial();document.documentElement
   if(t.question&&t.answer)items.unshift({id:'extra-'+t.id,word:t.question,answer:t.answer,level:0,type:'typing',track:'grammar',prompt:'سؤال المدرّس',explanation:t.answer})
   start(t.track,false,u,null,false,null,false,items)
  })
- if(route==='lesson'&&lesson)guideScroll();if(route==='learn'&&cloud&&learnScope?.track!=='grammar')preloadPronunciations(scopeBank(data.profile.grade,data.profile.term,learnScope.unit,learnScope.track).filter(q=>q.level===0).map(q=>q.audio));if(route==='lesson'&&cloud&&lesson)preloadPronunciations(lesson.qs.slice(lesson.index,lesson.index+3).map(q=>q.audio))}}
+ if(route==='lesson'&&lesson){
+  guideScroll()
+  const actor=app.querySelector?.('.lesson .coach')
+  if(actor?.setAttribute){
+   actor.setAttribute('role','button');actor.tabIndex=0
+   actor.setAttribute('aria-label','اتكلم مع '+pals[lessonPal(lesson)])
+   const talk=()=>app.querySelector('.lesson-top [data-trial]')?.click()
+   actor.onclick=e=>{if(!e.target.closest('button'))talk()}
+   actor.onkeydown=e=>{if(e.target===actor&&['Enter',' '].includes(e.key)){e.preventDefault();talk()}}
+  }
+ }
+ if(route==='learn'&&cloud&&learnScope?.track!=='grammar')preloadPronunciations(scopeBank(data.profile.grade,data.profile.term,learnScope.unit,learnScope.track).filter(q=>q.level===0).map(q=>q.audio));if(route==='lesson'&&cloud&&lesson)preloadPronunciations(lesson.qs.slice(lesson.index,lesson.index+3).map(q=>q.audio))}}
 app.addEventListener('submit',e=>{if(e.target.id!=='profile-form')return;e.preventDefault();let f=new FormData(e.target);let name=String(f.get('name')).trim(),grade=Number(f.get('grade')),term=Number(f.get('term'));if(!name||name.length>24||!Number.isInteger(grade)||grade<1||grade>9||![1,2].includes(term))return;data.profile={name,grade,term};save();go('home')});
-app.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;if(b.hasAttribute?.('data-trial')){clearTimeout(coachTimer);pauseBuddy();stopWord();stopSystemVoice();stopListening();trial(b,lesson?.qs[lesson.index]?.prompt||route);return}if(b.dataset.listen||b.dataset.tempo)closeTrial();if(b.hasAttribute?.('data-page-back')){if(window.history?.state?.withinApp)window.history.back();else go('home');return}if(route==='lesson')pauseBuddy();if(b.hasAttribute?.('data-night')){data.prefs.night=!data.prefs.night;save();render();return}
+app.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;if(b.hasAttribute?.('data-trial')){stopAnswer();clearTimeout(coachTimer);pauseBuddy();stopWord();stopSystemVoice();stopListening();stopStory();const who=lesson?lessonPal(lesson):route==='stories'?(app.querySelector('.scene-1')?3:0):(store().pal??5);const q=lesson?.qs[lesson.index];const progress=myPlan().summaries[who];trial(b,q?[q.prompt,q.word==='♫'?'listening':q.word].join(' '):route==='stories'?app.querySelector('.tale p')?.textContent:route,{id:who,name:pals[who],face:faces(who),needsPractice:!!(progress.wrong||progress.due),primary:data.profile.grade<=6});return}if(!b.closest?.('.voice-lab'))closeTrial();if(b.hasAttribute?.('data-page-back')){if(window.history?.state?.withinApp)window.history.back();else go('home');return}if(route==='lesson')pauseBuddy();if(b.hasAttribute?.('data-night')){data.prefs.night=!data.prefs.night;save();render();return}
 if(b.dataset.spell){
  const unit=Number(b.dataset.spell),items=recall(scopeBank(data.profile.grade,data.profile.term,unit,'words'),store().cards)
  if(!items.length){toast('التسميع مش متاح للوحدة دي');return}
@@ -468,7 +489,7 @@ if(b.hasAttribute?.('data-personal')){start('all',false,0,null,false,null,false,
 if(b.dataset.teach!==undefined){teach(+b.dataset.teach);return}
 if(b.dataset.boss){fight(+b.dataset.boss);return}
 if(b.dataset.pal!==undefined){store().pal=+b.dataset.pal;save();render();if(data.prefs.coachVoice!==false)playSystemVoice(castLine(store().pal,'intro'),'ar',{volume:data.prefs.voiceVolume??.85});return}
-if(b.dataset.gear!==undefined){locker(store(),+b.dataset.gear);save();render();return}
+if(b.dataset.gear!==undefined){const s=store(),before=balance(s);locker(s,+b.dataset.gear);save();render();toast(before>balance(s)?'اتضافت لمجموعتك!':'غيّرنا شكل رفيقك');return}
 if(b.hasAttribute?.('data-loot')){const s=store();if(Math.floor(s.xp/100)>(s.chests||0)){s.chests=(s.chests||0)+1;save();render();sound('complete');toast('كسبت ٥ عملات!')}return}
 if(b.hasAttribute?.('data-certificate')){const n=personal(store(),allQuestions(data.profile.grade)).learned;if(n>=10)certificate(data.profile,n);return}
 if(b.dataset.chess){stopWord();stopSystemVoice();openChess(null,data.prefs);return}
@@ -484,7 +505,11 @@ if(b.dataset.chapter){const [u,j]=b.dataset.chapter.split('-').map(Number);selec
 if(b.dataset.section){start(b.dataset.section,false,selected.unit,null,false,selected.n);return}
 if(b.dataset.listen||b.dataset.tempo){clearTimeout(coachTimer);stopSystemVoice();stopWord();listen(lesson.qs[lesson.index],b.dataset.tempo,data.prefs.voiceVolume??.85);return}
 if(b.dataset.dictionary!==undefined){clearTimeout(coachTimer);stopSystemVoice();stopWord();openDictionary({word:b.dataset.dictionary,grade:data.profile.grade,term:data.profile.term,token:cloud?.getToken,volume:data.prefs.voiceVolume??.85});return}if(b.dataset.learn){learnScope={track:b.dataset.learn,unit:Number(b.dataset.unit)||activeUnit(store())};go('learn');return}if(b.dataset.maze){start('all',false,Number(b.dataset.unit),null,false,null,true);return}if(b.dataset.move!==undefined&&lesson?.maze){stepMaze(lesson,Number(b.dataset.move));return}if(b.dataset.challenge){start(b.dataset.challenge,false,Number(b.dataset.unit),null,true);return}if(b.dataset.nav){go(b.dataset.nav);return}if(b.id==='replay-coach'){if(lesson&&data.prefs.coachVoice!==false)speakLessonCoach(lesson,true);return}if(b.id==='toggle-coach'){data.prefs.coachVoice=data.prefs.coachVoice===false;if(data.prefs.coachVoice){speakLessonCoach(lesson,true)}else{clearTimeout(coachTimer);stopSystemVoice()};save();render();return}if(b.id==='next-study-stage'){const next=nextStudyStage(lesson);if(next){if(next.section)start(next.section,false,selected.unit,null,false,selected.n);else if(next.mapLesson!==undefined)start(next.track,false,next.unit,null,false,next.mapLesson);else if(next.track==='all')start(next.track,false,next.unit);else{learnScope={track:next.track,unit:next.unit};go('learn')}}return}if(b.id==='continue-practice'){continuePractice();return}if(b.dataset.rank){rankAction(b.dataset.rank);return}if(b.dataset.start){start(b.dataset.start,false,b.dataset.unit===undefined?activeUnit(store()):Number(b.dataset.unit));return}if(b.dataset.review){start('review',true);return}if(b.dataset.practise){stopSystemVoice();stopWord();clearTimeout(coachTimer);practise(b.dataset.practise);return}if(b.dataset.speak){speak(b.dataset.speak,b);return}if(b.id==='logout'){cloud?.logout();return}if(b.id==='reset'){if(confirm('حذف تقدم التدريب في حسابك؟')){data={profile:null,profiles:{},prefs:{sound:true,reduce:false}};save();go('onboard')}return}if(b.id==='exit'){stopListening();if(window.history?.state?.screen==='lesson')window.history.back();else go(lesson?.mapLesson?'chapter':'home');return}if(!lesson||route!=='lesson')return;
-let l=lesson,q=l.qs[l.index];if(b.dataset.answer!==undefined&&!l.checked){l.selected=b.dataset.answer;render()}else if(b.dataset.letter!==undefined&&!l.checked){l.built.push(Number(b.dataset.letter));l.selected=l.built.map(i=>q.letters[i]).join('');render()}else if(b.dataset.undobuilt!==undefined&&!l.checked){l.built.splice(Number(b.dataset.undobuilt),1);l.selected=l.built.map(i=>q.letters[i]).join('');render()}else if(b.id==='check'){stopListening();clearTimeout(helpTimer);l.explainer='';l.pending=null;if(l.checked){if(l.maze){l.selected='';l.built=[];l.checked=false;render();return}const transition=nextMastery(l.master,l.index);l.index=transition.index;l.qs=transition.queue;l.nudged=false;l.selected='';l.built=[];l.checked=false;pronSeq++;pronAudio?.pause();if(transition.done){sound('complete');setCoach(l,'done')}else{sound(transition.retry?'retry':'next');l.coachEvent='next';l.coach=castLine(lessonPal(l),'next');l.voiceAvailable=null}render();window.scrollTo(0,0);return}if(!l.selected.trim())return;clearTip();l.ok=correct(q,l.selected);l.checked=true;recordMastery(l.master,q,l.ok);if(l.ok){l.correct++;l.streak++}else l.streak=0;setCoach(l,l.ok?'correct':'wrong');let before=store();let next=applyAttempt(before,q,l.ok);if(!data.prefs.reduce&&typeof navigator!=='undefined')navigator.vibrate?.(l.ok?22:[20,50,20]);const day=todayKey();const ids=new Set(before.daily?.day===day?before.daily.ids:[]);if(!l.generated){if(l.ok)ids.add(q.id);else ids.delete(q.id)}next.daily={day,ids:[...ids],count:(before.daily?.day===day?before.daily.count||0:0)+1};if(l.generated)delete next.cards[q.id];if(l.ok&&!l.guided&&q.track!=='listen'&&cloud?.submitRank&&!l.generated)cloud.submitRank(q.id,l.selected).catch(()=>{});l.xp+=next.xp-before.xp;data.profiles[stateKey()]=next;save();sound(l.ok?'correct':'wrong');render();if(!l.ok&&l.autoHelp)askInline(l,q);if(l.maze&&l.ok)window.scrollTo(0,0);else document.querySelector(l.ok?'.feedback':'.inline-help')?.scrollIntoView?.({block:'nearest'})}});
+let l=lesson,q=l.qs[l.index];if(b.dataset.answer!==undefined&&!l.checked){l.selected=b.dataset.answer;render()}else if(b.dataset.letter!==undefined&&!l.checked){l.built.push(Number(b.dataset.letter));l.selected=l.built.map(i=>q.letters[i]).join('');render()}else if(b.dataset.undobuilt!==undefined&&!l.checked){l.built.splice(Number(b.dataset.undobuilt),1);l.selected=l.built.map(i=>q.letters[i]).join('');render()}else if(b.id==='check'){stopListening();clearTimeout(helpTimer);l.explainer='';l.pending=null;if(l.checked){if(l.maze){l.selected='';l.built=[];l.checked=false;render();return}const transition=nextMastery(l.master,l.index);l.index=transition.index;l.qs=transition.queue;l.nudged=false;l.selected='';l.built=[];l.checked=false;pronSeq++;pronAudio?.pause();if(transition.done){sound('complete');setCoach(l,'done')}else{sound(transition.retry?'retry':'next');l.coachEvent='next';l.coach=castLine(lessonPal(l),'next');l.voiceAvailable=null}render();window.scrollTo(0,0);return}if(!l.selected.trim())return;clearTip();l.ok=correct(q,l.selected);l.checked=true;recordMastery(l.master,q,l.ok);if(l.ok){l.correct++;l.streak++}else l.streak=0;setCoach(l,l.ok?'correct':'wrong');let before=store();let next=applyAttempt(before,q,l.ok);
+ if(l.mapLesson&&l.ok&&l.master.passed.size===l.master.initial&&!l.master.missed.size){
+  next.completed={...before.completed,[l.unit+'-'+l.mapLesson+'-'+l.track]:true}
+ }
+ if(!data.prefs.reduce&&typeof navigator!=='undefined')navigator.vibrate?.(l.ok?22:[20,50,20]);const day=todayKey();const ids=new Set(before.daily?.day===day?before.daily.ids:[]);if(!l.generated){if(l.ok)ids.add(q.id);else ids.delete(q.id)}next.daily={day,ids:[...ids],count:(before.daily?.day===day?before.daily.count||0:0)+1};if(l.generated)delete next.cards[q.id];if(l.ok&&!l.guided&&q.track!=='listen'&&cloud?.submitRank&&!l.generated)cloud.submitRank(q.id,l.selected).catch(()=>{});l.xp+=next.xp-before.xp;data.profiles[stateKey()]=next;save();sound(l.ok?'correct':'wrong');render();if(!l.ok&&l.autoHelp)askInline(l,q);if(l.maze&&l.ok)window.scrollTo(0,0);else document.querySelector(l.ok?'.feedback':'.inline-help')?.scrollIntoView?.({block:'nearest'})}});
 app.addEventListener('input',e=>{if(e.target.id==='typed'&&lesson){lesson.selected=e.target.value;watchBuddy();$('#check').disabled=!lesson.selected.trim()
  clearTimeout(helpTimer)
  const l=lesson,box=$('#word-help')
