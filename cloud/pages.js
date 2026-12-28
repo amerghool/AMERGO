@@ -1,3 +1,4 @@
+import {pageBar} from './frame.js'
 // Keep the originating exercise mounted so its input and audio controls survive back navigation.
 let active=null
 export function openPage(node,slug,title){
@@ -6,8 +7,8 @@ export function openPage(node,slug,title){
  const app=document.getElementById('app'),previous=document.activeElement,scroll=window.scrollY,oldTitle=document.title
  const shell=document.createElement('main')
  shell.className='feature-page'
- shell.innerHTML='<header><button type="button">→ رجوع</button><strong></strong></header>'
- shell.querySelector('strong').textContent=title
+ shell.innerHTML=pageBar(slug)
+ shell.querySelector('h1').textContent=title
  shell.append(node)
  document.body.append(shell)
  if(app)app.hidden=true

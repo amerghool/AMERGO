@@ -567,3 +567,89 @@ html.night #app .instant-tip:has(b){background:#122944;color:white}
  body:not(.reduce) .pal-line:not([hidden]){animation:palPop .2s ease-out}
 }
 #app .lesson .coach .pal-line:not([hidden]){display:block;position:absolute;inset-inline:0;bottom:0;pointer-events:none;color:#1146ae;font-size:15px;font-weight:900;line-height:1.6;text-align:center;text-shadow:0 0 3px white,0 0 6px white,0 0 9px white;background:linear-gradient(transparent,#fffffff5 48%);z-index:1}
+
+/* Shared navigation, surfaces and controls across the student and teacher views. */
+:root{--app-bg:#f4f8ff;--app-card:white;--app-ink:#102e56;--app-secondary:#506986;--app-edge:#dbe6f5;--app-tint:#e9f1ff;--app-link:#124eca;--app-pad:clamp(12px,2vw,22px);--app-gap:clamp(12px,1.5vw,18px);--app-radius:20px;--app-width:960px}
+html.night{--app-bg:#0d192d;--app-card:#152641;--app-ink:#f1f6ff;--app-secondary:#b8cce7;--app-edge:#334e73;--app-tint:#233f69;--app-link:#a4caff}
+html body #app .shell,html body #app .main,html body #app .main>.top,html body main.feature-page{background:var(--app-bg)}
+#app .shell .main{width:100%;max-width:none;min-width:0;align-self:start}
+#app .main>.top,#app .main>.inside{width:min(100%,var(--app-width));max-width:var(--app-width);margin-inline:auto}
+#app .main>.top{margin-block:0 12px}
+#app .main>.inside{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--app-gap);color:var(--app-ink)}
+#app .inside>*,#app .inside :is(.stack,.training-list,.pair,.account-links,.practice-picks)>*{min-width:0}
+#app .inside :is(.training-list,.stack,.account-links,.pair,.practice-picks){gap:var(--app-gap)}
+#app .inside .page-bar,main.feature-page>.page-bar,#app .admin-layout>.page-bar{
+ display:flex;align-items:center;text-align:start;gap:12px;min-height:68px;margin:0;padding:10px 14px;
+ background:var(--app-card);border:1px solid var(--app-edge);border-radius:var(--app-radius);box-shadow:0 3px 0 var(--app-edge);color:var(--app-ink)}
+.page-bar h1,#app .inside .page-bar h1{font:inherit;font-size:clamp(19px,2.4vw,24px);color:inherit;margin:0;font-weight:900;line-height:1.4}
+.page-bar .dock-mark,#app .inside .page-bar .dock-mark{width:42px;height:42px;border-radius:13px;padding:5px;background:var(--app-tint);flex:none}
+.page-bar .page-back,main.feature-page>.page-bar .page-back{display:inline-flex;align-items:center;justify-content:center;margin-inline-start:auto;gap:4px;flex:none;background:var(--app-tint);color:var(--app-link);font-size:14px;font-weight:800;border:0;box-shadow:none;min-height:44px;border-radius:14px;padding:6px 12px}
+.page-bar button:active{transform:translateY(2px)}
+#app .inside .page-note{font-size:14px;margin:2px 4px 0;color:var(--app-secondary);text-align:start;line-height:1.55}
+#app .inside :is(.panel,.unit-sheet,.mentor-plan,.profile-panel,.playfield,.community,.progress-unit,.atlas,.onboard-form),#app :is(.account-card,.admin-layout){
+ background:var(--app-card);color:var(--app-ink);border-radius:var(--app-radius);border:1px solid var(--app-edge);box-shadow:0 3px 0 var(--app-edge)}
+#app .inside :is(.panel,.profile-panel,.playfield,.community,.mentor-plan,.onboard-form){padding:var(--app-pad);margin:0}
+#app .inside .unit-sheet[open]{border-color:#85baff;box-shadow:0 3px 0 #b2d5ff}
+#app .inside .unit-sheet>summary{min-height:65px}
+#app .inside .unit-sheet>summary:after{content:'⌄';font-size:18px;color:var(--app-link);margin-inline-start:auto}
+#app .inside .unit-sheet[open]>summary:after{rotate:180deg}
+#app .inside :is(.primary,.secondary),main.feature-page :is(.primary,.secondary),#app :is(.account-card,.admin-layout,.onboard) :is(.primary,.secondary){
+ min-height:46px;padding:9px 15px;border-radius:15px;font-size:15px;line-height:1.5;font-weight:800;white-space:normal;overflow-wrap:anywhere}
+#app .inside .primary:not(:disabled),main.feature-page .primary:not(:disabled),#app :is(.account-card,.admin-layout,.onboard) .primary:not(:disabled){background:#1458e8;color:#fff;border:0;box-shadow:0 4px #0b3ca9}
+#app .inside .secondary:not(:disabled),main.feature-page .secondary:not(:disabled),#app :is(.account-card,.admin-layout,.onboard) .secondary:not(:disabled){background:var(--app-tint);border:1px solid var(--app-edge);color:var(--app-link);box-shadow:0 3px var(--app-edge)}
+#app .inside .profile-summary{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.profile-summary small{margin-inline-start:auto;color:var(--app-secondary)}
+#app .inside .profile-summary .avatar{display:grid;place-items:center;background:#1458e8;color:white;border-radius:14px;width:44px;height:44px}
+#app .inside .onboard{padding:0;display:block;min-height:0;max-width:620px;width:100%;margin:auto}
+#app .inside .onboard :is(.onboard-visual,.brand),#app .inside .playfield>h2:first-child,.feature-page .dictionary-head,.feature-page .arc-head>strong{display:none}
+#app .inside .mentor-plan{background:var(--app-tint)}
+#app .inside .tile-grid{gap:12px}
+#app .inside .tile-grid .panel{text-align:center}
+#app .inside .progress-banner{border-radius:var(--app-radius)}
+#app .inside .progress-banner h2{margin:0}
+#app .inside .account-links button,#app .inside .practice-picks button{border:1px solid var(--app-edge);border-radius:16px;overflow-wrap:anywhere}
+#app .inside .account-links button{background:var(--app-tint);color:var(--app-ink)}
+#app :is(.sidebar,.mobile-nav){background:var(--app-card);border-color:var(--app-edge)}
+#app .shell :is(.nav,.mobile-nav) button.active{color:var(--app-link);background:var(--app-tint);border-radius:15px}
+main.feature-page{padding:calc(14px + env(safe-area-inset-top)) var(--app-pad) calc(22px + env(safe-area-inset-bottom))}
+main.feature-page>.page-bar{width:min(var(--app-width),100%);margin:0 auto var(--app-gap)}
+main.feature-page>section:not(.award){background:var(--app-card);color:var(--app-ink);border-radius:var(--app-radius);border:1px solid var(--app-edge);box-shadow:0 3px var(--app-edge);padding:var(--app-pad)}
+#app .admin-layout>.page-bar{margin-block:14px}
+.trial-panel{display:grid!important;gap:14px;text-align:start;line-height:1.6}
+.trial-panel :is(h2,p,pre){margin:0}
+.trial-panel pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--app-tint);border-radius:15px;padding:12px;font-size:14px}
+.trial-panel a{text-align:center;text-decoration:none}
+.trial-panel .trial-tag{color:var(--app-link);font-weight:800}
+.trial-roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trial-roles button{display:grid;padding:10px 5px;border:2px solid var(--app-edge);background:var(--app-card);color:var(--app-ink);border-radius:14px}
+.trial-roles [aria-pressed=true]{background:var(--app-tint);border-color:#1557ed;color:var(--app-link)}
+@media(max-width:700px){
+ #app .main:not(:has(.lesson-top)){padding-inline:12px;padding-top:max(10px,env(safe-area-inset-top))}
+ #app .inside .page-bar,main.feature-page>.page-bar,#app .admin-layout>.page-bar{gap:8px;min-height:58px;padding:6px 9px;border-radius:17px}
+ #app .inside .page-bar .dock-mark,main.feature-page>.page-bar .dock-mark{width:36px;height:36px}
+ #app .inside .page-bar h1,main.feature-page>.page-bar h1{font-size:18px}
+ .page-bar .page-back,main.feature-page>.page-bar .page-back{padding:5px 9px;font-size:13px}
+ #app .inside .unit-sheet{padding-inline:11px}
+ #app .inside .unit-sheet summary{gap:7px;font-size:14px}
+ #app .inside .unit-sheet summary b{width:31px;height:34px}
+ #app .inside .unit-sheet summary span{overflow-wrap:anywhere}
+ #app .inside :is(.pair,.practice-picks,.account-links){gap:9px}
+ #app .inside .pair button{font-size:13px;padding-inline:6px}
+ #app .inside .tile-grid .panel{padding-inline:5px}
+ #app .inside .mentor-plan{gap:8px}
+ #app .inside .mentor-plan button{font-size:13px;padding:7px 10px}
+ #app .inside .page-note{font-size:13px}
+ .trial-roles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#app :is(.onboard-form,.account-card) .page-bar{display:flex;gap:10px;align-items:center;color:var(--app-ink);margin-block:10px;text-align:start}
+#app :is(.onboard-form,.account-card) .page-bar h1{font-size:21px;margin:0}
+#app .account-layout .account-card,#app .onboard .onboard-form{border-radius:var(--app-radius);background:var(--app-card);color:var(--app-ink);border:1px solid var(--app-edge);box-shadow:0 4px var(--app-edge)}
+#app .inside.map-frame .map-stream .island{border-radius:var(--app-radius);border:1px solid var(--app-edge);overflow:hidden}
+.feature-page .chess-room>header{display:none}
+.trial-panel details{border-top:1px solid var(--app-edge);padding-top:12px}
+.trial-panel summary{cursor:pointer;color:var(--app-link);font-weight:800}
+.trial-panel details a{display:block;margin-top:10px}
+@media(max-width:720px){
+ #app .inside.map-frame .atlas h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #app .inside.map-frame .atlas .jump{width:100%}
+}
