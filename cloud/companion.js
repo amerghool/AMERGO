@@ -1,3 +1,4 @@
+import {castLine,castURL} from './cast.js'
 import {localAnswer} from './local-help.js'
 import {mentors} from './mentor.js'
 import {openPage} from './pages.js'
@@ -36,6 +37,16 @@ export function companion(i,face,grade,cloud,q,volume,session,launch){
  dialog.onclose=()=>{document.removeEventListener?.('visibilitychange',pauseWhenHidden);endCall();abort.abort();dialog.remove()}
  async function ask(text){
   if(!text.trim()||btn.disabled)return;stop();const seq=++turn;request=new AbortController()
+  if(!q&&/^(?:انت مين|إنت مين|أنت مين|مين انت|من أنت|من انت|ما اسمك|اسمك ايه|اسمك إيه)[؟?!.،]*$/.test(text.trim())&&typeof Audio==='function'){
+   const intro=castLine(i,'intro'),audio=player=new Audio(castURL(intro))
+   status.textContent=intro+' · تسجيل تعريفي من أميرجو AI'
+   dialog.querySelector('[data-replay]').hidden=true
+   audio.volume=volume
+   audio.onplaying=()=>{if(player===audio){motion(audio,'.speaker',intro);dialog.classList.add('talking');btn.textContent='قاطع الرد واتكلم'}}
+   audio.onended=()=>{if(player!==audio)return;player=null;dialog.classList.remove('talking');if(live&&dialog.open)listen();else btn.textContent='ابدأ الكلام'}
+   audio.onerror=()=>{if(player===audio){endCall();status.textContent=intro+' · تعذّر تشغيل التسجيل'}}
+   try{await audio.play();return}catch{if(player!==audio)return;player=null}
+  }
   const hints=['اقرأ المطلوب وحدد نوع الكلمة قبل ما تختار.', 'دوّر على كلمة بتحدد الزمن، وبعدين راجع الفاعل.', 'حدّد مين اللي بيعمل الفعل. مفرد ولا جمع؟','اسمع مرة للفكرة ومرة للتفاصيل، وبعدها جرّب تاني.', 'استبعد الاختيارات اللي مش ماشية مع معنى الجملة.']
   if(q?.type==='typing'&&q.track==='words'&&q.answer.length>2)hints[0]='الكلمة فيها '+q.answer.length+' حروف. افتكر صوت أول حرف.'
   btn.disabled=true;if(live)btn.textContent='بفكّر…';status.textContent='بفكّر معاك…'

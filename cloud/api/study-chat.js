@@ -91,7 +91,13 @@ export async function handler(req,{env=process.env,fetcher=fetch,clientFactory=c
    parts.push(wav.toString('base64'))
    }
    return json(200,{text:reply,audio:parts[0],continuation:parts.slice(1),voice})
-  }catch{}
+  }catch{
+   // Production fallback for voice requests already consented to in the UI.
+   if(env.VERCEL_ENV==='production'&&env.AMERGO_EDGE_TTS!=='false'&&!(env.AMERGO_EDGE_TTS==='true'&&(id===5||input.readAloud===true)&&ar)){
+    const audio=await edgeReply(reply,{...env,AMERGO_EDGE_TTS:'true'},fetcher)
+    if(audio)return json(200,audio)
+   }
+  }
  }
  if((id!==null||input.readAloud===true)&&user.data.user.id&&env.AMERGO_ENABLE_VOICE==='true')return json(200,{text:reply,retry:retry||issue(env.GROQ_API_KEY,user.data.user.id,reply,id)})
  return json(200,{text:reply});
