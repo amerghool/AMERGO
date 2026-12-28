@@ -19,35 +19,46 @@ export function companion(i,face,grade,cloud,q,volume,session,launch){
   sample.onclick=()=>{const field=form.querySelector('input');field.value=sample.textContent;field.focus()}
   if(launch)dialog.querySelector('[data-session-task]').onclick=()=>dialog.close(launch)
  }
- let rec,timer,player,pending,live=false,history=[]
+ let rec,timer,player,pending,live=false,history=[],turn=0,request
+ function endCall(){
+  turn++;request?.abort();live=false;disconnect();stop();btn.disabled=false
+  dialog.classList.remove('in-call')
+ }
+ function pauseWhenHidden(){if(document.hidden&&live){endCall();status.textContent='المكالمة وقفت لما خرجت من الصفحة.'}}
+ document.addEventListener?.('visibilitychange',pauseWhenHidden)
+ if(dialog.insertAdjacentHTML){
+  dialog.insertAdjacentHTML('beforeend','<button class="secondary hangup">إنهاء المكالمة</button>')
+  dialog.querySelector('.hangup').onclick=()=>{endCall();status.textContent='انتهت المكالمة. تقدر تبدأ من جديد.'}
+ }
  function stop(){stopMotion();dialog.classList.remove("hearing");clearTimeout(pending);pending=null;player?.pause();player=null;dialog.classList.remove("talking");clearTimeout(timer);const r=rec;rec=null;r?.abort();btn.textContent='ابدأ الكلام'}
  dialog.querySelector('.exit').onclick=()=>dialog.close()
- dialog.onclose=()=>{live=false;disconnect();stop();abort.abort();dialog.remove()}
+ dialog.onclose=()=>{document.removeEventListener?.('visibilitychange',pauseWhenHidden);endCall();abort.abort();dialog.remove()}
  async function ask(text){
-  if(!text.trim()||btn.disabled)return;stop();
+  if(!text.trim()||btn.disabled)return;stop();const seq=++turn;request=new AbortController()
   const hints=['اقرأ المطلوب وحدد نوع الكلمة قبل ما تختار.', 'دوّر على كلمة بتحدد الزمن، وبعدين راجع الفاعل.', 'حدّد مين اللي بيعمل الفعل. مفرد ولا جمع؟','اسمع مرة للفكرة ومرة للتفاصيل، وبعدها جرّب تاني.', 'استبعد الاختيارات اللي مش ماشية مع معنى الجملة.']
   if(q?.type==='typing'&&q.track==='words'&&q.answer.length>2)hints[0]='الكلمة فيها '+q.answer.length+' حروف. افتكر صوت أول حرف.'
-  btn.disabled=true;status.textContent='بفكّر معاك…'
+  btn.disabled=true;if(live)btn.textContent='بفكّر…';status.textContent='بفكّر معاك…'
   let line=hints[i]||hints[0],offline=false,clip,issue=''
   try{
    const token=await cloud.getToken()
    if(!token)throw Error("سجّل الدخول عشان تكلمني")
-   const turn={role:"user",content:q?JSON.stringify({question:text.slice(0,240),exercise:q.word,task:q.prompt,skill:q.track}):text.slice(0,240)}
-   const messages=session?session.next(turn.content):context(history,turn.content)
-   const res=await fetch('/api/study-chat',{method:'POST',signal:typeof AbortSignal.any==="function"?AbortSignal.any([abort.signal,AbortSignal.timeout(34000)]):abort.signal,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({grade,pal:i,consent:true,hint:!!q,mode:session?.mode||'explain',focus:session?.focus,messages})})
-   const d=await res.json();if(!res.ok||!d.text)throw Error(d.error||"تعذّر الرد دلوقتي")
+   const message={role:"user",content:q?JSON.stringify({question:text.slice(0,240),exercise:q.word,task:q.prompt,skill:q.track}):text.slice(0,240)}
+   const messages=session?session.next(message.content):context(history,message.content)
+   if(seq!==turn)return
+   const res=await fetch('/api/study-chat',{method:'POST',signal:typeof AbortSignal.any==="function"?AbortSignal.any([request.signal,AbortSignal.timeout(34000)]):request.signal,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({grade,pal:i,consent:true,hint:!!q,mode:session?.mode||'explain',focus:session?.focus,messages})})
+   const d=await res.json();if(seq!==turn)return;if(!res.ok||!d.text)throw Error(d.error||"تعذّر الرد دلوقتي")
    line=d.text
    if(q&&[q.answer,...(q.options||[])].some(a=>a&&new RegExp('(^|[^a-zء-ي])'+String(a).toLowerCase().replace(/[^a-zء-ي0-9 ]/g,'.')+'($|[^a-zء-ي])').test(line.toLowerCase())))line=hints[i]||hints[0]
    if((d.audio||d.retry)&&line===d.text)clip=d;if(!d.discard){history=[...messages,{role:"assistant",content:line}];session?.spoken(messages,line)}
    }catch(e){offline=true;issue=e.message?.match(/[ء-ي]/)?e.message:'تعذّر الاتصال بالمساعد'
    if(!q)line='جرّب تسألني تاني بعد شوية.'
   }
-  if(!dialog.open)return
+  if(!dialog.open||seq!==turn)return
   btn.disabled=false;if(live)btn.textContent='إنهاء الصوت';status.textContent=(offline?issue+' · ':'')+line
   const replay=dialog.querySelector('[data-replay]')
   replay.hidden=!clip;replay.textContent=clip?.audio?'اسمع الرد تاني':'إعادة محاولة الصوت'
   replay.onclick=async()=>{
-   live=false;disconnect();stop();
+   endCall();
    if(!clip.audio){
     replay.disabled=true;btn.disabled=true
     try{await retryAudio(clip,()=>cloud.getToken(),grade,i,abort.signal)}
@@ -56,20 +67,20 @@ export function companion(i,face,grade,cloud,q,volume,session,launch){
     if(!dialog.open)return
     replay.textContent='اسمع الرد تاني';status.textContent=line
    }
-   const audio=player=new Audio();audio.volume=volume;audio.onplaying=()=>{if(player===audio)motion(audio,'.speaker',audio.spokenPart||line)}
-   try{await playParts(audio,clip,()=>{if(player===audio){dialog.classList.remove('talking');status.textContent=line+' · اضغط لإعادة الصوت'}});}catch{status.textContent=line+' · اتأكد من إعدادات الصوت'}
+   const audio=player=new Audio();audio.volume=volume;audio.onerror=()=>{if(player===audio){endCall();status.textContent=line+' · جرّب إعادة الصوت'}};audio.onplaying=()=>{if(player===audio)motion(audio,'.speaker',audio.spokenPart||line)}
+   try{await playParts(audio,clip,()=>{if(player===audio){endCall();status.textContent=line+' · اضغط لإعادة الصوت'}});}catch{status.textContent=line+' · اتأكد من إعدادات الصوت'}
   }
   if(clip?.audio&&typeof Audio==='function'){
-   const audio=player=new Audio();audio.volume=volume;audio.onplaying=()=>{if(player===audio)motion(audio,'.speaker',audio.spokenPart||line)}
+   const audio=player=new Audio();audio.volume=volume;audio.onerror=()=>{if(player===audio){endCall();status.textContent=line+' · جرّب إعادة الصوت'}};audio.onplaying=()=>{if(player===audio)motion(audio,'.speaker',audio.spokenPart||line)}
    audio.onended=()=>{if(player!==audio)return;dialog.classList.remove('talking');player=null;if(live&&dialog.open)listen()}
-   try{await playParts(audio,clip,()=>{if(player===audio){dialog.classList.remove('talking');status.textContent=line+' · اضغط لإعادة الصوت'}});if(player===audio){dialog.classList.add('talking');btn.textContent='قاطع الرد واتكلم'};return}catch{if(player!==audio)return;player=null}
+   try{await playParts(audio,clip,()=>{if(player===audio){endCall();status.textContent=line+' · اضغط لإعادة الصوت'}});if(player===audio){dialog.classList.add('talking');btn.textContent='قاطع الرد واتكلم'};return}catch{if(player!==audio)return;player=null}
   }
-  live=false;disconnect();stop()
+  endCall()
   if(!offline)status.textContent+=' · الصوت غير متاح حاليًا.'
 
  }
  form.onsubmit=e=>{e.preventDefault();disconnect();live=false;ask(form.querySelector('input').value)}
- btn.onclick=()=>{clearTimeout(timer);if(player&&!player.paused){stop();live=true;listen();return}if(live){live=false;disconnect();stop();;return}live=true;listen()}
+ btn.onclick=()=>{clearTimeout(timer);if(player&&!player.paused){stop();live=true;listen();return}if(live){endCall();return}live=true;listen()}
  let stream,ctx,release,turnNo=0,browserFailed=false,serverFailed=false
  function disconnect(){
   turnNo++;release?.();release=null;stream?.getTracks().forEach(t=>t.stop());stream=null;ctx?.close();ctx=null
@@ -89,7 +100,7 @@ export function companion(i,face,grade,cloud,q,volume,session,launch){
    dialog.classList.add('hearing');btn.textContent='إيقاف'
    if(!history.length&&!status.textContent?.includes(' · '))status.textContent='سامعك…'
    release=await capture(stream,ctx,{
-    silence:()=>dialog.close(),failed:()=>{disconnect();live=false;stop();status.textContent='التسجيل توقف. جرّب تاني.'},
+    silence:()=>dialog.close(),failed:()=>{endCall();status.textContent='التسجيل توقف. جرّب تاني.'},
     send:async blob=>{
      if(!live||!dialog.open||turnNo!==seq)return
      stream.getTracks().forEach(t=>t.enabled=false)
@@ -97,31 +108,37 @@ export function companion(i,face,grade,cloud,q,volume,session,launch){
      try{
       if(!blob.size||blob.size>1048576)throw Error('جرّب جملة أقصر.')
       const auth=await cloud.getToken()
-      const res=await fetch('/api/study-chat',{method:'POST',headers:{Authorization:'Bearer '+auth,'Content-Type':blob.type,'X-Language':dialog.querySelector('select').value.slice(0,2)},body:blob,signal:abort.signal})
+      if(seq!==turnNo||!live)return
+      request=new AbortController()
+      const res=await fetch('/api/study-chat',{method:'POST',headers:{Authorization:'Bearer '+auth,'Content-Type':blob.type,'X-Language':dialog.querySelector('select').value.slice(0,2)},body:blob,signal:typeof AbortSignal.any==='function'?AbortSignal.any([request.signal,AbortSignal.timeout(18000)]):request.signal})
       const d=await res.json()
       if(!res.ok||!d.text){serverFailed=true;throw Error(d.error||'الصوت مش واضح.')}
       if(seq===turnNo&&dialog.open&&live)ask(d.text)
-     }catch(e){if(seq===turnNo){disconnect();live=false;stop();status.textContent=e.message||'اكتب سؤالك مؤقتًا.'}}
+     }catch(e){if(seq===turnNo){endCall();status.textContent=e.message||'اكتب سؤالك مؤقتًا.'}}
     }
    })
   }catch{if(seq===turnNo){disconnect();browserListen()}}
  }
  function listen(){
+  if(!dialog.open||!live)return
+  dialog.classList.add('in-call')
+  btn.textContent='تجهيز الميكروفون…'
+
   if(!browserFailed&&(window.SpeechRecognition||window.webkitSpeechRecognition))browserListen()
   else if(!serverFailed&&window.MediaRecorder&&navigator.mediaDevices?.getUserMedia&&cloud)record()
   else browserListen()
  }
  function browserListen(){
   const R=window.SpeechRecognition||window.webkitSpeechRecognition
-  if(!R){live=false;status.textContent='المتصفح مش بيدعم الميكروفون هنا. اكتب سؤالك.';return}
+  if(!R){endCall();status.textContent='المتصفح مش بيدعم الميكروفون هنا. اكتب سؤالك.';return}
   
   const r=rec=new R();r.lang=dialog.querySelector('select').value;r.interimResults=true;r.continuous=true
   const reset=()=>{clearTimeout(timer);timer=setTimeout(()=>{stop();dialog.close()},10000)}
   r.onstart=()=>{if(rec===r){reset();btn.textContent='إيقاف';dialog.classList.add('hearing');if(!history.length&&!status.textContent?.includes(' · '))status.textContent='سامعك…'}}
   r.onresult=e=>{if(rec!==r)return;reset();const part=e.results[e.resultIndex];status.textContent=part[0].transcript;clearTimeout(pending);if(part.isFinal)ask(part[0].transcript);else pending=setTimeout(()=>{if(live&&dialog.open)ask(part[0].transcript)},1100)}
-  r.onerror=e=>{if(e.error==='no-speech')return;if(rec===r&&!serverFailed&&['network','language-not-supported','service-not-allowed'].includes(e.error)&&window.MediaRecorder&&navigator.mediaDevices?.getUserMedia&&cloud){browserFailed=true;stop();record();return}if(rec===r){live=false;stop();status.textContent='اتأكد من إذن الميكروفون أو اكتب سؤالك.'}}
-  r.onend=()=>{if(rec===r){dialog.classList.remove("hearing");rec=null;btn.textContent='إعادة الاستماع';if(!pending)live=false}}
-  try{r.start()}catch{live=false;stop();status.textContent='اكتب سؤالك أو حاول تشغيل الميكروفون تاني.'}
+  r.onerror=e=>{if(e.error==='no-speech')return;if(rec===r&&!serverFailed&&['network','language-not-supported','service-not-allowed'].includes(e.error)&&window.MediaRecorder&&navigator.mediaDevices?.getUserMedia&&cloud){browserFailed=true;stop();record();return}if(rec===r){endCall();status.textContent='اتأكد من إذن الميكروفون أو اكتب سؤالك.'}}
+  r.onend=()=>{if(rec===r){dialog.classList.remove("hearing");rec=null;btn.textContent='إعادة الاستماع';if(!pending)endCall()}}
+  try{r.start()}catch{endCall();status.textContent='اكتب سؤالك أو حاول تشغيل الميكروفون تاني.'}
  }
 }
 

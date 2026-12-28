@@ -16,6 +16,25 @@ export function power(samples,rate){
 // Allocate letters only across audible frames so pauses do not consume text.
 export function shapes(samples,rate,text=''){
  const envelope=power(samples,rate)
+ // Align speech runs to words only when the recorded gaps match the transcript.
+ const words=text.trim().split(/\s+/)
+ if(words.length>1&&words.length<=60){
+  const runs=[]
+  for(let i=0;i<envelope.length;i++){
+   if(envelope[i]<.035)continue
+   const prev=runs.at(-1)
+   if(!prev||i-prev.end>=5)runs.push({start:i,end:i+1})
+   else prev.end=i+1
+  }
+  if(runs.length===words.length){
+   const frames=envelope.map(()=>[1,0,'rest']),step=Math.round(rate/40)
+   runs.forEach(({start,end},i)=>{
+    const segment=shapes(samples.subarray(start*step,end*step),rate,words[i])
+    segment.forEach((frame,j)=>{frames[start+j]=frame})
+   })
+   return frames
+  }
+ }
  const symbols=(text.toLowerCase().match(/th|sh|ee|oo|[a-zء-ي]/gu)||[]).flatMap(x=>{
   if(/^[بمbmp]$/.test(x))return ['seal']
   if(/^[فfv]$/.test(x))return ['lip']

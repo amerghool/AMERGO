@@ -1,3 +1,4 @@
+import {voiceCheck} from './voice-check.js'
 import {openPage} from './pages.js'
 export function practise(word){
  const Rec=window.SpeechRecognition||window.webkitSpeechRecognition
@@ -9,7 +10,8 @@ export function practise(word){
  document.body.append(d);openPage(d,'pronunciation','تدريب النطق')
  const status=d.querySelector('[role=status]'),btn=d.querySelector('.primary')
  d.querySelector('.exit').onclick=()=>d.close()
- d.onclose=()=>{clearTimeout(timer);rec?.abort();d.remove()}
+ const cleanup=voiceCheck(d)
+ d.onclose=()=>{cleanup();clearTimeout(timer);rec?.abort();d.remove()}
  if(!Rec){btn.hidden=true;status.textContent='المتصفح ده ما بيدعمش التعرّف على الكلام.';return}
  btn.onclick=()=>{
   rec=new Rec();rec.lang='en-GB';rec.maxAlternatives=3

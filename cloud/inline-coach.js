@@ -1,3 +1,4 @@
+import {localExample} from './nano.js'
 import {normalize} from './engine.js'
 
 // Restricted Damerau-Levenshtein alignment, preserving the actual edit positions.
@@ -58,6 +59,8 @@ export function lessonContext(q,answer){
  return JSON.stringify({exercise:String(q.word).slice(0,200),task:String(q.prompt).slice(0,110),correctAnswer:String(q.answer).slice(0,90),error,choice:!typed&&q.options?.includes(answer)?String(answer).slice(0,90):undefined})
 }
 export async function explainInline(q,answer,grade,token){
+ const example=await localExample(q)
+ if(example)return [q.explanation,example].filter(Boolean).join(' · ')
  const auth=await token?.()
  if(!auth)throw Error('login')
  const response=await fetch('/api/study-chat',{method:'POST',headers:{Authorization:'Bearer '+auth,'Content-Type':'application/json'},signal:AbortSignal.timeout(15000),body:JSON.stringify({grade,consent:true,mode:'explain',inline:true,messages:[{role:'user',content:lessonContext(q,answer)}]})})
