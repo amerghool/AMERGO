@@ -835,3 +835,11 @@ html body #app .inside .chapters{padding:10px;gap:12px}
 html body #app .inside .chapters button{padding:10px 15px;min-height:80px}
 html body #app .inside .chapters button :is(img,.buddy){width:65px;height:65px;object-fit:contain}
 html body #app .inside .chapters button:has(.stage-complete){box-shadow:0 3px #9bdfc2}
+#app .finished-level{display:block;font-size:11px;color:#09583c;background:#d8f8e7;border-radius:9px;padding:4px 2px;white-space:normal}
+html body.page-chapter #app .inside .island{border:0;background:var(--app-card);border-radius:24px;box-shadow:none}
+html body.page-chapter #app .inside .island header{background:linear-gradient(120deg,#1143bc,#1473ed);border-radius:23px;padding:15px 18px}
+html body.page-chapter #app .inside .island header h2{font-size:21px;margin-block:4px}
+html body.page-chapter #app .inside .island .chapters{gap:9px;padding:4px 10px 15px}
+html body.page-chapter #app .inside .island .chapters button{min-height:66px;padding:6px 12px}
+html body.page-chapter #app .inside .island .chapters button :is(img,.buddy){width:55px;height:55px}
+html body.page-chapter #app .inside .island .chapter-count{padding:4px 10px;margin:2px auto 8px}
