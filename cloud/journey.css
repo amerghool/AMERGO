@@ -518,3 +518,35 @@ body.page-lesson #app .lesson .lesson-actions{box-shadow:none}
 .feature-page [data-dict-word]{margin:4px;min-height:44px}
 .feature-page [data-dict-result]{text-align:center;overflow-wrap:anywhere}
 .feature-page .dictionary-sense{text-align:start}
+.voice-hub{max-width:680px;margin:auto;text-align:center;padding:6px 0}
+.voice-hub h1{font-size:clamp(23px,4dvh,32px);margin:3px}
+.voice-hub header small{color:#1557ed;font-weight:900}
+.voice-hub p{font-size:14px;line-height:1.45;margin:5px auto 10px}
+.mentor-plan{display:flex;align-items:center;justify-content:center;gap:14px;background:#e9f4ff;color:#102c56;border-radius:24px;padding:10px;margin:10px auto 16px}
+.mentor-plan :is(.buddy,img){width:clamp(92px,27vw,144px);aspect-ratio:1;object-fit:contain}
+.mentor-plan .primary{font-size:15px;min-height:44px;padding:7px 13px;margin:0}
+.call-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.call-grid button{display:grid;justify-items:center;align-content:start;gap:3px;background:white;border:2px solid #dbe7f6;box-shadow:0 4px #dbe7f6;border-radius:20px;color:#16305a;padding:7px 2px;font-size:16px;transition:transform .2s}
+.call-grid button:active{transform:translateY(3px);box-shadow:none}
+.call-grid button :is(.buddy,img){width:min(23vw,14dvh,130px);aspect-ratio:1;object-fit:contain}
+.call-grid span{font-size:13px;color:#174fde;font-weight:800}
+.call-grid small{font-size:11px;line-height:1.5}
+.voice-hub>p{margin-top:17px}
+.boss-meter{flex:1;display:flex;gap:3px;direction:ltr}
+.boss-meter i{flex:1;height:13px;border-radius:6px;background:#dce6f6}
+.boss-meter .lit{background:linear-gradient(#ffac36,#f45622)}
+.boss-entry{background:#fff2dc;color:#933c09;font-weight:900;padding:12px;border-radius:16px;width:100%;margin-top:12px}
+.feature-page .whisper.in-call :is([data-drill],[data-intro]){display:none}
+.feature-page .whisper [data-intro]{min-height:42px}
+@media(max-width:760px){
+ .page-tutor .voice-hub{padding:0}
+ .page-tutor .voice-hub header small,.page-tutor .voice-hub header p{display:none}
+ .page-tutor .voice-hub h1{font-size:22px;line-height:1.35;margin:0}
+ .page-tutor .mentor-plan{padding:7px;margin:6px 0 10px;gap:5px}
+ .page-tutor .mentor-plan p{margin:2px 0 5px}
+ .page-tutor .call-grid button{padding:4px 1px;gap:1px;line-height:1.3}
+ .page-tutor .call-grid button :is(img,.buddy){width:min(22vw,10dvh)}
+ .page-tutor .voice-hub>p{margin:10px auto 0;font-size:12px}
+}
+.boss-meter .lit{transition:background .2s}
+.page-lesson .lesson:has(.coach-win) .buddy-4{transform:rotate(-6deg)}

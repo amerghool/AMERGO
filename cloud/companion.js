@@ -7,22 +7,39 @@ import {playParts,retryAudio} from './play-parts.js'
 import {motion,stopMotion} from './lips.js';
 import {capture} from './capture.js'
 export const pals=['فِنّو','موج','برق','طيّار','جوجو','أميرو']
-export function companion(i,face,grade,cloud,q,volume,session,launch){
+export function companion(i,face,grade,cloud,q,volume,session,launch,memory){
  const dialog=document.createElement('section')
  dialog.className='whisper'
  dialog.dir='rtl'
- dialog.innerHTML='<button class="exit" aria-label="إغلاق">×</button><div class="speaker">'+face+'</div><div class="bars" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div><strong>'+('أميرجو AI · '+pals[i])+(q?' · تلميح':' · '+mentors[i][2]+'')+'</strong><p role="status">'+(q?'قولّي إيه اللي محيّرك، وهديك تلميح من غير الحل.':'أنا '+pals[i]+'، رفيقك في '+mentors[i][2]+'. تحب نبدأ بإيه؟')+'</p><select aria-label="لغة السؤال"><option value="ar-EG">عربي</option><option value="en-US">English</option></select><button class="primary">ابدأ الكلام</button><button class="plain" hidden data-replay>اسمع الرد تاني</button><form><input maxlength="240" required placeholder="أو اكتب سؤالك"><button class="secondary">اسأل</button></form><small>بالإرسال بتوافق على معالجة السؤال وسياق التدريب عبر Groq. الصوت عبر Microsoft أو Groq أو خدمة التعرّف بالمتصفح. بإذن ولي الأمر للصغار. المحادثة الصوتية بتتقفل بعد ١٠ ثواني سكوت.</small>'
+ dialog.innerHTML='<button class="exit" aria-label="إغلاق">×</button><div class="speaker">'+face+'</div><div class="bars" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div><strong>'+('أميرجو AI · '+pals[i])+(q?' · تلميح':' · '+mentors[i][2]+'')+'</strong><p role="status">'+(q?'قولّي إيه اللي محيّرك، وهديك تلميح من غير الحل.':'أنا '+pals[i]+'، رفيقك في '+mentors[i][2]+'. تحب نبدأ بإيه؟')+'</p><select aria-label="لغة السؤال"><option value="ar-EG">عربي</option><option value="en-US">English</option></select><button class="primary">ابدأ الكلام</button><button class="plain" hidden data-replay>اسمع الرد تاني</button><small>ببدء الكلام أو طلب مساعدة بتوافق على معالجة السؤال وسياق التدريب وعدد الأخطاء والمراجعات عبر Groq. الصوت عبر Microsoft أو Groq أو خدمة التعرّف بالمتصفح. بإذن ولي الأمر للصغار. المحادثة الصوتية بتتقفل بعد ١٠ ثواني سكوت.</small>'
  document.body.append(dialog);openPage(dialog,'coach/'+i,'أميرجو AI · '+pals[i])
- const status=dialog.querySelector('p'),btn=dialog.querySelector('.primary'),form=dialog.querySelector('form'),abort=new AbortController()
+ const status=dialog.querySelector('p'),btn=dialog.querySelector('.primary'),abort=new AbortController()
  if(dialog.insertAdjacentHTML){
   dialog.insertAdjacentHTML('beforeend','<div class="mentor-tools"><button class="secondary" data-suggest></button>'+(launch?'<button class="secondary" data-session-task>'+mentors[i][6]+' ←</button>':'')+'</div>')
   const sample=dialog.querySelector('[data-suggest]')
   sample.textContent=q?'لمّح لي من غير الحل':mentors[i][5]
-  sample.onclick=()=>{const field=form.querySelector('input');field.value=sample.textContent;field.focus()}
-  if(launch)dialog.querySelector('[data-session-task]').onclick=()=>dialog.close(launch)
+  sample.onclick=()=>{if(!live&&!btn.disabled)ask(sample.textContent)}
+  if(!q&&memory){
+   status.textContent=pals[i]+' · '+memory.note+' · تقدر تقول «ابدأ التدريب» أو «فاكرني؟»'
+   dialog.insertAdjacentHTML('beforeend','<button class="plain" data-intro>اسمع صوت '+pals[i]+'</button>')
+   dialog.querySelector('[data-intro]').onclick=()=>{if(!live)ask('انت مين')}
+  }
+  if(launch)dialog.querySelector('[data-session-task]').onclick=()=>{endCall();dialog.close(launch)}
+ }
+ const deck=(memory?.items||[]).filter(x=>x.type==='typing'&&/^[a-z]+$/i.test(x.answer)&&/[ء-ي]/.test(x.word)).slice(0,5)
+ let drill=null
+ if(deck.length&&dialog.insertAdjacentHTML){
+  dialog.insertAdjacentHTML('beforeend','<button class="secondary" data-drill>تسميع بالصوت · '+deck.length+' كلمات</button>')
+  dialog.querySelector('[data-drill]').onclick=()=>{
+   if(btn.disabled||live)return
+   stop();drill=[...deck];live=true
+   dialog.querySelector('select').value='en-US'
+   listen();status.textContent='قول بالإنجليزي: '+drill[0].word
+  }
  }
  let rec,timer,player,pending,live=false,history=[],turn=0,request
  function endCall(){
+  if(drill){dialog.querySelector('select').value='ar-EG';drill=null}
   turn++;request?.abort();live=false;disconnect();stop();btn.disabled=false
   dialog.classList.remove('in-call')
  }
@@ -37,6 +54,31 @@ export function companion(i,face,grade,cloud,q,volume,session,launch){
  dialog.onclose=()=>{document.removeEventListener?.('visibilitychange',pauseWhenHidden);endCall();abort.abort();dialog.remove()}
  async function ask(text){
   if(!text.trim()||btn.disabled)return;stop();const seq=++turn;request=new AbortController()
+  if(!drill&&launch&&/^(?:ابد[اأ] (?:التدريب|تدريب|التمرين)|يلا نتمرن|start practice|start training)[.!؟]?$/i.test(text.trim())){
+   endCall();dialog.close(launch);return
+  }
+  if(!drill&&memory&&/^(?:فاكرني|راجعت كام|مستوايا ايه|what is my progress)[؟?!.]?$/i.test(text.trim())){
+   endCall();status.textContent='جاوبت صح على '+memory.learned+' سؤال، وعندك '+memory.wrong+' لسه محتاجين تصحيح و'+memory.due+' للمراجعة.';return
+  }
+  if(drill){
+   const current=drill.shift(),spoken=text.trim().toLowerCase().replace(/[.?!]+$/,'')
+   const ok=spoken===current.answer.toLowerCase()
+   if(!ok)drill.push(current)
+   const clip=castLine(i,!drill.length?'done':ok?'correct':'wrong')
+   const label=ok?'صح! '+current.answer:'سمعت «'+spoken+'» · الصح '+current.answer+' · هنجرّبها تاني'
+   status.textContent=label;btn.textContent='إنهاء'
+   const audio=player=new Audio(castURL(clip));audio.volume=volume
+   audio.onplaying=()=>{if(player===audio){motion(audio,'.speaker',clip);dialog.classList.add('talking')}}
+   const advance=()=>{
+    if(player!==audio||!dialog.open||!drill)return
+    player=null;dialog.classList.remove('talking')
+    if(!drill.length){endCall();status.textContent='كملت التسميع! راجع تدريبك عشان تثبّت الكلمات.';return}
+    listen();status.textContent=label+' · قول بالإنجليزي: '+drill[0].word
+   }
+   audio.onended=audio.onerror=advance
+   try{await audio.play()}catch{advance()}
+   return
+  }
   if(!q&&/^(?:انت مين|إنت مين|أنت مين|مين انت|من أنت|من انت|ما اسمك|اسمك ايه|اسمك إيه)[؟?!.،]*$/.test(text.trim())&&typeof Audio==='function'){
    const intro=castLine(i,'intro'),audio=player=new Audio(castURL(intro))
    status.textContent=intro+' · تسجيل تعريفي من أميرجو AI'
@@ -57,7 +99,7 @@ export function companion(i,face,grade,cloud,q,volume,session,launch){
    const message={role:"user",content:q?JSON.stringify({question:text.slice(0,240),exercise:q.word,task:q.prompt,skill:q.track}):text.slice(0,240)}
    const messages=session?session.next(message.content):context(history,message.content)
    if(seq!==turn)return
-   const res=await fetch('/api/study-chat',{method:'POST',signal:typeof AbortSignal.any==="function"?AbortSignal.any([request.signal,AbortSignal.timeout(34000)]):request.signal,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({grade,pal:i,consent:true,hint:!!q,mode:session?.mode||'explain',focus:session?.focus,messages})})
+   const res=await fetch('/api/study-chat',{method:'POST',signal:typeof AbortSignal.any==="function"?AbortSignal.any([request.signal,AbortSignal.timeout(34000)]):request.signal,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({grade,pal:i,consent:true,progress:memory?{wrong:memory.wrong,due:memory.due,learned:memory.learned}:undefined,hint:!!q,mode:session?.mode||'explain',focus:session?.focus,messages})})
    const d=await res.json();if(seq!==turn)return;if(!res.ok||!d.text)throw Error(d.error||"تعذّر الرد دلوقتي")
    line=d.text
    if(q&&[q.answer,...(q.options||[])].some(a=>a&&new RegExp('(^|[^a-zء-ي])'+String(a).toLowerCase().replace(/[^a-zء-ي0-9 ]/g,'.')+'($|[^a-zء-ي])').test(line.toLowerCase())))line=hints[i]||hints[0]
@@ -91,8 +133,8 @@ export function companion(i,face,grade,cloud,q,volume,session,launch){
   if(!offline)status.textContent+=' · الصوت غير متاح حاليًا.'
 
  }
- form.onsubmit=e=>{e.preventDefault();disconnect();live=false;ask(form.querySelector('input').value)}
- btn.onclick=()=>{clearTimeout(timer);if(player&&!player.paused){stop();live=true;listen();return}if(live){endCall();return}live=true;listen()}
+
+ btn.onclick=()=>{clearTimeout(timer);if(drill){endCall();return}if(player&&!player.paused){stop();live=true;listen();return}if(live){endCall();return}live=true;listen()}
  let stream,ctx,release,turnNo=0,browserFailed=false,serverFailed=false
  function disconnect(){
   turnNo++;release?.();release=null;stream?.getTracks().forEach(t=>t.stop());stream=null;ctx?.close();ctx=null
@@ -110,7 +152,7 @@ export function companion(i,face,grade,cloud,q,volume,session,launch){
    if(seq!==turnNo||!live)return
    stream.getTracks().forEach(t=>t.enabled=true)
    dialog.classList.add('hearing');btn.textContent='إيقاف'
-   if(!history.length&&!status.textContent?.includes(' · '))status.textContent='سامعك…'
+   if(!drill&&!history.length&&!status.textContent?.includes(' · '))status.textContent='سامعك…'
    release=await capture(stream,ctx,{
     silence:()=>dialog.close(),failed:()=>{endCall();status.textContent='التسجيل توقف. جرّب تاني.'},
     send:async blob=>{
@@ -126,7 +168,7 @@ export function companion(i,face,grade,cloud,q,volume,session,launch){
       const d=await res.json()
       if(!res.ok||!d.text){serverFailed=true;throw Error(d.error||'الصوت مش واضح.')}
       if(seq===turnNo&&dialog.open&&live)ask(d.text)
-     }catch(e){if(seq===turnNo){endCall();status.textContent=e.message||'اكتب سؤالك مؤقتًا.'}}
+     }catch(e){if(seq===turnNo){endCall();status.textContent=e.message||'جرّب الميكروفون تاني.'}}
     }
    })
   }catch{if(seq===turnNo){disconnect();browserListen()}}
@@ -142,15 +184,15 @@ export function companion(i,face,grade,cloud,q,volume,session,launch){
  }
  function browserListen(){
   const R=window.SpeechRecognition||window.webkitSpeechRecognition
-  if(!R){endCall();status.textContent='المتصفح مش بيدعم الميكروفون هنا. اكتب سؤالك.';return}
+  if(!R){endCall();status.textContent='المتصفح مش بيدعم الميكروفون هنا. اختار تدريبك.';return}
   
   const r=rec=new R();r.lang=dialog.querySelector('select').value;r.interimResults=true;r.continuous=true
   const reset=()=>{clearTimeout(timer);timer=setTimeout(()=>{stop();dialog.close()},10000)}
-  r.onstart=()=>{if(rec===r){reset();btn.textContent='إيقاف';dialog.classList.add('hearing');if(!history.length&&!status.textContent?.includes(' · '))status.textContent='سامعك…'}}
+  r.onstart=()=>{if(rec===r){reset();btn.textContent='إيقاف';dialog.classList.add('hearing');if(!drill&&!history.length&&!status.textContent?.includes(' · '))status.textContent='سامعك…'}}
   r.onresult=e=>{if(rec!==r)return;reset();const part=e.results[e.resultIndex];status.textContent=part[0].transcript;clearTimeout(pending);if(part.isFinal)ask(part[0].transcript);else pending=setTimeout(()=>{if(live&&dialog.open)ask(part[0].transcript)},1100)}
-  r.onerror=e=>{if(e.error==='no-speech')return;if(rec===r&&!serverFailed&&['network','language-not-supported','service-not-allowed'].includes(e.error)&&window.MediaRecorder&&navigator.mediaDevices?.getUserMedia&&cloud){browserFailed=true;stop();record();return}if(rec===r){endCall();status.textContent='اتأكد من إذن الميكروفون أو اكتب سؤالك.'}}
+  r.onerror=e=>{if(e.error==='no-speech')return;if(rec===r&&!serverFailed&&['network','language-not-supported','service-not-allowed'].includes(e.error)&&window.MediaRecorder&&navigator.mediaDevices?.getUserMedia&&cloud){browserFailed=true;stop();record();return}if(rec===r){endCall();status.textContent='اتأكد من إذن الميكروفون أو اختار تدريبك.'}}
   r.onend=()=>{if(rec===r){dialog.classList.remove("hearing");rec=null;btn.textContent='إعادة الاستماع';if(!pending)endCall()}}
-  try{r.start()}catch{endCall();status.textContent='اكتب سؤالك أو حاول تشغيل الميكروفون تاني.'}
+  try{r.start()}catch{endCall();status.textContent='حاول تشغيل الميكروفون تاني.'}
  }
 }
 
