@@ -1,3 +1,4 @@
+import {openPage} from './pages.js'
 import {strategy} from './chess-ai.js'
 import {castLine} from './cast.js'
 import {playSystemVoice,stopSystemVoice} from './system-voice.js'
@@ -50,7 +51,7 @@ export function openChess(online,prefs={}){
   },470)
  }
 
- const dialog=document.createElement('dialog')
+ const dialog=document.createElement('section')
  dialog.dir='rtl';dialog.className='chess-room';dialog.setAttribute('aria-label','استراحة شطرنج')
  document.body.append(dialog)
  const game=new Chess()
@@ -129,5 +130,5 @@ export function openChess(online,prefs={}){
   draw()
  }
  if(online)for(const u of online.state.moves)game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]})
- draw();dialog.showModal();if(other())sync()
+ draw();openPage(dialog,'chess','الشطرنج');if(other())sync()
 }

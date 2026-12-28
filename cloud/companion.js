@@ -1,15 +1,24 @@
+import {mentors} from './mentor.js'
+import {openPage} from './pages.js'
 import {context} from './amergo-session.js'
 import {playParts,retryAudio} from './play-parts.js'
 import {motion,stopMotion} from './lips.js';
 import {capture} from './capture.js'
 export const pals=['فِنّو','موج','برق','طيّار','جوجو','أميرو']
-export function companion(i,face,grade,cloud,q,volume,session){
- const dialog=document.createElement('dialog')
+export function companion(i,face,grade,cloud,q,volume,session,launch){
+ const dialog=document.createElement('section')
  dialog.className='whisper'
  dialog.dir='rtl'
- dialog.innerHTML='<button class="exit" aria-label="إغلاق">×</button><div class="speaker">'+face+'</div><div class="bars" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div><strong>'+('أميرجو AI · بصوت '+pals[i])+(q?' · تلميح':' · محادثة مباشرة')+'</strong><p role="status">اختار لغة الكلام وابدأ. بعد كل رد هسمعك تاني. الجلسة بتنتهي بعد ١٠ ثواني سكوت.</p><select aria-label="لغة السؤال"><option value="ar-EG">عربي</option><option value="en-US">English</option></select><button class="primary">ابدأ الكلام</button><button class="plain" hidden data-replay>اسمع الرد تاني</button><form><input maxlength="240" required placeholder="أو اكتب سؤالك"><button class="secondary">اسأل</button></form><small>بالضغط على ابدأ، بتوافق على معالجة الصوت عبر Groq أو خدمة المتصفح، ونطق الرد عبر Microsoft أو Groq وإرسال السؤال واسم المهارة للمساعد. ما تقولش بيانات شخصية.</small>'
- document.body.append(dialog);dialog.showModal()
+ dialog.innerHTML='<button class="exit" aria-label="إغلاق">×</button><div class="speaker">'+face+'</div><div class="bars" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div><strong>'+('أميرجو AI · '+pals[i])+(q?' · تلميح':' · '+mentors[i][2]+'')+'</strong><p role="status">'+(q?'قولّي إيه اللي محيّرك، وهديك تلميح من غير الحل.':'أنا '+pals[i]+'، رفيقك في '+mentors[i][2]+'. تحب نبدأ بإيه؟')+'</p><select aria-label="لغة السؤال"><option value="ar-EG">عربي</option><option value="en-US">English</option></select><button class="primary">ابدأ الكلام</button><button class="plain" hidden data-replay>اسمع الرد تاني</button><form><input maxlength="240" required placeholder="أو اكتب سؤالك"><button class="secondary">اسأل</button></form><small>بالإرسال بتوافق على معالجة السؤال وسياق التدريب عبر Groq. الصوت عبر Microsoft أو Groq أو خدمة التعرّف بالمتصفح. بإذن ولي الأمر للصغار. المحادثة الصوتية بتتقفل بعد ١٠ ثواني سكوت.</small>'
+ document.body.append(dialog);openPage(dialog,'coach/'+i,'أميرجو AI · '+pals[i])
  const status=dialog.querySelector('p'),btn=dialog.querySelector('.primary'),form=dialog.querySelector('form'),abort=new AbortController()
+ if(dialog.insertAdjacentHTML){
+  dialog.insertAdjacentHTML('beforeend','<div class="mentor-tools"><button class="secondary" data-suggest></button>'+(launch?'<button class="secondary" data-session-task>'+mentors[i][6]+' ←</button>':'')+'</div>')
+  const sample=dialog.querySelector('[data-suggest]')
+  sample.textContent=q?'لمّح لي من غير الحل':mentors[i][5]
+  sample.onclick=()=>{const field=form.querySelector('input');field.value=sample.textContent;field.focus()}
+  if(launch)dialog.querySelector('[data-session-task]').onclick=()=>dialog.close(launch)
+ }
  let rec,timer,player,pending,live=false,history=[]
  function stop(){stopMotion();dialog.classList.remove("hearing");clearTimeout(pending);pending=null;player?.pause();player=null;dialog.classList.remove("talking");clearTimeout(timer);const r=rec;rec=null;r?.abort();btn.textContent='ابدأ الكلام'}
  dialog.querySelector('.exit').onclick=()=>dialog.close()
@@ -23,12 +32,12 @@ export function companion(i,face,grade,cloud,q,volume,session){
   try{
    const token=await cloud.getToken()
    if(!token)throw Error("سجّل الدخول عشان تكلمني")
-   const turn={role:"user",content:q?JSON.stringify({question:text.slice(0,240),exercise:q.word,skill:q.track}):text.slice(0,240)}
+   const turn={role:"user",content:q?JSON.stringify({question:text.slice(0,240),exercise:q.word,task:q.prompt,skill:q.track}):text.slice(0,240)}
    const messages=session?session.next(turn.content):context(history,turn.content)
    const res=await fetch('/api/study-chat',{method:'POST',signal:typeof AbortSignal.any==="function"?AbortSignal.any([abort.signal,AbortSignal.timeout(34000)]):abort.signal,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({grade,pal:i,consent:true,hint:!!q,mode:session?.mode||'explain',focus:session?.focus,messages})})
    const d=await res.json();if(!res.ok||!d.text)throw Error(d.error||"تعذّر الرد دلوقتي")
    line=d.text
-   if(q&&[q.answer,...(q.options||[])].some(a=>a&&new RegExp('(^|[^a-zء-ي])'+String(a).toLowerCase().replace(/[^a-zء-ي0-9 ]/g,'.')+'($|[^a-zء-ي])').test(line.toLowerCase())))line=hints[i]
+   if(q&&[q.answer,...(q.options||[])].some(a=>a&&new RegExp('(^|[^a-zء-ي])'+String(a).toLowerCase().replace(/[^a-zء-ي0-9 ]/g,'.')+'($|[^a-zء-ي])').test(line.toLowerCase())))line=hints[i]||hints[0]
    if((d.audio||d.retry)&&line===d.text)clip=d;if(!d.discard){history=[...messages,{role:"assistant",content:line}];session?.spoken(messages,line)}
    }catch(e){offline=true;issue=e.message?.match(/[ء-ي]/)?e.message:'تعذّر الاتصال بالمساعد'
    if(!q)line='جرّب تسألني تاني بعد شوية.'
@@ -56,7 +65,7 @@ export function companion(i,face,grade,cloud,q,volume,session){
    try{await playParts(audio,clip,()=>{if(player===audio){dialog.classList.remove('talking');status.textContent=line+' · اضغط لإعادة الصوت'}});if(player===audio){dialog.classList.add('talking');btn.textContent='قاطع الرد واتكلم'};return}catch{if(player!==audio)return;player=null}
   }
   live=false;disconnect();stop()
-  status.textContent+=' · تعذّر تحميل الصوت. الرد مكتوب فوق.'
+  if(!offline)status.textContent+=' · الصوت غير متاح حاليًا.'
 
  }
  form.onsubmit=e=>{e.preventDefault();disconnect();live=false;ask(form.querySelector('input').value)}

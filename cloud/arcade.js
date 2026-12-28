@@ -1,3 +1,4 @@
+import {openPage} from './pages.js'
 import {practiceBank} from './practice.js'
 import {shuffled,GRADES} from './engine.js'
 import {castLine} from './cast.js'
@@ -24,7 +25,7 @@ export function cards(g,u,mode,seed){
  return picked
 }
 export function arcade(grade,unit,prefs={},shared=null){
- const dlg=document.createElement('dialog')
+ const dlg=document.createElement('section')
  dlg.className='arcade';dlg.dir='rtl';dlg.setAttribute('aria-label','ألعاب أميرجو')
  dlg.style.setProperty('--friends','url('+sprites+')')
  document.body.append(dlg)
@@ -108,5 +109,5 @@ export function arcade(grade,unit,prefs={},shared=null){
   if(a==='option')check(deck[index].options[n]===deck[index].answer)
  }
  if(shared)begin(mode,seed);else lobby()
- dlg.showModal()
+ openPage(dlg,'arcade','ألعاب أميرجو')
 }

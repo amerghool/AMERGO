@@ -1,3 +1,4 @@
+import {openPage} from './pages.js'
 import {dictionaryCatalog} from './dictionary.js';
 import {lookupPronunciation,preloadPronunciations,recordingPlayer} from './pronunciation.js';
 import {playSystemVoice,stopSystemVoice} from './system-voice.js';
@@ -5,9 +6,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 export function openDictionary({word='',grade,term,token,volume=.85}={}){
  if(document.querySelector('.dictionary-dialog'))return;
  const catalog=dictionaryCatalog(),rows=[...catalog.values()].sort((a,b)=>Number(b.grades.includes(grade))-Number(a.grades.includes(grade))||a.word.localeCompare(b.word));
- const d=document.createElement('dialog');d.className='dictionary-dialog';d.innerHTML='<div class="dictionary-head"><div><h2>قاموس AMERGO</h2><p class="small muted">كلمات المنهج • المعنى والنطق والتصريف</p></div><button type="button" data-dict-close class="plain" aria-label="إغلاق">✕</button></div><form data-dict-form class="dictionary-search"><input dir="auto" name="word" autocomplete="off" maxlength="50" placeholder="English / عربي" aria-label="ابحث بالعربي أو الإنجليزي" list="amergo-dict-words"><datalist id="amergo-dict-words">'+rows.map(x=>'<option value="'+esc(x.word)+'"></option>').join('')+'</datalist><button class="primary">بحث</button></form><div data-dict-result aria-live="polite"></div>';
+ const d=document.createElement('section');d.className='dictionary-dialog';d.innerHTML='<div class="dictionary-head"><div><h2>قاموس AMERGO</h2><p class="small muted">كلمات المنهج • المعنى والنطق والتصريف</p></div><button type="button" data-dict-close class="plain" aria-label="إغلاق">✕</button></div><form data-dict-form class="dictionary-search"><input dir="auto" name="word" autocomplete="off" maxlength="50" placeholder="English / عربي" aria-label="ابحث بالعربي أو الإنجليزي" list="amergo-dict-words"><datalist id="amergo-dict-words">'+rows.map(x=>'<option value="'+esc(x.word)+'"></option>').join('')+'</datalist><button class="primary">بحث</button></form><div data-dict-result aria-live="polite"></div>';
  document.body.append(d);const form=d.querySelector('form'),input=form.querySelector('input'),result=d.querySelector('[data-dict-result]');let audioId=0,seq=0,speech=null,selected='';
- const close=()=>{seq++;speech?.pause();stopSystemVoice();d.remove()};d.addEventListener('close',close,{once:true});d.querySelector('[data-dict-close]').onclick=()=>d.close();
+ const close=()=>{seq++;speech?.pause();stopSystemVoice();d.remove()};d.onclose=close;d.querySelector('[data-dict-close]').onclick=()=>d.close();
  async function show(word){
  const key=String(word).trim().toLowerCase(),local=catalog.get(key),id=++seq;speech?.pause();stopSystemVoice();selected='';
  if(!local){const matches=rows.filter(x=>x.word.includes(key)||x.meanings.some(m=>m.includes(key))).slice(0,12);result.innerHTML='<p>'+(matches.length?'اختار كلمة من المنهج.':'مفيش نتيجة في كلمات المنهج. جرّب كلمة أقصر.')+'</p>'+matches.map(x=>'<button type="button" class="secondary" data-dict-word="'+esc(x.word)+'">'+esc(x.word)+'</button>').join('');return}
@@ -18,5 +19,5 @@ export function openDictionary({word='',grade,term,token,volume=.85}={}){
  }
  form.addEventListener('submit',e=>{e.preventDefault();show(input.value)});
  d.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.dictWord){show(b.dataset.dictWord);return}if(!b.hasAttribute('data-dict-audio')||!selected)return;const request=++audioId,id=seq,word=selected;stopSystemVoice();speech?.pause();const label=d.querySelector('[data-dict-pron]');b.textContent='استمع';label.textContent='جارٍ تجهيز النطق…';const rec=await lookupPronunciation(word);if(request!==audioId||id!==seq||!d.isConnected)return;if(rec)try{speech=recordingPlayer(rec,volume);await speech.play();if(request!==audioId||id!==seq)return;label.innerHTML='تسجيل قاموسي · <a href="'+esc(rec.source)+'" target="_blank" rel="noopener">المصدر</a> · <a href="'+esc(rec.license)+'" target="_blank" rel="noopener">'+esc(rec.licenseName)+'</a>'+(rec.author?' · '+esc(rec.author):'');return}catch{}if(request!==audioId||id!==seq||!d.isConnected)return;const kind=await playSystemVoice(word,'en',{grade,term,token,volume});if(request===audioId&&id===seq&&d.isConnected){if(kind==='unavailable')b.textContent='إعادة محاولة النطق';label.textContent=kind==='unavailable'?'النطق غير متاح حاليًا':'نطق من خدمة صوتية';}});
- d.showModal();show(word);
+ openPage(d,'dictionary','قاموس أميرجو');show(word);
 }

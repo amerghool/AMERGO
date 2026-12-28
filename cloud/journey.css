@@ -410,3 +410,29 @@ body .spell-launch{display:flex;justify-content:space-between;align-items:center
 .inline-help small{font-weight:500;font-size:12px}
 #inline-explain:empty{display:none}
 @media(max-width:500px){body .spell-launch{padding:11px 12px;font-size:14px}.spell-launch small{font-size:11px}}
+
+/* Standalone tool screens */
+#app[hidden]{display:none!important}
+body:has(.feature-page){background:#f5f9ff;overflow:auto}
+main.feature-page{width:100%;min-height:100dvh;color:#153462;background:#f5f9ff;padding:env(safe-area-inset-top) 0 calc(32px + env(safe-area-inset-bottom));margin:0}
+.feature-page>header{display:flex;align-items:center;gap:20px;padding:12px max(14px,calc((100% - 760px)/2));background:white;border-bottom:1px solid #dce8fa}
+.feature-page>header button{min-height:44px;padding:8px 16px;border-radius:14px;background:#e9f2ff;color:#1557ed;font-weight:800}
+main.feature-page>section{position:static;display:block;margin:0 auto;padding:20px 16px;width:min(100%,700px);max-width:none;min-width:0;overflow:visible;border:none;border-radius:0;box-shadow:none;background:transparent;color:#143564;max-height:none;height:auto;box-sizing:border-box}
+main.feature-page>section.chess-room{width:min(100%,560px)}
+main.feature-page>section.arcade{width:min(100%,540px)}
+main.feature-page>section.whisper{width:min(100%,550px)}
+.feature-page :is(.exit,[data-dict-close],[data-c=close]){display:none!important}
+.feature-page .whisper p{height:auto;max-height:none;overflow-wrap:anywhere}
+.feature-page .whisper .speaker{width:clamp(150px,42vw,224px)}
+.feature-page .whisper .speaker img{width:100%;object-fit:contain}
+.mentor-tools{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:16px}
+.mentor-tools button{font-size:14px;max-width:100%}
+body .partner-hint{margin-top:8px;background:#eaf3ff;color:#1749bf;padding:10px 16px;border-radius:16px}
+.feature-page .award{text-align:center;line-height:2;overflow-wrap:anywhere}
+.feature-page .award button{display:block;margin:24px auto}
+@media(prefers-reduced-motion:no-preference){body:not(.reduce) .feature-page>section{animation:helloIn .2s ease-out}}
+@media print{.feature-page>header,.feature-page button{display:none!important}}
+@media(max-width:1099px){
+ .split-map .map-tools .extras,.split-map .map-tools .term-run,.split-map .map-tools .extras[open]+.term-run{grid-row:auto;grid-column:auto}
+ .split-map .map-tools .extras[open],.split-map .map-tools .extras[open]+.term-run{grid-column:1/-1}
+}
