@@ -670,9 +670,9 @@ main.feature-page>section:not(.award){background:var(--app-card);color:var(--app
 #app .lesson:has([data-player]) [data-answer]{direction:ltr;white-space:normal;min-height:46px;height:auto;padding:8px;font-size:16px}
 html body #app .lesson:has([data-player]) .choices{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%;gap:11px}
 #app .lesson:has([data-player]) .choice{width:100%;min-width:0;overflow-wrap:anywhere}
-#app .talk-trial{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;background:#e8f2ff;border:1px solid #bdd9ff;color:#1058cf;border-radius:14px}
-#app .voice-lab{padding:12px;border-radius:18px;color:#123675;background:#eef6ff;font-size:14px;text-align:center;margin:8px auto;max-width:520px}
-#app .voice-lab button{padding:9px 12px;background:#1558d4;color:white;border-radius:14px;margin-top:5px}
+:is(#app,main.feature-page) .talk-trial{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;background:#e8f2ff;border:1px solid #bdd9ff;color:#1058cf;border-radius:14px}
+:is(#app,main.feature-page) .voice-lab{padding:12px;border-radius:18px;color:#123675;background:#eef6ff;font-size:14px;text-align:center;margin:8px auto;max-width:520px}
+:is(#app,main.feature-page) .voice-lab button{padding:9px 12px;background:#1558d4;color:white;border-radius:14px;margin-top:5px}
 @media(max-height:720px){
 html body #app .lesson:has([data-player]){gap:5px;padding:9px}
 html body #app .lesson:has([data-player]) .coach>:is(.buddy,img){width:90px!important}

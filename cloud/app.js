@@ -383,7 +383,7 @@ function clearTip(){
  lesson?.tip?.controller?.abort()
  if(lesson)lesson.tip=null
 }
-async function showTip(l){pauseBuddy();
+async function showTip(l){closeTrial();stopListening();pauseBuddy();
  stopAnswer()
  if(l.tip||l.checked||l.challenge||l.kind==='boss'||l.maze)return
  const q=l.qs[l.index],i=lessonPal(l),controller=new AbortController()

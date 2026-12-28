@@ -9,7 +9,7 @@ export function trial(button,topic){
  const box=document.createElement('section')
  box.className='voice-lab'
  box.innerHTML='<strong>محادثة إنجليزية تجريبية</strong><div role="status"></div><button type="button">تحميل بإذن ولي الأمر</button> <button type="button">إنهاء</button>'
- button.closest('.lesson-top,.top').after(box)
+ button.closest('.lesson-top,.top,.page-bar').after(box)
  const [action,exit]=box.querySelectorAll('button'),status=box.querySelector('div')
  const say=text=>status.textContent=text
  let worker,stream,rec,ctx,timer,closed=false,ready=false
