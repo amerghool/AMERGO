@@ -1,3 +1,4 @@
+import {community} from './community.js'
 import {arcade,challenge} from './arcade.js'
 import {brand} from './brand.js';
 import {tutorMarkup,mountTutor,closeTutor} from './tutor-ui.js';
@@ -18,31 +19,54 @@ function show(mode='login',message=''){
 }
 function notify(t){const e=document.querySelector('#auth-message');if(e)e.textContent=t}
 function syncStatus(s){status.hidden=false;status.dataset.state=s;status.querySelector('span').textContent=({saving:'جارٍ حفظ التقدم…',saved:'تم حفظ تقدمك',error:'تعذر الحفظ؛ حاول مجددًا',conflict:'تغير التقدم على جهاز آخر؛ أعد التحميل بعد مراجعة التغييرات'}[s]);status.querySelector('#sync-retry').hidden=s!=='error';status.querySelector('#sync-reload').hidden=s!=='conflict'}
+async function rpc(cmd,p={}){
+ const r=await client.rpc('amergo_community',{cmd,p})
+ if(r.error)throw r.error
+ return r.data
+}
 function adminView(stats){
- status.hidden=true;mount.innerHTML='<main class="admin-layout panel">'+logo+'<h1>لوحة مدير AMERGO</h1><p class="muted">مرحبًا مستر عامر</p><div class="tile-grid"><div class="panel"><h3>ملفات الطلاب</h3><div class="word">'+Number(stats.students)+'</div></div><div class="panel"><h3>مشتركو المنافسة</h3><div class="word">'+Number(stats.participants)+'</div></div><div class="panel"><h3>أسئلة الترتيب</h3><div class="word">'+Number(stats.questions)+'</div></div></div><p class="muted">54 وحدة للترم الأول · لا تُعرض أسماء أو عناوين بريد الطلاب. محتوى أصلي إضافي، وقيد المراجعة النهائية.</p><button class="primary" id="admin-tutor">اختبار أميرو AI والصوت</button> <button class="secondary" id="admin-refresh">تحديث الإحصاءات</button> <button class="primary" id="logout-error">خروج</button></main>';
+ status.hidden=true;mount.innerHTML='<main class="admin-layout panel">'+logo+'<h1>لوحة مدير AMERGO</h1><p class="muted">مرحبًا مستر عامر</p><div class="tile-grid"><div class="panel"><h3>ملفات الطلاب</h3><div class="word">'+Number(stats.students)+'</div></div><div class="panel"><h3>مشتركو المنافسة</h3><div class="word">'+Number(stats.participants)+'</div></div><div class="panel"><h3>أسئلة الترتيب</h3><div class="word">'+Number(stats.questions)+'</div></div></div><p class="muted">54 وحدة للترم الأول · لا تُعرض أسماء أو عناوين بريد الطلاب. محتوى أصلي إضافي، وقيد المراجعة النهائية.</p><button class="primary" id="admin-tutor">اختبار أميرجو AI والصوت</button> <button class="secondary" id="admin-refresh">تحديث الإحصاءات</button> <button class="primary" id="logout-error">خروج</button><section class="community" id="manage"></section></main>';
+ community(mount.querySelector('#manage'),'manage',rpc)
 }
 async function open(user){
  if(starting||student)return;starting=true;
  try{
+  const key='amergo.tab.'+user.id
+  let data,local
+  try{local=JSON.parse(sessionStorage.getItem(key))}catch{}
+  const remember=(state,revision,dirty)=>{try{sessionStorage.setItem(key,JSON.stringify({state,revision,dirty}))}catch{}}
+  if(!navigator.onLine&&validState(local?.state))data=local
+  else{
   const admin=await client.rpc('amergo_admin_summary');if(!admin.error&&admin.data){student=user.id;adminStats=admin.data;window.AMERGO_CLOUD={getToken:async()=>{const r=await client.auth.getSession();return r.data.session?.access_token??null}};adminView(admin.data);return}
-  let {data,error}=await client.from('amergo_student_state').select('state,revision').eq('user_id',user.id).maybeSingle();
-  if(error)throw error;
+  const result=await client.from('amergo_student_state').select('state,revision').eq('user_id',user.id).maybeSingle();
+  if(result.error)throw result.error;data=result.data;
   if(!data){
    const r=await client.from('amergo_student_state').insert({user_id:user.id,state:emptyState()}).select('state,revision').single();
    if(r.error)throw r.error;data=r.data;
   }
   if(!validState(data.state))throw Error('invalid state');
+
+   if(local?.dirty&&validState(local.state)&&local.revision===data.revision)data=local
+   else if(local?.dirty&&local.revision!==data.revision&&JSON.stringify(local.state)!==JSON.stringify(data.state)){
+    if(!confirm('فيه تقدّم على الجهاز ونسخة أحدث على السيرفر. تحميل النسخة الأحدث هيلغي التغييرات غير المرفوعة. تكمّل؟'))throw Error('conflict')
+   }
+  }
+  remember(data.state,data.revision,!!data.dirty)
+  let rev=data.revision,latest=data.state
   sync=makeSync({revision:data.revision,write:async(state,revision)=>{
    if(!validState(state))throw Error('invalid state');
+   if(!navigator.onLine)throw Error('offline')
    const result=await client.from('amergo_student_state').update({state,revision:revision+1,updated_at:new Date().toISOString()}).eq('user_id',user.id).eq('revision',revision).select('revision').maybeSingle();
-   if(result.error)throw result.error;return result.data?.revision??null;
+   if(result.error)throw result.error;if(result.data){rev=result.data.revision;remember(latest,rev,JSON.stringify(latest)!==JSON.stringify(state))}
+   return result.data?.revision??null;
   },onStatus:syncStatus});
   student=user.id;
-  window.AMERGO_CLOUD={initial:data.state,save:s=>sync.save(s),rank:async()=>{const r=await client.rpc('amergo_rank_summary');if(r.error)throw r.error;return r.data},setRank:async(enabled)=>{const r=await client.rpc('amergo_rank_preference',{enabled});if(r.error)throw r.error;return r.data},submitRank:async(qid,answer)=>{const r=await client.rpc('amergo_rank_answer',{qid,answer});if(r.error)throw r.error;return r.data},getToken:async()=>{const r=await client.auth.getSession();return r.data.session?.access_token??null},logout:async()=>{
+  window.AMERGO_CLOUD={rpc,initial:data.state,save:s=>{latest=s;remember(s,rev,true);return sync.save(s)},rank:async()=>{const r=await client.rpc('amergo_rank_summary');if(r.error)throw r.error;return r.data},setRank:async(enabled)=>{const r=await client.rpc('amergo_rank_preference',{enabled});if(r.error)throw r.error;return r.data},submitRank:async(qid,answer)=>{const r=await client.rpc('amergo_rank_answer',{qid,answer});if(r.error)throw r.error;return r.data},getToken:async()=>{const r=await client.auth.getSession();return r.data.session?.access_token??null},logout:async()=>{
    if(!await sync.flush()){alert('لم يتم حفظ التغييرات. حاول المزامنة قبل الخروج.');return}
    const {error}=await client.auth.signOut();if(!error)location.reload();else alert('تعذر تسجيل الخروج.');
   }};
-  await import('./app.js');syncStatus('saved');
+  await import('./app.js');syncStatus('saved');if(data.dirty)sync.save(data.state)
+  window.addEventListener('online',()=>sync.flush());
  }catch{student=null;show('error','تعذر تحميل بيانات الطالب. لم يتم إنشاء تقدم محلي بديل.')}finally{starting=false}
 }
 mount.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.auth)show(b.dataset.auth);if(b.id==='admin-tutor'&&adminStats){mount.innerHTML='<main class="admin-layout"><button class="secondary" id="admin-back">رجوع للوحة المدير</button>'+tutorMarkup()+'</main>';mountTutor(mount,6)}if(b.id==='admin-back'&&adminStats){closeTutor();adminView(adminStats)}if(b.id==='reload'||b.id==='admin-refresh')location.reload();if(b.id==='install-app'){const msg=await installApp();alert(msg)}if(b.id==='logout-error'){await client.auth.signOut();location.reload()}});
@@ -65,7 +89,7 @@ else{
  client=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  client.auth.onAuthStateChange((event,session)=>{
   if(event==='PASSWORD_RECOVERY'){recovery=true;show('password');return}
-  if(event==='SIGNED_OUT'&&student){location.reload();return}
+  if(event==='SIGNED_OUT'&&student){try{sessionStorage.removeItem('amergo.tab.'+student)}catch{}location.reload();return}
   if(event==='INITIAL_SESSION'){if(!recovery&&session?.user)setTimeout(()=>open(session.user),0);else if(!recovery)show('login')}
  });
 }

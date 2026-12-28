@@ -6,7 +6,8 @@ export function studyChatMarkup(){return `<section class="study-chat" data-study
  <button data-mode="explain" aria-pressed="true">اشرح لي</button><button data-mode="correct" aria-pressed="false">صحّح لي</button><button data-mode="quiz" aria-pressed="false">اختبرني</button><button data-mode="conversation" aria-pressed="false">نتكلّم</button></div>
  <div class="study-messages" data-study-messages aria-live="polite"><div class="study-message assistant">أهلًا! أنا أميرجو AI. اسألني عن أي كلمة أو قاعدة إنجليزية، أو ابدأ محادثة بالإنجليزي. 😊</div></div>
  <div class="study-suggestions"><button class="secondary" type="button" data-study-prompt="اشرح الفرق بين in و on">اشرح الفرق بين in و on</button></div>
- <label class="study-consent"><input type="checkbox" data-study-consent> أوافق على إرسال الرسائل التعليمية إلى Groq. لن أشارك معلومات شخصية. للطلاب الصغار بموافقة ولي الأمر أو إشراف المعلم.</label>
+ <select data-scene aria-label="تدريب مواقف"><option value="">مواقف للمحادثة</option><option value="airport">في المطار</option><option value="restaurant">في المطعم</option><option value="school">في المدرسة</option></select>
+ <label class="study-consent"><input type="checkbox" data-study-consent> أوافق على إرسال الرسائل التعليمية واسم المهارة المطلوب مراجعتها إلى Groq. لن أشارك معلومات شخصية. للطلاب الصغار بموافقة ولي الأمر أو إشراف المعلم.</label>
  <label class="study-consent"><input type="checkbox" data-say> اسمع الرد بصوت أميرجو AI عبر Microsoft أو Groq</label>
  <form data-study-form class="study-composer"><textarea data-study-input dir="auto" rows="2" maxlength="600" placeholder="اكتب سؤالك هنا…" aria-label="رسالة إلى أميرجو AI"></textarea><button type="submit" class="primary" data-study-send>إرسال ↑</button></form>
  <div data-study-status class="small muted" role="status"></div><button type="button" class="plain" data-study-new>محادثة جديدة</button>
@@ -16,6 +17,7 @@ export function mountStudyChat(panel,grade,token){
  const $=s=>root.querySelector(s),messages=$('[data-study-messages]'),input=$('[data-study-input]'),status=$('[data-study-status]'),consent=$('[data-study-consent]'),sendButton=$('[data-study-send]');
  let player,closed=false,controller=null
  const session=root.session=chatSession()
+ session.focus=root.dataset.focus
  session.pause=()=>{player?.pause();session.paused=true}
  session.spoken=(turns,answer)=>{session.save(turns,answer);add('user',turns.at(-1).content);add('assistant',answer)}
  const examples={explain:'اشرح الفرق بين in و on',correct:'She go to school every day.',quiz:'اختبرني في المضارع البسيط',conversation:"Let's talk about hobbies."}
@@ -27,6 +29,12 @@ export function mountStudyChat(panel,grade,token){
   example.dataset.studyPrompt=example.textContent=examples[session.mode]
   input.placeholder={explain:'اكتب سؤالك…',correct:'اكتب جملتك بالإنجليزي…',quiz:'اكتب موضوع أو إجابتك…',conversation:'Start a conversation…'}[session.mode]
  }
+ $('[data-scene]').onchange=e=>{
+  if(!e.target.value||session.busy)return
+  $('[data-mode=conversation]').click()
+  input.value='Let’s role-play a conversation at the '+e.target.value+'. Ask me one question at a time.'
+  input.focus()
+ }
  const add=(role,text)=>{const x=document.createElement('div');x.className='study-message '+role;x.dir='auto';x.textContent=text;messages.append(x);messages.scrollTop=messages.scrollHeight;return x};
  const show=t=>{if(!closed)status.textContent=t};
  async function send(value,keep=false){
@@ -37,7 +45,7 @@ export function mountStudyChat(panel,grade,token){
   try{
    const auth=await token?.();if(!auth)throw Error('سجل الدخول أولًا.');
    const next=session.next(text);
-   const r=await fetch('/api/study-chat',{method:'POST',headers:{Authorization:'Bearer '+auth,'Content-Type':'application/json'},body:JSON.stringify({grade,mode:session.mode,consent:true,readAloud:!!$('[data-say]')?.checked,messages:next}),signal:controller.signal});
+   const r=await fetch('/api/study-chat',{method:'POST',headers:{Authorization:'Bearer '+auth,'Content-Type':'application/json'},body:JSON.stringify({grade,mode:session.mode,focus:session.focus,consent:true,readAloud:!!$('[data-say]')?.checked,messages:next}),signal:controller.signal});
    const body=await r.json().catch(()=>({}));if(!r.ok||!body.text)throw Error(body.error||'تعذر الاتصال الآن.');
    if(closed)return;if(!body.discard)session.save(next,body.text);const message=add('assistant',body.text);show('');
    if(body.audio||body.retry){

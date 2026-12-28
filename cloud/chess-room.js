@@ -26,12 +26,27 @@ export function chooseMove(game){
  }
  return choice
 }
-export function openChess(){
+export function openChess(online){
  const dialog=document.createElement('dialog')
  dialog.dir='rtl';dialog.className='chess-room';dialog.setAttribute('aria-label','استراحة شطرنج')
  document.body.append(dialog)
  const game=new Chess()
- let cpu=true,selected=null,targets=[],pending=null,timer=null,flip=false
+ let cpu=!online,selected=null,targets=[],pending=null,timer=null,flip=!!online&&!online.state.white,waiting=false
+ const other=()=>online&&((game.turn()==='w')!==online.state.white)
+ async function sync(m){
+  if(waiting||!dialog.open)return
+  waiting=true;clearTimeout(timer)
+  const step=game.history().length
+  try{
+   const d=await online.rpc(m?'move':'poll',{code:online.state.code,step,move:m?m.from+m.to+(m.promotion||''):undefined})
+   if(!dialog.open)return
+   for(const u of d.moves.slice(step)){
+    game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});clear()
+   }
+   if(d.moves.length!==step||m)draw()
+  }catch{dialog.querySelector('p').textContent='تعذّرت المزامنة. راجع الاتصال أو ابدأ غرفة جديدة.'}
+  finally{waiting=false;if(dialog.open&&!game.isGameOver()&&other())timer=setTimeout(()=>sync(),2200)}
+ }
  const thinking=()=>cpu&&game.turn()==='b'&&!game.isGameOver()
  function draw(){
   const last=game.history({verbose:true}).at(-1)
@@ -44,9 +59,14 @@ export function openChess(){
    board+='<button data-square="'+s+'" aria-label="'+s+(p?' '+types[p.type]+(p.color==='w'?' أبيض':' أسود'):'')+'" class="'+[(x+y)%2?'sea':'ice',s===selected?'picked':'',mark?'target':'',last&&[last.from,last.to].includes(s)?'recent':'',p?.type==='k'&&p.color===game.turn()&&game.inCheck()?'danger':''].join(' ')+'">'+(p?icon(p):'')+(j%8===0?'<small>'+(8-y)+'</small>':'')+(j>=56?'<i>'+s[0]+'</i>':'')+'</button>'
   }
   dialog.innerHTML='<header><b>استراحة شطرنج</b><button data-c="close" aria-label="إغلاق">×</button></header><div class="ch-tools"><button data-c="cpu" aria-pressed="'+cpu+'">ضد الكمبيوتر</button><button data-c="local" aria-pressed="'+!cpu+'">لاعبان</button></div><p role="status">'+status+'</p><div class="ch-grid" dir="ltr">'+board+'</div><div class="ch-tools">'+(pending?['q','r','b','n'].map(t=>'<button data-promote="'+t+'">'+types[t]+'</button>').join('')+'<button data-c="cancel">إلغاء</button>':'<button data-c="undo" '+(!last?'disabled':'')+'>تراجع</button><button data-c="flip">اقلب الرقعة</button><button data-c="restart">جولة جديدة</button>')+'</div>'
+  if(online){
+   dialog.querySelectorAll('[data-c=cpu],[data-c=local],[data-c=undo],[data-c=restart]').forEach(b=>b.remove())
+   if(!game.isGameOver())dialog.querySelector('p').textContent=(other()?'في انتظار المنافس':'دورك')+' · '+status
+  }
  }
  function clear(){pending=selected=null;targets=[]}
  function move(m){
+  if(online){clear();sync(m);return}
   game.move(m);clear();draw()
   if(thinking())timer=setTimeout(()=>{if(dialog.open&&thinking())move(chooseMove(game))},420)
  }
@@ -67,7 +87,7 @@ export function openChess(){
   }
   if(c==='cancel'){clear();return draw()}
   if(pending&&promote)return move({...pending,promotion:promote})
-  if(!square||thinking()||pending||game.isGameOver())return
+  if(!square||waiting||other()||thinking()||pending||game.isGameOver())return
   const hit=targets.find(m=>m.to===square)
   if(hit?.promotion){pending={from:selected,to:square};return draw()}
   if(hit)return move(hit)
@@ -75,5 +95,6 @@ export function openChess(){
   targets=selected?game.moves({square:selected,verbose:true}):[]
   draw()
  }
- draw();dialog.showModal()
+ if(online)for(const u of online.state.moves)game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]})
+ draw();dialog.showModal();if(other())sync()
 }

@@ -15,7 +15,8 @@
   "dependencies": {
     "@supabase/supabase-js": "2.121.0",
     "chess.js": "1.4.0",
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "three": "0.180.0"
   },
   "private": true
 }

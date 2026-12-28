@@ -1,0 +1,88 @@
+import {scopeBank} from './practice.js'
+import {GRADES,shuffled} from './engine.js'
+import {openChess} from './chess-room.js'
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const btn=(a,t)=>'<button type="button" class="secondary" data-action="'+a+'">'+t+'</button>'
+const enter=(a,t)=>'<form data-form="'+a+'"><input name="code" required dir="ltr" placeholder="الصق الكود هنا" maxlength="36"><button class="primary">'+t+'</button></form>'
+const share=k=>'<input readonly dir="ltr" aria-label="الكود" value="'+esc(k)+'">'+btn('copy','انسخ الكود')
+const bank=g=>scopeBank(+g,1,0)
+function report(attempts=[],grade){
+ const a=(attempts||[]).filter(x=>x.at>Date.now()-604800000),wrong=new Map()
+ for(const x of a)if(!x.ok)wrong.set(x.id,(wrong.get(x.id)||0)+1)
+ const items=new Map(bank(grade).map(q=>[q.id,q.word]))
+ return '<p>آخر ٧ أيام · '+a.length+' محاولة · '+a.filter(x=>x.ok).length+' صحيحة</p><p>'+[...wrong].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,n])=>esc(items.get(k)||'تدريب')+' × '+n).join(' · ')+'</p>'
+}
+export function community(el,route,rpc,profile,run){
+ let timer,match,locks=false,deck=[],tasks=[],seq=0
+ const alive=()=>el.isConnected
+ function html(t){if(alive())el.innerHTML=t+'<p role="status"></p>'}
+ function note(msg){const status=el.querySelector('[role=status]');if(status)status.textContent=msg}
+ function admin(d){
+ html('<h2>الفصول والواجبات</h2><p>طلبات الذكاء التعليمية اليوم · '+Number(d.usage)+'</p>'+btn('print','طباعة التقرير أو حفظ PDF')+'<form data-form="create"><input name="title" placeholder="اسم الفصل" required maxlength="60"><select name="grade">'+GRADES.map((g,i)=>'<option value="'+(i+1)+'">'+g+'</option>').join('')+'</select><button class="primary">إنشاء فصل</button></form>'+d.clubs.map(c=>'<section class="panel"><h3>'+esc(c.title)+' · '+GRADES[c.grade-1]+'</h3>'+share(c.code)+'<form data-form="assign"><input type="hidden" name="code" value="'+esc(c.code)+'"><input name="title" placeholder="عنوان الواجب" maxlength="70" required><select name="unit">'+Array.from({length:6},(_,i)=>'<option value="'+(i+1)+'">الوحدة '+(i+1)+'</option>').join('')+'</select><select name="track"><option value="all">الوحدة كاملة</option><option value="words">كلمات</option><option value="verbs">أفعال</option><option value="grammar">قواعد</option></select><input name="question" placeholder="سؤال إضافي اختياري" maxlength="200"><input name="answer" placeholder="إجابته بالإنجليزية" maxlength="90"><button class="primary">نشر الواجب</button></form><p>'+c.tasks.map(t=>esc(t.title)).join(' · ')+'</p><b>طلاب الفصل · '+c.members.length+'</b>'+report(c.members.flatMap(m=>m.attempts||[]),c.grade)+c.members.map(m=>'<details><summary>طالب '+esc(m.tag)+'</summary>'+report(m.attempts,c.grade)+'</details>').join('')+'</section>').join(''))
+ }
+ function arena(d){
+ html('<h2>مواجهة مباشرة</h2><p>شارك الكود مع لاعب واحد. الغرفة صالحة لمدة ساعة. تحدّي الأسئلة لطلاب نفس الصف.</p>'+btn('duel','تحدّي ٦ أسئلة')+btn('chess','شطرنج أونلاين')+enter('enter','ادخل الغرفة')+'<h3>دوري الصف الأسبوعي</h3><p>من الإثنين بتوقيت القاهرة · للمشتركين في الترتيب</p>'+d.map((x,i)=>'<p>'+(i<3?['🥇','🥈','🥉'][i]:i+1)+' '+esc(x.alias)+' · '+Number(x.points)+'</p>').join('')+btn('rank','إعدادات الترتيب'))
+ }
+ function duel(d){
+  if(!alive())return
+  clearTimeout(timer)
+  const changed=JSON.stringify(match)!==JSON.stringify(d)
+  match=d
+  if(!d.ready){
+   if(changed)html('<h2>مستنيين صاحبك</h2>'+share(d.code)+btn('league','رجوع'))
+  }else if(d.kind==='chess'){
+   html('<h2>شطرنج مباشر</h2>'+btn('resume','افتح الرقعة')+btn('league','رجوع'))
+   openChess({state:d,rpc});return
+  }else{
+   const step=d.white?d.a:d.b,other=d.white?d.b:d.a
+   if(!deck.length)deck=bank(d.grade)
+   const q=deck.find(x=>x.id===d.qs[step])
+   const header='<h2>إنت '+(d.white?d.sa:d.sb)+' · منافسك '+(d.white?d.sb:d.sa)+'</h2><small>لعبت '+step+' من '+d.qs.length+' · منافسك '+other+'</small>'
+   if(step===d.qs.length&&other===step){html(header+'<h3>'+(d.sa===d.sb?'تعادل!':(d.sa>d.sb)===d.white?'كسبت التحدّي!':'انتهت الجولة')+'</h3>'+btn('league','رجوع'));return}
+   if(changed&&el.dataset.step!==String(step)){
+    el.dataset.step=String(step)
+    html('<div data-score>'+header+'</div>'+(q?'<h3>'+esc(q.prompt)+'</h3><p dir="auto">'+esc(q.word)+'</p>'+(q.options?shuffled(q.options,step+700).map(v=>'<button class="secondary" data-answer-duel="'+esc(v)+'">'+esc(v)+'</button>').join(''):'<form data-form="answer"><input required name="answer" autocomplete="off"><button class="primary">تأكيد</button></form>'):'<p>في انتظار انتهاء الجولة…</p>')+btn('league','رجوع'))
+   }else if(el.querySelector('[data-score]'))el.querySelector('[data-score]').innerHTML=header
+  }
+  timer=setTimeout(()=>{if(alive()&&match)load('poll',{code:match.code})},2500)
+ }
+ async function load(cmd,p={}){
+  const id=++seq
+  clearTimeout(timer)
+  try{
+   const d=await rpc(cmd,p)
+   if(!alive()||id!==seq)return
+   if(['manage','assign','create'].includes(cmd))admin(d)
+   else if(cmd==='league'){match=null;deck=[];delete el.dataset.step;arena(d)}
+   else if(['enter','new','poll','move'].includes(cmd))duel(d)
+   else if(['club','join','leave'].includes(cmd)){
+    tasks=d.tasks||[]
+    html('<h2>'+esc(d.title||'فصلي')+'</h2>'+(d.tag?'<p>رقمك عند المعلم · '+esc(d.tag)+'</p><p>واجبات الترم الأول</p>'+tasks.map((t,i)=>btn('task'+i,esc(t.title)+' · الوحدة '+t.unit)).join('')+btn('leave','مغادرة الفصل'):'<p>بالانضمام هيقدر المدرس يشوف محاولاتك التعليمية برقم مستعار.</p>'+enter('join','انضم بكود الفصل')))
+   }else if(cmd==='invite')html('<h2>كود خاص بولي أمرك فقط</h2><p>يُستخدم مرة واحدة خلال ١٠ دقائق. ما تشاركوش مع أي شخص تاني.</p>'+share(d.invite)+btn('unlink','إلغاء الكود'))
+   else html('<h2>متابعة ولي الأمر</h2><p>ربط الحساب يسمح لولي الأمر بقراءة نقاطك ومحاولاتك، بدون رسائل أميرجو AI.</p>'+(d.linked?btn('unlink','إلغاء الربط'):btn('invite','إنشاء كود لولي أمري'))+'<h3>لولي الأمر</h3>'+enter('accept','ربط حساب ابني')+d.reports.map((r,i)=>'<h3>تقرير '+(i+1)+' · '+esc(GRADES[+r.grade-1])+' · '+Number(r.xp||0)+' XP</h3>'+report(r.attempts,r.grade)).join('')+btn('print','طباعة التقرير أو حفظ PDF'))
+  }catch{if(id===seq){note('تعذّر تنفيذ الطلب. راجع الاتصال والكود والصف الدراسي.');if(match&&cmd==='poll')timer=setTimeout(()=>{if(alive())load('poll',{code:match.code})},6500)}}
+ }
+ async function answer(v){if(locks)return;locks=true;await load('move',{code:match.code,step:match.white?match.a:match.b,answer:v});locks=false}
+ el.onsubmit=e=>{
+  e.preventDefault()
+  const f=e.target,p=Object.fromEntries(new FormData(f))
+  if(f.dataset.form==='assign'&&!!p.question.trim()!==!!p.answer.trim())return note('أضف السؤال والإجابة مع بعض.')
+  if(f.dataset.form==='answer')return answer(p.answer)
+  load(f.dataset.form,p)
+ }
+ el.onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return
+  if(b.dataset.answerDuel!==undefined)return answer(b.dataset.answerDuel)
+  const a=b.dataset.action;if(!a)return
+  if(a==='copy'){const field=b.previousElementSibling;field.select();try{await navigator.clipboard.writeText(field.value);b.textContent='تم النسخ'}catch{note('حدّد الكود وانسخه')}return}
+  if(a==='print')return window.print()
+  if(a==='rank')return run('rank')
+  if(a.startsWith('task'))return run(tasks[+a.slice(4)])
+  if(a==='resume')return openChess({state:match,rpc})
+  if(a==='chess'||a==='duel'){b.disabled=true;await load('new',{kind:a==='chess'?'chess':'quiz'});b.disabled=false;return}
+  if(['leave','unlink'].includes(a)&&!confirm('تأكيد إلغاء الربط؟'))return
+  load(a)
+ }
+ html('<p>جاري التحميل…</p>')
+ load(route==='arena'?'league':route)
+}

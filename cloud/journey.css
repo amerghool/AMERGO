@@ -1,0 +1,60 @@
+.vista{position:relative;overflow:hidden;background:var(--sky);isolation:isolate}
+.vista svg{display:block;width:100%;max-height:210px}
+.vista b{position:absolute;top:12%;right:5%;background:#061d45cb;color:white;font-size:clamp(1rem,3vw,1.42rem);border-radius:20px;padding:5px 16px}
+.vista+header{border-radius:0!important}
+.world2 .bend{background:linear-gradient(#b8ecc4,#ecfaf0)}.world3 .bend{background:linear-gradient(#c1f6ff,#92c9ef)}.world4 .bend{background:linear-gradient(#d8eaff,white)}.world5 .bend{background:radial-gradient(#ffffff99 1px,transparent 2px) 0 0/36px 36px,#352879}.world6 .bend{background:linear-gradient(#ffdcc5,#fff3df)}
+.den,.quest{text-align:center}.cast-row,.gear,.trail-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
+.gear{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cast-row button,.gear button,.trail-tools button,.quest button{font:inherit;font-weight:800;border-radius:18px;background:#eaf2ff;padding:10px 4px;color:#153f84;box-shadow:0 4px #cadcf7;min-height:48px;cursor:pointer}
+.cast-row button[aria-pressed=true],.quest button{background:#075cef;color:white}
+.cast-row :is(img,.buddy){display:block;width:min(86px,95%);margin:auto}
+.my-pal{position:relative;display:inline-block;width:112px;flex:none;isolation:isolate}
+.my-pal :is(img,.buddy){width:100%;aspect-ratio:1;object-fit:contain}
+.my-pal i{position:absolute;top:-7%;left:28%;font-size:34px;font-style:normal}
+.my-pal.stage-2,.my-pal.stage-3{background:radial-gradient(#ffdd7f 10%,transparent 70%)}
+.my-pal.stage-3{filter:drop-shadow(0 0 8px #ffc542)}
+.quest{background:linear-gradient(125deg,#153695,#006ddc);color:white;padding:18px;border-radius:24px}
+.quest button{background:white;color:#154da1;padding:9px 16px}
+.quest h2{color:white;margin:0 0 8px}
+.advanced .quest{background:linear-gradient(125deg,#13264e,#145f73)}
+html.night{color-scheme:dark;background:#091627}
+html.night body,html.night .shell,html.night .main,html.night .panel,html.night .island,html.night .mobile-nav,html.night .top,html.night .sidebar,html.night .lesson-actions,html.night .lesson-top,html.night .study-messages,html.night .profile-panel,html.night .setting{background:#101d35!important;color:#edf7ff!important}
+html.night :is(.panel,.main,.island,.top,.sidebar)>:is(h1,h2,h3,p,.muted,.word),html.night .setting label,html.night .mobile-nav button:not(.active,.nav-amero),html.night .study-consent{color:#ebf3ff!important}
+html.night .study-message.assistant,html.night .choice:not(.sel,.correct,.wrong){background:#233957;color:white}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce) .my-pal{animation:arcBounce 4s infinite}
+ body:not(.reduce) .vista svg{animation:float-land 12s ease-in-out infinite alternate}
+ body:not(.reduce) .main>.stack{animation:arrive .28s}
+ @keyframes float-land{to{transform:scale(1.045) translateX(-1%)}}
+}
+@media(max-width:380px){.trail-tools button{font-size:.86rem}.my-pal{width:88px}}
+.community{margin-block:20px;overflow-wrap:anywhere;display:grid;gap:12px}
+.community form,.community section{display:grid;gap:10px;min-width:0}
+.community input,.community select{width:100%;min-width:0;background:#f2f7ff;color:#103368;border:1px solid #b3c9f0;border-radius:14px;padding:13px;font:inherit}
+.community details{padding:12px;background:#eef5ff;color:#102952;border-radius:14px}
+@media print{.sidebar,.mobile-nav,.top,.community button,.community input,.community form,.admin-layout>button{display:none!important}.community{display:block}.community details>*{display:block}}
+.playfield{display:grid;gap:12px;justify-items:stretch;text-align:center}
+.playfield button,.playfield select{background:#ecf5ff;border:0;border-radius:15px;font:inherit;color:#123967;box-shadow:0 4px #b4d3ef;font-weight:800;padding:10px;min-height:44px;overflow-wrap:anywhere}
+.playfield header,.playfield [data-fun=game]{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.playfield [data-fun=game] :is(img,.buddy){width:76px;height:76px;object-fit:contain}
+.memory,.targets,.hunt{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.memory button{min-height:78px;background:linear-gradient(145deg,#0b70ef,#2b42a0);color:white;box-shadow:0 4px #102d68}
+.hunt{gap:4px}.hunt button{padding:0;min-width:0;font-size:.92rem}
+.scene{position:relative;isolation:isolate;overflow:hidden;min-height:185px;padding:18px 8px 90px;color:white;background:linear-gradient(#0044a0,#3a9cec 70%,#183e77 70%);border-radius:20px}
+.scene strong{font-size:1.35rem}.scene .actor{position:absolute;bottom:12px;left:10%;width:86px}.actor img{width:100%}.scene .props{position:absolute;bottom:10px;right:9%;font-size:46px}
+.scene1{background:linear-gradient(#502784,#bb77aa 70%,#402959 70%)}.scene2{background:linear-gradient(#00535a,#27aa9a 70%,#135952 70%)}
+.t2 button{border:5px double #eb6833;border-radius:50%;min-height:82px}
+.playfield .hit{background:#a1ffd7;color:#024a34}.playfield .oops{outline:3px solid #fe764c}
+@media(prefers-reduced-motion:no-preference){body:not(.reduce) .scene .actor{animation:pal-hop 1.2s infinite}body:not(.reduce) .scene:has(+p+.targets .hit) .actor{transition:left .6s;left:62%}body:not(.reduce) .playfield .oops{animation:arcShake .32s}}
+.splash{display:flex;align-items:center;justify-content:center;gap:10px;color:#1559f5;min-height:92dvh;font:bold 48px sans-serif;letter-spacing:-3px;direction:ltr}
+.splash span{color:#ff932f}
+@media(prefers-reduced-motion:no-preference){.splash span{animation:spin-in 1.7s both}@keyframes spin-in{from{scale:.25;rotate:-160deg}60%{scale:1.15}to{scale:1;rotate:0deg}}}
+.vista{min-height:145px}.vista>svg{min-height:145px;opacity:.88}
+.vista canvas{position:absolute;left:-3%;top:0;width:72%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 12px 9px #0513314d)}
+.vista b{z-index:2}
+.extras summary{cursor:pointer;padding:12px 18px;background:#e1edff;color:#123c81;font-weight:800;border-radius:18px}
+.extras[open]{padding-bottom:12px}
+.go-world .quest{display:grid;grid-template-columns:1fr auto;align-items:center;padding:12px;gap:2px}
+.quest h2,.quest p{font-size:.92rem;margin:0}.quest button{grid-column:2;grid-row:1/3}
+@media(prefers-reduced-motion:no-preference){.t2 button{animation:driftTarget 3.2s ease-in-out infinite alternate}.t2 button:nth-child(even){animation-direction:alternate-reverse}}
+@keyframes driftTarget{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
