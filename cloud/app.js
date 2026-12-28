@@ -42,15 +42,12 @@ import {makeMaze,move,mazeView,badge as goIcon} from './adventure.js';
 import sprites from './friends.js';
 document.documentElement?.style.setProperty("--friends","url("+sprites+")");
 const friend=i=>'<span role="img" aria-label="'+['فِنّو','موج','برق','طيّار'][i]+'" class="buddy buddy-'+i+'"></span>';
-const dockIcon=id=>{
- const d={home:'M3 10 12 3 21 10V20H15V14H9V20H3Z',units:'M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20',progress:'M4 20V14M12 20V5M20 20V10',profile:'M16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7M4 21Q4 14 12 14Q20 14 20 21',tutor:'M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z'}
- return '<svg class="dock-mark" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="'+(id==='tutor'?'currentColor':'none')+'"><path d="'+d[id]+'"/></svg>'
-}
-const navs=[['home','home','الرئيسية'],['units','map','المنهج'],['review','repeat','المراجعة'],['progress','star','تقدمي'],['tutor','mic','أميرجو AI'],['profile','user','حسابي']];
+import {dockIcon} from './nav-art.js'
+const navs=[['home','home','الرئيسية'],['units','map','المنهج'],['review','repeat','المراجعة'],['progress','star','تقدمي'],['tutor','mic','أميرجو AI'],['arena','arena','المنافسات'],['play','play','الألعاب'],['profile','user','حسابي']];
 const navigation=(m=false)=>{
  const mobileOrder=['home','units','tutor','progress','profile'],items=m?mobileOrder.map(id=>navs.find(n=>n[0]===id)):navs;
  const current=m?({learn:'units',lesson:'units',review:'home',rank:'progress'}[route]||route):route;
- return '<nav class="'+(m?'mobile-nav':'nav')+'" aria-label="التنقل">'+items.map(([r,i,l])=>'<button class="'+(current===r?'active ':'')+(m&&r==='tutor'?'nav-amero':'')+'" data-nav="'+r+'" '+(current===r?'aria-current="'+(route===r?'page':'location')+'"':'')+'>'+(r==='review'?goIcon(i):dockIcon(r))+'<span>'+(m&&r==='tutor'?'أميرجو AI':r==='units'?'التدريب':l)+'</span></button>').join('')+'</nav>';
+ return '<nav class="'+(m?'mobile-nav':'nav')+'" aria-label="التنقل">'+items.map(([r,i,l])=>'<button class="'+(current===r?'active ':'')+(m&&r==='tutor'?'nav-amero':'')+'" data-nav="'+r+'" '+(current===r?'aria-current="'+(route===r?'page':'location')+'"':'')+'>'+dockIcon(r)+'<span>'+(m&&r==='tutor'?'أميرجو AI':r==='units'?'التدريب':l)+'</span></button>').join('')+'</nav>';
 };
 const bar=p=>'<span class="progress" role="progressbar" aria-valuenow="'+p+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+p+'%"></i></span>';
 function toast(t){let el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2500)}
@@ -117,7 +114,7 @@ function chapters(u){
  const stops=list.map((x,i)=>{
   const id=u.number+'-'+i
   const hot=current?current===id:activeUnit(store())===u.number&&i===0
-  return '<button class="waypoint'+(hot?' highlight':'')+'" data-chapter="'+id+'"><span class="way-face">'+faces(i%5)+'</span><span class="way-label" dir="ltr"><small>'+(list.length===1?'Story':'Lesson '+x.n)+' · p. '+x.page+'</small><strong>'+esc(x.title)+'</strong></span></button>'
+  return '<button class="waypoint'+(hot?' highlight':'')+'" data-chapter="'+id+'"><span class="way-face">'+(hot?'<b class="next-flag">'+(current?'كمّل':'ابدأ')+'</b>':'')+faces(i%5)+'</span><span class="way-label" dir="ltr"><small>'+(list.length===1?'Story':'Lesson '+x.n)+' · p. '+x.page+'</small><strong>'+esc(x.title)+'</strong></span></button>'
  }).join('')
  return '<div class="lesson-trail"><small>دروس الكتاب · تدريبات من بنك الوحدة</small>'+stops+'</div>'
 }
@@ -147,7 +144,7 @@ function island(u,s){
  const count=bank.filter(q=>s.cards[q.id]?.wins>0).length
  return '<div class="dock d'+i+'"><button class="stone" data-start="'+t.id+'" data-unit="'+u.number+'">'+goIcon(count===bank.length?'star':t.id)+'<strong>'+t.name+'</strong><small dir="ltr">'+count+' / '+bank.length+'</small></button><button class="study" data-learn="'+t.id+'" data-unit="'+u.number+'">ذاكر أولًا</button></div>'
  }).join('')
- return '<section class="island world'+u.number+'" id="unit-'+u.number+'">'+landscape(u.number)+'<header><small>UNIT '+u.number+'</small><h2 dir="ltr">'+esc(u.title)+'</h2></header>'+chapters(u)+'<button class="primary" data-boss="'+u.number+'">تحدّي الحارس · ١٠ أسئلة</button><div class="bend"><svg viewBox="0 0 400 600" preserveAspectRatio="none" aria-hidden="true"><path d="M200 0 C200 50 112 20 112 80 S288 130 288 220 S112 270 112 360 S288 410 288 490 Q288 552 200 566" fill="none" stroke="#b0cef3" stroke-width="23"/><path d="M200 0 C200 50 112 20 112 80 S288 130 288 220 S112 270 112 360 S288 410 288 490 Q288 552 200 566" fill="none" stroke="white" stroke-width="6" stroke-dasharray="9 10"/></svg>'+cards+'<div class="pal one">'+friend((u.number-1)%4)+'</div><div class="pal two">'+img(u.number%2?'gogo':'amero')+'</div><div class="pal three">'+friend((u.number+1)%4)+'</div><button class="dock d3 stone" data-start="all" data-unit="'+u.number+'">'+goIcon('star')+'<strong>مراجعة الوحدة</strong><small>Unit Review</small></button><button class="treasure" data-maze="1" data-unit="'+u.number+'">'+goIcon('chest')+' تحدي المتاهة</button></div></section>'
+ return '<section class="island world'+u.number+'" id="unit-'+u.number+'">'+landscape(u.number)+'<header><small>الوحدة '+u.number+'</small><h2 dir="ltr">'+esc(u.title)+'</h2></header>'+chapters(u)+'<button class="primary" data-boss="'+u.number+'">تحدّي الحارس · ١٠ أسئلة</button><div class="bend"><svg viewBox="0 0 400 600" preserveAspectRatio="none" aria-hidden="true"><path d="M200 0 C200 50 112 20 112 80 S288 130 288 220 S112 270 112 360 S288 410 288 490 Q288 552 200 566" fill="none" stroke="#b0cef3" stroke-width="23"/><path d="M200 0 C200 50 112 20 112 80 S288 130 288 220 S112 270 112 360 S288 410 288 490 Q288 552 200 566" fill="none" stroke="white" stroke-width="6" stroke-dasharray="9 10"/></svg>'+cards+'<div class="pal one">'+friend((u.number-1)%4)+'</div><div class="pal two">'+img(u.number%2?'gogo':'amero')+'</div><div class="pal three">'+friend((u.number+1)%4)+'</div><button class="dock d3 stone" data-start="all" data-unit="'+u.number+'">'+goIcon('star')+'<strong>مراجعة الوحدة</strong><small>Unit Review</small></button><button class="treasure" data-maze="1" data-unit="'+u.number+'">'+goIcon('chest')+' تحدي المتاهة</button></div></section>'
 }
 function hub(extra=""){
  const s=store(),plan=personal(s,allQuestions(data.profile.grade))
@@ -155,8 +152,13 @@ function hub(extra=""){
  const [lastUnit,lastIndex]=(s.lastStop||'').split('-').map(Number)
  const recent=lessons(data.profile.grade,lastUnit)[lastIndex]
  const resume=recent?'<button data-chapter="'+lastUnit+'-'+lastIndex+'">كمّل الدرس '+recent.n+' ←</button>':''
- const hero='<div class="map-welcome hello"><div><small>'+GRADES[data.profile.grade-1]+' · الترم '+(data.profile.term===1?'الأول':'الثاني')+'</small><h1>أهلًا يا '+name+'!</h1><p>'+(plan.count?'عندك '+plan.count+' سؤال للمراجعة':'جاهز لمغامرة جديدة؟')+'</p>'+(plan.count?'<button data-personal>ابدأ المراجعة</button>':resume||'<button data-start="words" data-unit="'+activeUnit(s)+'">'+(s.xp?'كمّل رحلتك':'ابدأ رحلتك')+' ←</button>')+'</div><button class="pal-door" aria-label="اسأل أميرجو AI" data-nav="tutor">'+buddy(s,faces)+'</button></div>'
- return hero+'<details class="extras"><summary>الألعاب والفصل والأدوات</summary><div class="trail-tools"><button data-nav="den">رفيقي · '+balance(s)+' 🪙</button><button data-nav="club">الفصل</button><button data-night>'+(data.prefs.night?'وضع النهار':'وضع الليل')+'</button><button data-nav="arena">المنافسات</button><button data-nav="play">ألعاب أكتر</button><button data-nav="family">ولي الأمر</button></div>'+extra+'</details>'
+ const unit=recent?lastUnit:activeUnit(s)
+ const begin=data.profile.term===1&&lessons(data.profile.grade,unit).length?'<button data-chapter="'+unit+'-0">ابدأ رحلتك ←</button>':''
+ const hero='<div class="map-welcome hello"><div><small>'+GRADES[data.profile.grade-1]+' · الترم '+(data.profile.term===1?'الأول':'الثاني')+'</small><h1>أهلًا يا '+name+'!</h1><p>'+(plan.count?'عندك '+plan.count+' سؤال للمراجعة':'جاهز لمغامرة جديدة؟')+'</p>'+(plan.count?'<button data-personal>ابدأ المراجعة</button>':resume||begin||'<button data-start="words" data-unit="'+activeUnit(s)+'">'+(s.xp?'كمّل رحلتك':'ابدأ رحلتك')+' ←</button>')+'</div><button class="pal-door" aria-label="اسأل أميرجو AI" data-nav="tutor">'+buddy(s,faces)+'</button></div>'
+ const pool=scopeBank(data.profile.grade,data.profile.term,unit)
+ const done=pool.filter(q=>s.cards[q.id]?.wins>0).length
+ const report=data.profile.term===1?'<section class="rail-report"><h2>تقدّم الوحدة '+unit+'</h2><div>'+dockIcon('progress')+'<span>'+done+' من '+pool.length+' سؤال صح</span></div><progress max="'+(pool.length||1)+'" value="'+done+'"></progress><button data-nav="progress">اعرض التفاصيل ←</button></section>':''
+ return hero+report+'<details class="extras"><summary>الألعاب والفصل والأدوات</summary><div class="trail-tools"><button data-nav="den">رفيقي · '+balance(s)+' 🪙</button><button data-nav="club">الفصل</button><button data-night>'+(data.prefs.night?'وضع النهار':'وضع الليل')+'</button><button data-nav="arena">المنافسات</button><button data-nav="play">ألعاب أكتر</button><button data-nav="family">ولي الأمر</button></div>'+extra+'</details>'
 }
 function units(){
  const p=data.profile,s=store(),list=unitsFor(p.grade,p.term);

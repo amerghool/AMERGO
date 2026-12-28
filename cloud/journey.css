@@ -203,3 +203,63 @@ body:not(.reduce) .way-face{transition:transform .2s ease-out}
 body:not(.reduce) .waypoint:hover .way-face{transform:translateY(-4px) rotate(5deg)}
 body:not(.reduce) .highlight .way-face :is(img,.buddy){animation:palFloat 3s ease-in-out infinite}
 }
+
+/* Learning space */
+html:not(.night) body.page-home :is(.main,.shell,.top,.island),html:not(.night) body.page-home{background:#fff}
+body .nav button .dock-mark{width:31px;height:31px;flex:none}
+body .nav button{border:2px solid transparent;gap:13px;font-size:15px;min-height:54px}
+body .nav button.active,body .nav button:hover{background:#e9f4ff;color:#1662c6;border-color:#94ceff}
+body .mobile-nav .dock-mark{width:27px;height:27px}
+body .mobile-nav .nav-amero .dock-mark{padding:0;background:transparent;box-shadow:none}
+body .mobile-nav button.active:not(.nav-amero){background:#e8f4ff;border-radius:15px}
+body .map-stream .island{box-shadow:none;border-radius:0;position:relative;scroll-margin-top:82px}
+.map-stream .island .vista{position:absolute;top:0;left:0;min-height:0;height:92px;width:37%;z-index:2;border-radius:17px 0 0 17px;mask-image:linear-gradient(to right,#000 72%,transparent)}
+.map-stream .vista svg{min-height:0;height:100%;width:100%;object-fit:cover}
+.map-stream .vista b{display:none}
+.map-stream .island header{border-radius:17px!important;background:#1557ed;display:flex;flex-direction:column;justify-content:center;padding:12px 18px 12px 37%;min-height:92px;box-shadow:none;text-align:right}
+.map-stream .island header h2{font-size:clamp(16px,2vw,21px);line-height:1.35}
+.map-stream .island header small{font-weight:800;color:#d3e8ff}
+.map-stream .lesson-trail{padding-top:14px}
+.lesson-trail>small{color:#70819a;font-size:12px;margin-bottom:26px}
+.waypoint .way-face{background:#ecf4ff;box-shadow:0 6px #cfdfef;border:3px solid #e2edff}
+.waypoint.highlight .way-face{background:#ffdeaa;border-color:white;box-shadow:0 6px #ff9422,0 0 0 4px #ffad45}
+.next-flag{position:absolute;bottom:calc(100% + 7px);background:white;color:#1557ed;border-radius:12px;border:2px solid #dbe5f4;font-size:13px;padding:3px 14px;line-height:1.5;z-index:3}
+.map-stream .waypoint{height:120px}
+.waypoint:not(:last-child):before{height:120px}
+.rail-report{display:none}
+body .split-map .hello{background:#eff6ff;border-radius:20px;border:1px solid #d8eaff}
+body .split-map .hello :is(h1,p,small){color:#153366}
+body .split-map .hello button:not(.pal-door){background:#1557ed;color:white;box-shadow:0 4px #093ba9}
+.split-map .hello:after{color:#68adff}
+@media(min-width:1100px){
+ body .split-map{grid-template-columns:minmax(0,1fr) minmax(280px,33%);column-gap:clamp(28px,4vw,54px)}
+ .split-map .map-tools{grid-column:2;grid-row:1;top:32px}
+ .split-map .map-stream{grid-column:1;grid-row:1}
+ body .split-map .hello{padding:18px 14px}
+ .split-map .hello .my-pal{width:84px}
+ .split-map .hello h1{font-size:19px}
+ .split-map .hello small{display:none}
+ .split-map .hello:before{font-size:21px}
+ .rail-report{display:grid;gap:12px;border:2px solid #e2eaf4;border-radius:18px;padding:18px}
+ .rail-report h2{margin:0;font-size:18px}
+ .rail-report div{display:flex;align-items:center;gap:10px;font-size:14px}
+ .rail-report svg{width:33px}
+ .rail-report progress{appearance:none;width:100%;height:12px;border:none;background:#ebf1fa;border-radius:12px;overflow:hidden}
+ .rail-report progress::-webkit-progress-bar{background:#ebf1fa}
+ .rail-report progress::-webkit-progress-value{background:#ff9e23;border-radius:12px}
+ .rail-report button{background:none;color:#2065e8;text-align:start;padding:0;font-weight:bold}
+ body.page-home .top{max-width:1060px;margin-inline:auto}
+ .map-stream .atlas{display:flex;align-items:center;justify-content:space-between}
+ .map-stream .atlas .jump{flex:1;max-width:60%}
+ .map-stream .atlas h2{margin:0}
+ .atlas .jump a{min-height:38px;line-height:38px}
+ .map-stream .lesson-trail{max-width:420px}
+}
+@media(max-width:540px){
+ body .split-map .hello{padding:12px 16px}
+ .split-map .hello .my-pal{width:88px}
+ .split-map .hello h1{font-size:19px;margin:0}
+ .split-map .hello small{display:none}
+ .split-map .hello button:not(.pal-door){min-height:37px;padding:6px 14px;margin-top:8px}
+}
+body .sidebar{overflow-y:auto;scrollbar-width:thin}html.night .rail-report button{color:#90bdff}html.night .lesson-trail .next-flag{color:#1557ed}
