@@ -13,3 +13,5 @@ import {cp} from 'node:fs/promises';await cp('cast','dist/cast',{recursive:true}
 
 await build({entryPoints:['worlds.js'],bundle:true,format:'esm',minify:true,outfile:'dist/worlds.bundle.js'});
 await build({entryPoints:['chess-worker.js'],bundle:true,minify:true,outfile:'dist/chess-worker.bundle.js'});
+await build({entryPoints:['friends-show.js'],bundle:true,format:'esm',minify:true,outfile:'dist/friends.bundle.js'})
+for(const name of ['friends.html','friends.css'])await copyFile(name,'dist/'+name)

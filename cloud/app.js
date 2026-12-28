@@ -158,7 +158,7 @@ function hub(extra=""){
  const pool=scopeBank(data.profile.grade,data.profile.term,unit)
  const done=pool.filter(q=>s.cards[q.id]?.wins>0).length
  const report=data.profile.term===1?'<section class="rail-report"><h2>تقدّم الوحدة '+unit+'</h2><div>'+dockIcon('progress')+'<span>'+done+' من '+pool.length+' سؤال صح</span></div><progress max="'+(pool.length||1)+'" value="'+done+'"></progress><button data-nav="progress">اعرض التفاصيل ←</button></section>':''
- return hero+report+'<details class="extras"><summary>الألعاب والفصل والأدوات</summary><div class="trail-tools"><button data-nav="den">رفيقي · '+balance(s)+' 🪙</button><button data-nav="club">الفصل</button><button data-night>'+(data.prefs.night?'وضع النهار':'وضع الليل')+'</button><button data-nav="arena">المنافسات</button><button data-nav="play">ألعاب أكتر</button><button data-nav="family">ولي الأمر</button></div>'+extra+'</details>'
+ return hero+'<a href="/friends.html" style="display:block;text-align:center;padding:9px 12px;color:#1149bf;background:#edf5ff;border-radius:14px;font-weight:800;text-decoration:none;grid-column:1/-1">▶ اسمع أصوات الرفاق الستة</a>'+report+'<details class="extras"><summary>الألعاب والفصل والأدوات</summary><div class="trail-tools"><button data-nav="den">رفيقي · '+balance(s)+' 🪙</button><button data-nav="club">الفصل</button><button data-night>'+(data.prefs.night?'وضع النهار':'وضع الليل')+'</button><button data-nav="arena">المنافسات</button><button data-nav="play">ألعاب أكتر</button><button data-nav="family">ولي الأمر</button></div>'+extra+'</details>'
 }
 function heading(id,title,caption){
  return '<header class="section-title">'+dockIcon(id)+'<div><h1>'+title+'</h1><p>'+caption+'</p></div></header>'
