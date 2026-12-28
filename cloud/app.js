@@ -1,3 +1,4 @@
+import {quip,toneFor} from './banter.js'
 import {openPage,pageActive} from './pages.js'
 import {hint,recall,explainInline} from './inline-coach.js'
 import {practise} from './speak-practice.js'
@@ -283,7 +284,7 @@ function stepMaze(l,to){
    const r=round(store(),scopeBank(data.profile.grade,data.profile.term,l.unit,'all'))
    const next=r.qs.find(q=>q.id!==l.qs[l.index].id)||r.qs[0]
    l.master=createMastery([next]);l.qs=l.master.queue;l.index=0;l.level=r.level
-   l.checked=false;l.selected='';l.built=[];l.coachEvent='next';l.coach=castLine(lessonPal(l),'next');l.voiceAvailable=null;sound('next')
+   l.nudged=false;l.checked=false;l.selected='';l.built=[];l.coachEvent='next';l.coach=castLine(lessonPal(l),'next');l.voiceAvailable=null;sound('next')
   }
  }
  render();window.scrollTo(0,0)
@@ -317,7 +318,7 @@ function guideHint(l,i){
  return '<div class="instant-tip" aria-live="polite">'+(t?'<b>'+pals[i]+' · '+(t.busy?'بفكّر معاك…':t.local?'تلميح سريع':'تلميح')+'</b> <span dir="auto">'+esc(t.text)+'</span>':'<button class="plain partner-hint" data-ask-guide="'+i+'">✦ تلميح من '+pals[i]+'</button><small>بالضغط بتوافق على إرسال نص التمرين فقط إلى Groq بإذن ولي الأمر.</small>')+'</div>'
 }
 let answerMic=null
-document.addEventListener?.('visibilitychange',()=>{if(document.hidden)stopAnswer()})
+document.addEventListener?.('visibilitychange',()=>{if(document.hidden){stopAnswer();pauseBuddy()}else if(route==='lesson')watchBuddy()})
 function stopAnswer(){
  const r=answerMic;answerMic=null
  if(!r)return
@@ -325,7 +326,7 @@ function stopAnswer(){
  const b=app.querySelector('[data-say-answer]')
  if(b){b.textContent='جاوب بصوتك';b.setAttribute('aria-pressed','false')}
 }
-function sayAnswer(b){
+function sayAnswer(b){pauseBuddy();
  if(answerMic){stopAnswer();return}
  const Rec=window.SpeechRecognition||window.webkitSpeechRecognition
  if(!Rec||!lesson||lesson.checked)return
@@ -344,12 +345,45 @@ function sayAnswer(b){
  r.onend=()=>{if(answerMic===r)stopAnswer()}
  try{r.start()}catch{r.onerror()}
 }
+let idleTimer,hideTimer,idleCall,idleSpeaking=false,quipIndex=0
+function pauseBuddy(){
+ clearTimeout(idleTimer);clearTimeout(hideTimer);idleCall?.abort();idleCall=null
+ if(idleSpeaking){stopSystemVoice();idleSpeaking=false}
+ const caption=app.querySelector?.('.pal-line')
+ if(caption){caption.hidden=true;caption.textContent=''}
+}
+function watchBuddy(){
+ pauseBuddy()
+ const l=lesson
+ if(!l||l.checked||l.tip||l.maze||l.challenge||l.kind==='boss'||l.nudged||l.index>=l.qs.length||document.hidden||pageActive()||answerMic)return
+ const q=l.qs[l.index]
+ if(!q||q.script||q.id.endsWith('-listen'))return
+ idleTimer=setTimeout(async()=>{
+  if(l!==lesson||l.checked||l.tip||answerMic||document.hidden||pageActive()||systemVoicePlaying()||(pronAudio&&!pronAudio.paused))return
+  const controller=idleCall=new AbortController()
+  const timeout=setTimeout(()=>controller.abort(),4200)
+  const tone=l.tone??await toneFor(l,data.profile.grade,cloud?.getToken,controller.signal)
+  clearTimeout(timeout)
+  if(idleCall!==controller||l!==lesson||l.checked||l.tip||l.qs[l.index]!==q||document.hidden||answerMic||pageActive()||systemVoicePlaying())return
+  l.tone=tone;l.nudged=true
+  const i=lessonPal(l),caption=app.querySelector('.pal-line')
+  if(!caption)return
+  caption.textContent=quip(i,l.master.retry?'calm':tone,quipIndex++)
+  caption.hidden=false
+  hideTimer=setTimeout(()=>{caption.hidden=true;idleSpeaking=false},4800)
+  if(data.prefs.coachVoice!==false){
+   idleSpeaking=true
+   playSystemVoice(castLine(i,'next'),'ar',{pal:i,volume:data.prefs.voiceVolume??.85}).catch(()=>{})
+  }
+ },14500)
+}
 function clearTip(){
+ pauseBuddy()
  stopAnswer()
  lesson?.tip?.controller?.abort()
  if(lesson)lesson.tip=null
 }
-async function showTip(l){
+async function showTip(l){pauseBuddy();
  stopAnswer()
  if(l.tip||l.checked||l.challenge||l.kind==='boss'||l.maze)return
  const q=l.qs[l.index],i=lessonPal(l),controller=new AbortController()
@@ -379,10 +413,11 @@ const motto=['اربط الكلمة بصورة','دوّر على الزمن','م
 const badge='<span class="guide-name guide-'+guide+'">'+pals[guide]+' · '+motto+'</span>'
 let q=l.qs[l.index],audioWord=(q.audio===q.answer&&!l.checked&&!q.id.endsWith('-spell')?null:q.audio)||(l.checked&&q.track!=='grammar'&&/^[a-zA-Z][a-zA-Z '-]{0,59}$/.test(q.answer)?q.answer:null),feedback=l.checked?'<div class="feedback '+(l.ok?'good victory':'bad retry-feedback')+'" role="status"><div class="guide-reaction">'+faces(guide)+'<b>'+pals[guide]+' · '+(l.ok?'برافو عليك!':motto)+'</b></div><strong>'+(l.ok?'ممتاز! إجابة صحيحة':'الإجابة الصحيحة <bdi dir="auto">'+esc(q.answer)+'</bdi>')+'</strong>'+(!l.ok?'<div>إجابتك <bdi dir="auto">'+esc(l.selected)+'</bdi></div>':'')+'<div dir="auto">'+esc(q.explanation||'')+'</div>'+(!l.ok?'<div class="retry-note">'+(l.maze?'جرّب تاني عشان تتحرك.':'هنرجع للسؤال ده في آخر الجولة.')+'</div>':'')+'</div>':'';
 let activity=q.type==='choice'?'<div class="choices">'+shuffled(q.options,l.seed+l.index).map(v=>'<button class="choice '+(l.checked?(v===q.answer?'correct':v===l.selected?'wrong':''):(v===l.selected?'sel':''))+'" dir="auto" aria-pressed="'+(v===l.selected)+'" data-answer="'+esc(v)+'" '+(l.checked?'disabled':'')+'>'+esc(v)+'</button>').join('')+'</div>':q.type==='letters'?'<div class="letter-built">'+(l.built.length?l.built.map((i,j)=>'<button data-undobuilt="'+j+'" '+(l.checked?'disabled':'')+'>'+esc(q.letters[i])+'</button>').join(''):'<span class="muted small">اضغط على الحروف بالترتيب</span>')+'</div><div class="letter-bank">'+[...q.letters].map((ch,i)=>'<button data-letter="'+i+'" '+(l.checked||l.built.includes(i)?'disabled':'')+'>'+esc(ch)+'</button>').join('')+'</div>':'<input class="answerbox" id="typed" dir="ltr" aria-label="اكتب الإجابة الإنجليزية" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type here…" value="'+esc(l.selected)+'" '+(l.checked?'disabled':'')+'>';
-return '<div class="screen"><div class="lesson-top"><button class="exit" id="exit" aria-label="الخروج">×</button><button class="secondary voice-toggle" id="toggle-coach" aria-label="'+(data.prefs.coachVoice===false?'تشغيل صوت أميرو':'كتم صوت أميرو')+'">'+(data.prefs.coachVoice===false?'🔇':'🔊')+'</button>'+(l.maze?'':l.kind==='boss'?'<div class="boss-meter" aria-label="طاقة جوجو المتبقية">'+Array.from({length:l.master.initial},(_,n)=>'<i class="'+(n<l.master.initial-l.master.passed.size?'lit':'')+'"></i>').join('')+'</div>':bar(Math.round(l.master.passed.size/l.master.initial*100)))+'<span class="difficulty level-'+l.level+'">'+(l.master.retry?'إعادة الخطأ':l.kind==='boss'?'الزعيم':l.kind==='personal'?'تدريبك':l.guided?'تسميع ذكي':l.challenge?'تحدي شامل':levels[l.level])+(l.generated?' · AI':'')+'</span><span class="en small">'+(l.maze?l.xp+' XP':l.master.passed.size+' / '+l.master.initial)+'</span></div>'+(l.maze?mazeView(l):'')+'<section class="panel lesson"><div class="coach '+(l.checked?(l.ok?'coach-win':'coach-retry'):'')+'">'+faces(guide)+'<div class="bubble">'+badge+'<span class="coach-text">'+esc(l.coach||encouragement(data.profile.grade,'start',l.index))+'</span><small class="coach-voice-state">'+(data.prefs.coachVoice===false?'الصوت مكتوم':voiceLabel(l.voiceAvailable)||'التشجيع الصوتي مفعّل')+'</small>'+(data.prefs.coachVoice===false?'':'<button type="button" class="plain replay-coach" id="replay-coach" title="اضغط على الشخصية لإعادة الصوت" aria-label="أعد سماع رفيقك">'+icon('volume',16)+' اسمع تاني</button>')+'</div></div><h1>'+esc(q.prompt)+'</h1><div class="word" dir="auto">'+esc(q.word)+'</div>'+(q.script?bookAudio(data.profile,selected,officialBook(data.profile.grade,data.profile.term))+'<button class="primary" data-listen="1">اسمع النص الإضافي للمنصة</button><details><summary>نص الاستماع الإضافي</summary><p dir="ltr">'+esc(q.script)+'</p></details>':'')+(audioWord?'<button class="secondary" data-speak="'+esc(audioWord)+'">'+icon('volume')+' استمع</button><button class="plain" data-practise="'+esc(audioWord)+'">جرّب نطقك</button>'+(l.checked&&q.track!=='grammar'?'<button class="plain" data-dictionary="'+esc(audioWord)+'">المعنى</button>':'')+'<div id="pron-source" class="small muted" role="status"></div>':'')+(l.checked?'':activity)+(!l.checked&&q.type==='typing'&&/^[a-z '-]+$/i.test(q.answer)&&!l.challenge&&!l.maze&&l.kind!=='boss'&&(window.SpeechRecognition||window.webkitSpeechRecognition)?'<button class="plain say-answer" data-say-answer aria-pressed="false">جاوب بصوتك</button><small class="say-note">التعرّف على الصوت عبر المتصفح بإذن ولي الأمر.</small>':'')+(!l.checked&&!l.challenge&&l.kind!=='boss'&&!l.maze?guideHint(l,guide):'')+feedback+practiceHelp(l,q)+'<div class="lesson-actions"><span class="small muted">'+(l.checked?'تم تصحيح إجابتك':l.guided?'تدريب بمساعدة فِنّو':'حاول بدون مساعدة')+'</span><button class="primary" id="check" '+(!l.checked&&!l.selected?'disabled':'')+'>'+(l.checked?l.maze?'حاول تاني':(l.index+1<l.qs.length?'السؤال التالي':l.master.missed.size?'راجع أخطاءك':'اعرض النتيجة'):'تحقق من الإجابة')+'</button></div></section></div>'}
+return '<div class="screen"><div class="lesson-top"><button class="exit" id="exit" aria-label="الخروج">×</button><button class="secondary voice-toggle" id="toggle-coach" aria-label="'+(data.prefs.coachVoice===false?'تشغيل صوت أميرو':'كتم صوت أميرو')+'">'+(data.prefs.coachVoice===false?'🔇':'🔊')+'</button>'+(l.maze?'':l.kind==='boss'?'<div class="boss-meter" aria-label="طاقة جوجو المتبقية">'+Array.from({length:l.master.initial},(_,n)=>'<i class="'+(n<l.master.initial-l.master.passed.size?'lit':'')+'"></i>').join('')+'</div>':bar(Math.round(l.master.passed.size/l.master.initial*100)))+'<span class="difficulty level-'+l.level+'">'+(l.master.retry?'إعادة الخطأ':l.kind==='boss'?'الزعيم':l.kind==='personal'?'تدريبك':l.guided?'تسميع ذكي':l.challenge?'تحدي شامل':levels[l.level])+(l.generated?' · AI':'')+'</span><span class="en small">'+(l.maze?l.xp+' XP':l.master.passed.size+' / '+l.master.initial)+'</span></div>'+(l.maze?mazeView(l):'')+'<section class="panel lesson"><div class="coach '+(l.checked?(l.ok?'coach-win':'coach-retry'):'')+'">'+faces(guide)+'<span class="pal-line" role="status" hidden></span><div class="bubble">'+badge+'<span class="coach-text">'+esc(l.coach||encouragement(data.profile.grade,'start',l.index))+'</span><small class="coach-voice-state">'+(data.prefs.coachVoice===false?'الصوت مكتوم':voiceLabel(l.voiceAvailable)||'التشجيع الصوتي مفعّل')+'</small>'+(data.prefs.coachVoice===false?'':'<button type="button" class="plain replay-coach" id="replay-coach" title="اضغط على الشخصية لإعادة الصوت" aria-label="أعد سماع رفيقك">'+icon('volume',16)+' اسمع تاني</button>')+'</div></div><h1>'+esc(q.prompt)+'</h1><div class="word" dir="auto">'+esc(q.word)+'</div>'+(q.script?bookAudio(data.profile,selected,officialBook(data.profile.grade,data.profile.term))+'<button class="primary" data-listen="1">اسمع النص الإضافي للمنصة</button><details><summary>نص الاستماع الإضافي</summary><p dir="ltr">'+esc(q.script)+'</p></details>':'')+(audioWord?'<button class="secondary" data-speak="'+esc(audioWord)+'">'+icon('volume')+' استمع</button><button class="plain" data-practise="'+esc(audioWord)+'">جرّب نطقك</button>'+(l.checked&&q.track!=='grammar'?'<button class="plain" data-dictionary="'+esc(audioWord)+'">المعنى</button>':'')+'<div id="pron-source" class="small muted" role="status"></div>':'')+(l.checked?'':activity)+(!l.checked&&q.type==='typing'&&/^[a-z '-]+$/i.test(q.answer)&&!l.challenge&&!l.maze&&l.kind!=='boss'&&(window.SpeechRecognition||window.webkitSpeechRecognition)?'<button class="plain say-answer" data-say-answer aria-pressed="false">جاوب بصوتك</button><small class="say-note">التعرّف على الصوت عبر المتصفح بإذن ولي الأمر.</small>':'')+(!l.checked&&!l.challenge&&l.kind!=='boss'&&!l.maze?guideHint(l,guide):'')+feedback+practiceHelp(l,q)+'<div class="lesson-actions"><span class="small muted">'+(l.checked?'تم تصحيح إجابتك':l.guided?'تدريب بمساعدة فِنّو':'حاول بدون مساعدة')+'</span><button class="primary" id="check" '+(!l.checked&&!l.selected?'disabled':'')+'>'+(l.checked?l.maze?'حاول تاني':(l.index+1<l.qs.length?'السؤال التالي':l.master.missed.size?'راجع أخطاءك':'اعرض النتيجة'):'تحقق من الإجابة')+'</button></div></section></div>'}
 function shell(body){let s=store();return '<div class="shell"><aside class="sidebar">'+brand()+navigation()+'<div class="profile-side"><div class="avatar">'+esc(data.profile.name.slice(0,1))+'</div><div><strong>'+esc(data.profile.name)+'</strong><p class="small muted">'+GRADES[data.profile.grade-1]+'</p></div></div><div class="footer">AMERGO · Discover. Learn. Go.<br>By Mr. Amer Elhousiny</div></aside><main class="main"><header class="top">'+brand()+'<div class="crumb">'+GRADES[data.profile.grade-1]+' / الترم '+(data.profile.term===1?'الأول':'الثاني')+'</div><div class="stats"><span class="stat" title="أيام التدريب">'+icon('flame')+' '+s.days.length+'</span><span class="stat" title="نقاط الخبرة">'+icon('bolt')+' '+s.xp+' XP</span></div></header>'+body+'</main>'+navigation(true)+'</div>'}
 let guideObserver, previousQuestion
 function guideScroll(){
+ if(app.querySelector)watchBuddy()
  guideObserver?.disconnect()
  const panel=app.querySelector?.('.lesson')
  if(!panel || !window.IntersectionObserver)return
@@ -417,7 +452,7 @@ let worldRequested=false;function render(){document.documentElement?.classList?.
  })
  if(route==='lesson'&&lesson)guideScroll();if(route==='learn'&&cloud&&learnScope?.track!=='grammar')preloadPronunciations(scopeBank(data.profile.grade,data.profile.term,learnScope.unit,learnScope.track).filter(q=>q.level===0).map(q=>q.audio));if(route==='lesson'&&cloud&&lesson)preloadPronunciations(lesson.qs.slice(lesson.index,lesson.index+3).map(q=>q.audio))}}
 app.addEventListener('submit',e=>{if(e.target.id!=='profile-form')return;e.preventDefault();let f=new FormData(e.target);let name=String(f.get('name')).trim(),grade=Number(f.get('grade')),term=Number(f.get('term'));if(!name||name.length>24||!Number.isInteger(grade)||grade<1||grade>9||![1,2].includes(term))return;data.profile={name,grade,term};save();go('home')});
-app.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;if(b.hasAttribute?.('data-night')){data.prefs.night=!data.prefs.night;save();render();return}
+app.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;if(route==='lesson')pauseBuddy();if(b.hasAttribute?.('data-night')){data.prefs.night=!data.prefs.night;save();render();return}
 if(b.dataset.spell){
  const unit=Number(b.dataset.spell),items=recall(scopeBank(data.profile.grade,data.profile.term,unit,'words'),store().cards)
  if(!items.length){toast('التسميع مش متاح للوحدة دي');return}
@@ -449,8 +484,8 @@ if(b.dataset.chapter){const [u,j]=b.dataset.chapter.split('-').map(Number);selec
 if(b.dataset.section){start(b.dataset.section,false,selected.unit,null,false,selected.n);return}
 if(b.dataset.listen){clearTimeout(coachTimer);stopSystemVoice();stopWord();playSystemVoice(lesson.qs[lesson.index].script,'en',{volume:data.prefs.voiceVolume??.85,token:cloud?.getToken,grade:data.profile.grade,term:data.profile.term}).then(v=>{if(v==='unavailable'){b.textContent='إعادة محاولة الاستماع';toast('الصوت غير متاح. افتح نص الاستماع.')}else if(v!=='cancelled')b.textContent='اسمع النص'});return}
 if(b.dataset.dictionary!==undefined){clearTimeout(coachTimer);stopSystemVoice();stopWord();openDictionary({word:b.dataset.dictionary,grade:data.profile.grade,term:data.profile.term,token:cloud?.getToken,volume:data.prefs.voiceVolume??.85});return}if(b.dataset.learn){learnScope={track:b.dataset.learn,unit:Number(b.dataset.unit)||activeUnit(store())};go('learn');return}if(b.dataset.maze){start('all',false,Number(b.dataset.unit),null,false,null,true);return}if(b.dataset.move!==undefined&&lesson?.maze){stepMaze(lesson,Number(b.dataset.move));return}if(b.dataset.challenge){start(b.dataset.challenge,false,Number(b.dataset.unit),null,true);return}if(b.dataset.nav){go(b.dataset.nav);return}if(b.id==='replay-coach'){if(lesson&&data.prefs.coachVoice!==false)speakLessonCoach(lesson,true);return}if(b.id==='toggle-coach'){data.prefs.coachVoice=data.prefs.coachVoice===false;if(data.prefs.coachVoice){speakLessonCoach(lesson,true)}else{clearTimeout(coachTimer);stopSystemVoice()};save();render();return}if(b.id==='next-study-stage'){const next=nextStudyStage(lesson);if(next){if(next.section)start(next.section,false,selected.unit,null,false,selected.n);else if(next.mapLesson!==undefined)start(next.track,false,next.unit,null,false,next.mapLesson);else if(next.track==='all')start(next.track,false,next.unit);else{learnScope={track:next.track,unit:next.unit};go('learn')}}return}if(b.id==='continue-practice'){continuePractice();return}if(b.dataset.rank){rankAction(b.dataset.rank);return}if(b.dataset.start){start(b.dataset.start,false,b.dataset.unit===undefined?activeUnit(store()):Number(b.dataset.unit));return}if(b.dataset.review){start('review',true);return}if(b.dataset.practise){stopSystemVoice();stopWord();clearTimeout(coachTimer);practise(b.dataset.practise);return}if(b.dataset.speak){speak(b.dataset.speak,b);return}if(b.id==='logout'){cloud?.logout();return}if(b.id==='reset'){if(confirm('حذف تقدم التدريب في حسابك؟')){data={profile:null,profiles:{},prefs:{sound:true,reduce:false}};save();go('onboard')}return}if(b.id==='exit'){if(window.history?.state?.screen==='lesson')window.history.back();else go(lesson?.mapLesson?'chapter':'home');return}if(!lesson||route!=='lesson')return;
-let l=lesson,q=l.qs[l.index];if(b.dataset.answer!==undefined&&!l.checked){l.selected=b.dataset.answer;render()}else if(b.dataset.letter!==undefined&&!l.checked){l.built.push(Number(b.dataset.letter));l.selected=l.built.map(i=>q.letters[i]).join('');render()}else if(b.dataset.undobuilt!==undefined&&!l.checked){l.built.splice(Number(b.dataset.undobuilt),1);l.selected=l.built.map(i=>q.letters[i]).join('');render()}else if(b.id==='check'){clearTimeout(helpTimer);l.explainer='';l.pending=null;if(l.checked){if(l.maze){l.selected='';l.built=[];l.checked=false;render();return}const transition=nextMastery(l.master,l.index);l.index=transition.index;l.qs=transition.queue;l.selected='';l.built=[];l.checked=false;pronSeq++;pronAudio?.pause();if(transition.done){sound('complete');setCoach(l,'done')}else{sound(transition.retry?'retry':'next');l.coachEvent='next';l.coach=castLine(lessonPal(l),'next');l.voiceAvailable=null}render();window.scrollTo(0,0);return}if(!l.selected.trim())return;clearTip();l.ok=correct(q,l.selected);l.checked=true;recordMastery(l.master,q,l.ok);if(l.ok){l.correct++;l.streak++}else l.streak=0;setCoach(l,l.ok?'correct':'wrong');let before=store();let next=applyAttempt(before,q,l.ok);if(!data.prefs.reduce&&typeof navigator!=='undefined')navigator.vibrate?.(l.ok?22:[20,50,20]);const day=todayKey();const ids=new Set(before.daily?.day===day?before.daily.ids:[]);if(!l.generated){if(l.ok)ids.add(q.id);else ids.delete(q.id)}next.daily={day,ids:[...ids],count:(before.daily?.day===day?before.daily.count||0:0)+1};if(l.generated)delete next.cards[q.id];if(l.ok&&!l.guided&&q.track!=='listen'&&cloud?.submitRank&&!l.generated)cloud.submitRank(q.id,l.selected).catch(()=>{});l.xp+=next.xp-before.xp;data.profiles[stateKey()]=next;save();sound(l.ok?'correct':'wrong');render();if(!l.ok&&l.autoHelp)askInline(l,q);if(l.maze&&l.ok)window.scrollTo(0,0);else document.querySelector(l.ok?'.feedback':'.inline-help')?.scrollIntoView?.({block:'nearest'})}});
-app.addEventListener('input',e=>{if(e.target.id==='typed'&&lesson){lesson.selected=e.target.value;$('#check').disabled=!lesson.selected.trim()
+let l=lesson,q=l.qs[l.index];if(b.dataset.answer!==undefined&&!l.checked){l.selected=b.dataset.answer;render()}else if(b.dataset.letter!==undefined&&!l.checked){l.built.push(Number(b.dataset.letter));l.selected=l.built.map(i=>q.letters[i]).join('');render()}else if(b.dataset.undobuilt!==undefined&&!l.checked){l.built.splice(Number(b.dataset.undobuilt),1);l.selected=l.built.map(i=>q.letters[i]).join('');render()}else if(b.id==='check'){clearTimeout(helpTimer);l.explainer='';l.pending=null;if(l.checked){if(l.maze){l.selected='';l.built=[];l.checked=false;render();return}const transition=nextMastery(l.master,l.index);l.index=transition.index;l.qs=transition.queue;l.nudged=false;l.selected='';l.built=[];l.checked=false;pronSeq++;pronAudio?.pause();if(transition.done){sound('complete');setCoach(l,'done')}else{sound(transition.retry?'retry':'next');l.coachEvent='next';l.coach=castLine(lessonPal(l),'next');l.voiceAvailable=null}render();window.scrollTo(0,0);return}if(!l.selected.trim())return;clearTip();l.ok=correct(q,l.selected);l.checked=true;recordMastery(l.master,q,l.ok);if(l.ok){l.correct++;l.streak++}else l.streak=0;setCoach(l,l.ok?'correct':'wrong');let before=store();let next=applyAttempt(before,q,l.ok);if(!data.prefs.reduce&&typeof navigator!=='undefined')navigator.vibrate?.(l.ok?22:[20,50,20]);const day=todayKey();const ids=new Set(before.daily?.day===day?before.daily.ids:[]);if(!l.generated){if(l.ok)ids.add(q.id);else ids.delete(q.id)}next.daily={day,ids:[...ids],count:(before.daily?.day===day?before.daily.count||0:0)+1};if(l.generated)delete next.cards[q.id];if(l.ok&&!l.guided&&q.track!=='listen'&&cloud?.submitRank&&!l.generated)cloud.submitRank(q.id,l.selected).catch(()=>{});l.xp+=next.xp-before.xp;data.profiles[stateKey()]=next;save();sound(l.ok?'correct':'wrong');render();if(!l.ok&&l.autoHelp)askInline(l,q);if(l.maze&&l.ok)window.scrollTo(0,0);else document.querySelector(l.ok?'.feedback':'.inline-help')?.scrollIntoView?.({block:'nearest'})}});
+app.addEventListener('input',e=>{if(e.target.id==='typed'&&lesson){lesson.selected=e.target.value;watchBuddy();$('#check').disabled=!lesson.selected.trim()
  clearTimeout(helpTimer)
  const l=lesson,box=$('#word-help')
  if(l.guided&&box&&!l.checked){

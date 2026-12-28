@@ -67,6 +67,13 @@ export async function handler(req,{env=process.env,fetcher=fetch,clientFactory=c
   payload.max_completion_tokens=420
   payload.model='openai/gpt-oss-20b'
  }
+ if(input.coachingTone===true){
+  const state=data.messages.at(-1).content
+  if(!['retry','streak','thinking','waiting'].includes(state))return json(400,{error:'Invalid state'})
+  payload.model='openai/gpt-oss-20b'
+  payload.messages=[{role:'system',content:'Choose one encouragement tone for an Egyptian school learner, grade '+data.grade+'. Reply exactly play for a gentle joke, calm for reassurance, or cheer for excitement. Prefer calm for retry, cheer for a streak, play for idle waiting.'},{role:'user',content:state}]
+  payload.max_completion_tokens=180
+ }
  const complete=body=>fetcher('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+env.GROQ_API_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(11500)});
  let upstream
  try{upstream=await complete(payload)}catch{}
@@ -79,6 +86,7 @@ export async function handler(req,{env=process.env,fetcher=fetch,clientFactory=c
  if(personal.test(text))return json(200,{discard:true,text:'خلّينا نركز على تعلّم الإنجليزي بدون مشاركة أي معلومات شخصية. اسألني عن كلمة أو قاعدة.'});
  reply=text.trim().slice(0,1000)
  }
+ if(input.coachingTone===true)return json(200,{text:['calm','play','cheer'].includes(reply)?reply:'calm'})
  if(input.hint===true&&input.quickHint===true)return json(200,{text:reply})
  if(id===5||input.readAloud===true&&id===null){
   const az=await azureVoice(reply,/[ء-ي]/.test(reply)?'ar':'en',env,fetcher)

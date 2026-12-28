@@ -22,5 +22,5 @@ test('GO universe keeps age-specific layout and accessibility motion settings',(
  assert.match(css,/@media\(max-width:365px\)/);
  const app=readFileSync(new URL('./app.js',import.meta.url),'utf8');
  assert.match(app,/systemVoicePlaying\(\)/);assert.match(app,/l\.coachEvent='next'/);
- assert.match(app,/data-nav="tutor"/);assert.match(app,/data-dictionary=""/);
+ assert.doesNotMatch(app,/data-nav="tutor"/);assert.match(app,/data-ask-guide/);assert.match(app,/data-dictionary=""/);
 });

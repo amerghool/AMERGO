@@ -560,3 +560,10 @@ html.night #app .instant-tip:has(b){background:#122944;color:white}
 #app .say-answer{font-size:14px;min-height:44px;padding:5px 10px}
 #app .say-answer[aria-pressed=true]{color:#b42d30;background:#fff0f1}
 #app .lesson .say-note{font-size:11px;line-height:1.35;display:block}
+@keyframes palBreathe{0%,100%{transform:translateY(1px) scale(1.012,.99)}50%{transform:translateY(-4px) scale(.99,1.022)}}
+@keyframes palPop{0%{translate:0 7px;opacity:0}100%{translate:0 0;opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce) #app .lesson .coach:not(.coach-win,.coach-retry)>:is(.buddy,img){transform-origin:50% 85%;animation:palBreathe 2.25s ease-in-out infinite,var(--gesture,ameroNod) 3.7s ease-in-out infinite!important}
+ body:not(.reduce) .pal-line:not([hidden]){animation:palPop .2s ease-out}
+}
+#app .lesson .coach .pal-line:not([hidden]){display:block;position:absolute;inset-inline:0;bottom:0;pointer-events:none;color:#1146ae;font-size:15px;font-weight:900;line-height:1.6;text-align:center;text-shadow:0 0 3px white,0 0 6px white,0 0 9px white;background:linear-gradient(transparent,#fffffff5 48%);z-index:1}
