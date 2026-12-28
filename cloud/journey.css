@@ -398,3 +398,15 @@ body:not(.reduce) .coach.coach-retry :is(.buddy,img){animation:reassure .65s eas
 body:not(.reduce) .whisper.hearing .speaker :is(.buddy,img){animation:reassure 2s ease-in-out infinite}
 }
 .game-host :is(.buddy,img){display:block;width:66px;height:66px;object-fit:contain;margin:auto}
+body .spell-launch{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;width:100%;grid-column:1/-1;font-weight:800;color:#0c5081;background:#e4f7ff;border:2px solid #a3deff;border-radius:17px;box-shadow:0 3px #a3deff;padding:13px 16px;text-align:start}
+.spell-launch small{font-size:12px;font-weight:600}
+.word-help,.inline-help{border-radius:16px;padding:12px 15px;margin-top:12px;line-height:1.7;overflow-wrap:anywhere;color:#174376;background:#eaf3ff;font-weight:700}
+.word-help{min-height:52px}
+.word-help:empty{background:transparent}
+.word-help[data-state=notice]{background:#fff2d6;color:#814507}
+.word-help[data-state=ok]{background:#e1faef;color:#096344}
+.inline-help{display:grid;gap:6px;text-align:start}
+.inline-help .plain{color:#114cc8;text-align:start;padding:4px 0}
+.inline-help small{font-weight:500;font-size:12px}
+#inline-explain:empty{display:none}
+@media(max-width:500px){body .spell-launch{padding:11px 12px;font-size:14px}.spell-launch small{font-size:11px}}
