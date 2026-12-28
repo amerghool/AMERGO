@@ -678,3 +678,69 @@ html body #app .lesson:has([data-player]){gap:5px;padding:9px}
 html body #app .lesson:has([data-player]) .coach>:is(.buddy,img){width:90px!important}
 html body #app .lesson:has([data-player]) h1{font-size:17px}
 }
+
+/* AMERGO • daylight */
+html:not(.night) body #app{--app-ink:#112956;--app-card:#fff;--app-tint:#eaf3ff;--app-link:#1252d9;--app-edge:#dae6f8}
+html:not(.night) body #app :is(.main,.inside,.shell,.account-layout){background:#f3f7ff}
+html body #app .shell .main>.top{padding:8px 2px;margin-bottom:4px;background:transparent;border:none;box-shadow:none}
+html body #app .inside>.page-bar,html body main.feature-page>.page-bar{background:transparent;border:0;box-shadow:none;padding:5px 2px 12px;gap:10px}
+html body #app .inside>.page-bar h1,html body main.feature-page>.page-bar h1{font-size:clamp(21px,4vw,28px);font-weight:850}
+html body #app .inside>.page-bar .page-back{border-radius:30px;box-shadow:none}
+html body #app .shell :is(.mobile-nav,.nav) button.active{color:#124ed6;background:#e4eeff;position:relative}
+html body #app .mobile-nav button.active:before{content:"";position:absolute;top:0;width:24px;height:3px;background:#ff8a27;border-radius:8px}
+html body #app .shell .mobile-nav{border-radius:22px 22px 0 0;box-shadow:0 -4px 22px #163e8110;padding-top:7px}
+html body #app .sidebar .nav button{padding-block:14px;border:0}
+html body #app .sidebar .nav button.active{box-shadow:inset -4px 0 #1556ef}
+html body #app :is(.map-tools .hello,.growth .progress-banner,.inside .mentor-plan,.profile-panel .profile-summary,.admin-layout>.muted,.account-visual){
+ position:relative;isolation:isolate;overflow:hidden;border:0;border-radius:24px;padding:20px;color:white;
+ background:radial-gradient(circle at 18% 62%,#ffffff20 0 18%,transparent 18.4% 25%,#ffffff10 25.3% 25.7%,transparent 26%),linear-gradient(119deg,#2875fa,#0941ba 84%);box-shadow:0 8px 20px #1551c61a
+}
+html body #app :is(.map-tools .hello,.growth .progress-banner,.inside .mentor-plan,.profile-panel .profile-summary,.account-visual):before{content:"";position:absolute;left:32%;top:16%;width:16px;height:16px;background:#ffad47;clip-path:polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%);z-index:-1}
+html body #app :is(.hello,.progress-banner,.mentor-plan,.profile-summary,.account-visual) :is(h1,h2,h3,p,b,strong,small){color:white;text-shadow:none}
+html body #app .map-tools .hello h1{font-size:clamp(21px,4vw,29px);margin:0}
+html body #app .map-tools .hello p{margin:4px 0 12px;color:#e3efff}
+html body #app :is(.hello,.mentor-plan) button:not(.pal-door){background:#fff;color:#0c43ba;border:0;box-shadow:0 4px #bbd5ff;border-radius:15px;padding:10px 18px;font-size:15px}
+html body #app .map-tools .pal-door{width:clamp(90px,27vw,140px);background:transparent}
+html body #app .map-tools .pal-door .my-pal{width:100%;height:auto;aspect-ratio:1}
+html body #app .map-tools .spell-launch{grid-column:1/-1;background:#fff1dc;color:#803900;border:0;box-shadow:none;padding:11px 14px;border-radius:15px}
+html body #app .map-tools .spell-launch small{color:#914513}
+html body #app .map-stream .jump a{border-radius:50%;width:36px;height:36px;justify-self:center;display:grid;place-items:center;padding:0}
+html body #app .map-stream .jump a.here{background:#1156dd;color:white;box-shadow:0 0 0 4px #d8e9ff}
+html body #app .map-stream .atlas{padding:7px 0;background:transparent;box-shadow:none}
+html body #app .map-stream .island{border-radius:25px;overflow:hidden;border:1px solid var(--app-edge)}
+html body #app .map-stream .island header{border-radius:0;padding:18px}
+html body #app :is(.training-list .unit-sheet,.profile-panel,.playfield,.growth .progress-skill,.stack .panel,.lesson,.admin-layout,.community,.account-card,.learn-card,.onboard-form){border:1px solid var(--app-edge);border-radius:22px;box-shadow:0 4px 16px #23467908}
+html body #app .training-list .unit-sheet[open]{border-color:#9bc3ff;padding:16px}
+html body #app .training-list .practice-picks button,html body #app .account-links button{box-shadow:none;border:none;border-radius:18px;padding:12px 4px}
+html:not(.night) body #app :is(.practice-picks,.account-links) button:nth-child(1){background:#fff0dd;color:#783100}
+html:not(.night) body #app :is(.practice-picks,.account-links) button:nth-child(2){background:#ddf6f2;color:#075857}
+html:not(.night) body #app :is(.practice-picks,.account-links) button:nth-child(3){background:#eee8ff;color:#462992}
+html body #app .profile-panel .profile-summary{margin-bottom:14px}
+html body #app .profile-summary .avatar{background:#ff9936;color:#112956;border-radius:19px}
+html body #app .profile-panel .setting{padding:14px 0}
+html body #app .tile-grid>.panel{border:0;box-shadow:0 3px 12px #2346790c;padding:14px 5px}
+html body #app .tile-grid .word{font-size:26px;color:var(--app-link)}
+html body #app .shell .playfield:has([data-fun="game"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px}
+html body #app .playfield>*{grid-column:1/-1}
+html body #app .playfield>button[data-fun="game"]{grid-column:auto;display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:138px;padding:10px;border-radius:20px;box-shadow:none}
+html body #app .playfield>button .buddy{width:74px;height:74px}
+html body #app .lesson-actions .primary,html body #app .account-card .primary{border-radius:16px;background:#1255de;box-shadow:0 4px #0a3baa}
+html body #app .lesson .choice{border-radius:17px;box-shadow:0 3px #dae6f7}
+html body #app .lesson .choice.sel{background:#e4efff;color:#053aab;border-color:#2465ea;box-shadow:0 3px #2465ea}
+html body #app .account-layout .account-card{padding:clamp(18px,4vw,36px);border-radius:28px}
+html body #app .account-card input:not([type=checkbox]){padding:13px;border-radius:14px;background:var(--app-tint);color:var(--app-ink);border:1px solid var(--app-edge)}
+html body #app .account-card [data-auth]{width:100%;margin-block:5px}
+html body #app .admin-layout>.muted{font-size:19px;font-weight:800}
+html body #app .admin-layout .tile-grid{gap:12px}
+html body #app .admin-layout .tile-grid>.panel{border-top:4px solid #1558e6}
+html body #app .admin-layout .tile-grid>.panel:nth-child(even){border-color:#ff932e}
+@media(max-width:700px){
+ html body #app .map-tools .hello{padding:14px 16px;min-height:140px}
+ html body #app .map-tools{gap:10px}
+ html body #app .inside>.page-bar{margin-bottom:0}
+ html body #app .inside>.page-bar h1{font-size:22px}
+ html body #app .playfield>button[data-fun="game"]{font-size:14px}
+}
+html body #app .playfield>button[data-fun="game"] :is(.mascot,img){width:74px;height:74px;object-fit:contain}
+html body #app .playfield>button[data-fun="game"] b{display:none}
+html body #app .playfield>button[data-fun="game"]:last-child{grid-column:1/-1;flex-direction:row;min-height:92px}
