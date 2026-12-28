@@ -12,3 +12,4 @@ const version=createHash('sha256').update(await readFile('dist/account.bundle.js
 import {cp} from 'node:fs/promises';await cp('cast','dist/cast',{recursive:true});
 
 await build({entryPoints:['worlds.js'],bundle:true,format:'esm',minify:true,outfile:'dist/worlds.bundle.js'});
+await build({entryPoints:['chess-worker.js'],bundle:true,minify:true,outfile:'dist/chess-worker.bundle.js'});

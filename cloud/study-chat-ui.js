@@ -1,16 +1,17 @@
+import {motion} from './lips.js'
 import {chatSession} from './amergo-session.js'
 import {playParts,retryAudio} from './play-parts.js'
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function studyChatMarkup(){return `<section class="study-chat" data-study-chat>
  <div class="ai-modes" role="group" aria-label="طريقة التعلّم">
  <button data-mode="explain" aria-pressed="true">اشرح لي</button><button data-mode="correct" aria-pressed="false">صحّح لي</button><button data-mode="quiz" aria-pressed="false">اختبرني</button><button data-mode="conversation" aria-pressed="false">نتكلّم</button></div>
- <div class="study-messages" data-study-messages aria-live="polite"><div class="study-message assistant">أهلًا! أنا أميرجو AI. اسألني عن أي كلمة أو قاعدة إنجليزية، أو ابدأ محادثة بالإنجليزي. 😊</div></div>
+ <div class="study-messages" data-study-messages aria-live="polite"><div class="study-message assistant">أهلًا بيك! تحب نشتغل على إيه؟</div></div>
  <div class="study-suggestions"><button class="secondary" type="button" data-study-prompt="اشرح الفرق بين in و on">اشرح الفرق بين in و on</button></div>
- <select data-scene aria-label="تدريب مواقف"><option value="">مواقف للمحادثة</option><option value="airport">في المطار</option><option value="restaurant">في المطعم</option><option value="school">في المدرسة</option></select>
- <label class="study-consent"><input type="checkbox" data-study-consent> أوافق على إرسال الرسائل التعليمية واسم المهارة المطلوب مراجعتها إلى Groq. لن أشارك معلومات شخصية. للطلاب الصغار بموافقة ولي الأمر أو إشراف المعلم.</label>
+ <select hidden data-scene aria-label="تدريب مواقف"><option value="">مواقف للمحادثة</option><option value="airport">في المطار</option><option value="restaurant">في المطعم</option><option value="school">في المدرسة</option></select>
+ <form data-study-form class="study-composer"><textarea data-study-input dir="auto" rows="2" maxlength="600" placeholder="اكتب سؤالك هنا…" aria-label="رسالة إلى أميرجو AI"></textarea><button type="submit" class="primary" data-study-send>إرسال</button></form>
+ <div data-study-status class="small muted" role="status"></div> <label class="study-consent"><input type="checkbox" data-study-consent> أوافق على إرسال رسائلي والمهارة إلى Groq دون بيانات شخصية، بإذن ولي الأمر أو إشراف المعلم للصغار.</label>
  <label class="study-consent"><input type="checkbox" data-say> اسمع الرد بصوت أميرجو AI عبر Microsoft أو Groq</label>
- <form data-study-form class="study-composer"><textarea data-study-input dir="auto" rows="2" maxlength="600" placeholder="اكتب سؤالك هنا…" aria-label="رسالة إلى أميرجو AI"></textarea><button type="submit" class="primary" data-study-send>إرسال ↑</button></form>
- <div data-study-status class="small muted" role="status"></div><button type="button" class="plain" data-study-new>محادثة جديدة</button>
+<button type="button" class="plain" data-study-new>محادثة جديدة</button>
  </section>`}
 export function mountStudyChat(panel,grade,token){
  const root=panel.querySelector('[data-study-chat]');if(!root)return ()=>{};
@@ -24,6 +25,7 @@ export function mountStudyChat(panel,grade,token){
  for(const b of root.querySelectorAll('[data-mode]'))b.onclick=()=>{
   if(session.busy)return
   session.mode=b.dataset.mode
+  $('[data-scene]').hidden=session.mode!=='conversation'
   for(const el of root.querySelectorAll('[data-mode]'))el.setAttribute('aria-pressed',String(el===b))
   const example=$('[data-study-prompt]')
   example.dataset.studyPrompt=example.textContent=examples[session.mode]
@@ -39,9 +41,9 @@ export function mountStudyChat(panel,grade,token){
  const show=t=>{if(!closed)status.textContent=t};
  async function send(value,keep=false){
   const text=String(value).trim();if(!text||session.busy||closed)return;
-  if(!consent.checked){show('فعّل الموافقة على المحادثة التعليمية أولًا.');return}
+  if(!consent.checked){consent.focus();show('فعّل الموافقة على المحادثة التعليمية أولًا.');return}
   if(text.length>600)return;
-  session.busy=true;session.paused=false;player?.pause();sendButton.disabled=true;if(!keep)input.value='';const item=add('user',text);show('أميرجو AI بيفكر…');controller=new AbortController();
+  panel.classList.add('ponder');session.busy=true;session.paused=false;player?.pause();sendButton.disabled=true;if(!keep)input.value='';const item=add('user',text);show('أميرجو AI بيفكر…');controller=new AbortController();
   try{
    const auth=await token?.();if(!auth)throw Error('سجل الدخول أولًا.');
    const next=session.next(text);
@@ -57,14 +59,14 @@ export function mountStudyChat(panel,grade,token){
       if(!body.audio)await retryAudio(body,token,grade,null,controller.signal)
       if(closed||!b.isConnected)return
       b.textContent='اسمع الرد';show('')
-      player?.pause();player=new Audio()
+      player?.pause();player=new Audio();player.onplaying=()=>motion(player,'.ai-head')
       await playParts(player,body,()=>show('اضغط اسمع الرد لتشغيل الصوت'))
      }catch{show('تعذّر تشغيل الصوت. جرّب تاني.')}finally{b.disabled=false}
     }
     message.append(b);if(body.audio&&$('[data-say]').checked)b.click()
    }else if($('[data-say]')?.checked)show('الصوت المصري غير متاح الآن. الرد مكتوب فوق.')
  
-  }catch(e){if(!closed){item.remove();if(!input.value)input.value=text;else{const retry=document.createElement('button');retry.className='plain';retry.textContent='إعادة إرسال · '+text.slice(0,32);retry.onclick=()=>{if(!session.busy&&consent.checked){retry.remove();send(text,true)}};messages.append(retry)}show(e.message||'حاول مرة تانية.')}}finally{session.busy=false;if(!closed)sendButton.disabled=false}
+  }catch(e){if(!closed){item.remove();if(!input.value)input.value=text;else{const retry=document.createElement('button');retry.className='plain';retry.textContent='إعادة إرسال · '+text.slice(0,32);retry.onclick=()=>{if(!session.busy&&consent.checked){retry.remove();send(text,true)}};messages.append(retry)}show(e.message||'حاول مرة تانية.')}}finally{panel.classList.remove('ponder');session.busy=false;if(!closed)sendButton.disabled=false}
  }
  root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.studyPrompt){input.value=b.dataset.studyPrompt;input.focus()}if(b.hasAttribute('data-study-new')&&!session.busy){player?.pause();session.reset();messages.replaceChildren();add('assistant','نبدأ من جديد؟ اسألني عن الإنجليزي!');show('');input.value=''}});
  $('[data-study-form]').addEventListener('submit',e=>{e.preventDefault();send(input.value)});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(input.value)}});

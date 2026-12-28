@@ -1,3 +1,6 @@
+import {strategy} from './chess-ai.js'
+import {castLine} from './cast.js'
+import {playSystemVoice,stopSystemVoice} from './system-voice.js'
 import {Chess} from 'chess.js'
 const types={k:'ملك',q:'وزير',r:'رخ',n:'حصان',b:'فيل',p:'بيدق'}
 const values={p:100,n:320,b:330,r:500,q:900,k:0}
@@ -26,7 +29,27 @@ export function chooseMove(game){
  }
  return choice
 }
-export function openChess(online){
+export function openChess(online,prefs={}){
+ let level='medium',worker,comment='إنت بالأبيض، ورّيني أول نقلة!',run=0
+ function cancel(){run++;clearTimeout(timer);worker?.terminate();worker=null}
+ function think(){
+  const id=++run
+  const finish=m=>{
+   if(id!==run||!dialog.open||!thinking())return
+   cancel();move(m)
+  }
+  timer=setTimeout(()=>{
+   const fallback=()=>finish(level==='easy'?strategy(game,'easy'):chooseMove(game))
+   try{
+    worker=new Worker('/chess-worker.bundle.js')
+    worker.onmessage=e=>finish(e.data)
+    worker.onerror=fallback
+    worker.postMessage({fen:game.fen(),level})
+    timer=setTimeout(fallback,3500)
+   }catch{fallback()}
+  },470)
+ }
+
  const dialog=document.createElement('dialog')
  dialog.dir='rtl';dialog.className='chess-room';dialog.setAttribute('aria-label','استراحة شطرنج')
  document.body.append(dialog)
@@ -51,14 +74,17 @@ export function openChess(online){
  function draw(){
   const last=game.history({verbose:true}).at(-1)
   const side=game.turn()==='w'?'الأبيض':'الأسود'
-  const status=game.isCheckmate()?'كش مات! فاز '+(game.turn()==='w'?'الأسود':'الأبيض'):game.isDraw()?'تعادل':pending?'اختار ترقية البيدق':thinking()?'الكمبيوتر بيفكّر…':'دور '+side+(game.inCheck()?' · كش!':'')
+  const status=game.isCheckmate()?'كش مات! فاز '+(game.turn()==='w'?'الأسود':'الأبيض'):game.isDraw()?'تعادل':pending?'اختار ترقية البيدق':thinking()?'أميرجو بيفكّر…':'دور '+side+(game.inCheck()?' · كش!':'')
   let board=''
   for(let j=0;j<64;j++){
    const i=flip?63-j:j,x=i%8,y=Math.floor(i/8),s='abcdefgh'[x]+(8-y),p=game.get(s)
    const mark=targets.some(m=>m.to===s)
    board+='<button data-square="'+s+'" aria-label="'+s+(p?' '+types[p.type]+(p.color==='w'?' أبيض':' أسود'):'')+'" class="'+[(x+y)%2?'sea':'ice',s===selected?'picked':'',mark?'target':'',last&&[last.from,last.to].includes(s)?'recent':'',p?.type==='k'&&p.color===game.turn()&&game.inCheck()?'danger':''].join(' ')+'">'+(p?icon(p):'')+(j%8===0?'<small>'+(8-y)+'</small>':'')+(j>=56?'<i>'+s[0]+'</i>':'')+'</button>'
   }
-  dialog.innerHTML='<header><b>استراحة شطرنج</b><button data-c="close" aria-label="إغلاق">×</button></header><div class="ch-tools"><button data-c="cpu" aria-pressed="'+cpu+'">ضد الكمبيوتر</button><button data-c="local" aria-pressed="'+!cpu+'">لاعبان</button></div><p role="status">'+status+'</p><div class="ch-grid" dir="ltr">'+board+'</div><div class="ch-tools">'+(pending?['q','r','b','n'].map(t=>'<button data-promote="'+t+'">'+types[t]+'</button>').join('')+'<button data-c="cancel">إلغاء</button>':'<button data-c="undo" '+(!last?'disabled':'')+'>تراجع</button><button data-c="flip">اقلب الرقعة</button><button data-c="restart">جولة جديدة</button>')+'</div>'
+  dialog.innerHTML='<header><b>استراحة شطرنج</b><button data-c="close" aria-label="إغلاق">×</button></header><div class="ch-tools"><button data-c="cpu" aria-pressed="'+cpu+'">أميرجو AI</button><button data-c="local" aria-pressed="'+!cpu+'">لاعبان</button></div><p role="status">'+status+'</p><div class="ch-grid" dir="ltr">'+board+'</div><div class="ch-tools">'+(pending?['q','r','b','n'].map(t=>'<button data-promote="'+t+'">'+types[t]+'</button>').join('')+'<button data-c="cancel">إلغاء</button>':'<button data-c="undo" '+(!last?'disabled':'')+'>تراجع</button><button data-c="flip">اقلب الرقعة</button><button data-c="restart">جولة جديدة</button>')+'</div>'
+  if(cpu){
+   dialog.querySelector('p').insertAdjacentHTML('beforebegin','<div class="rival '+(thinking()?'ponder':'')+'"><img src="'+window.AMERGO_ASSETS.amero+'" alt="أميرو"><b>'+comment+'</b></div><div class="ch-tools levels">'+['easy','medium','hard'].map((k,i)=>'<button data-level="'+k+'" aria-pressed="'+(level===k)+'">'+['سهل','متوسط','صعب'][i]+'</button>').join('')+'</div>')
+  }
   if(online){
    dialog.querySelectorAll('[data-c=cpu],[data-c=local],[data-c=undo],[data-c=restart]').forEach(b=>b.remove())
    if(!game.isGameOver())dialog.querySelector('p').textContent=(other()?'في انتظار المنافس':'دورك')+' · '+status
@@ -67,22 +93,29 @@ export function openChess(online){
  function clear(){pending=selected=null;targets=[]}
  function move(m){
   if(online){clear();sync(m);return}
-  game.move(m);clear();draw()
-  if(thinking())timer=setTimeout(()=>{if(dialog.open&&thinking())move(chooseMove(game))},420)
+  const played=game.move(m);clear()
+  const human=played.color==='w'
+  if(cpu){
+   comment=game.isCheckmate()?(human?'كش مات! علّمني الحركة دي بقى!':'الجولة دي ليا، نعيدها؟'):game.isDraw()?'تعادل! ولا واحد فينا سهل.':game.inCheck()?(human?'يا ساتر، ملكي في خطر!':'كش! هتحمي ملكك إزاي؟'):played.captured?(human?'خدت مني '+types[played.captured]+'! طب استنى…':'شوفت النقلة دي جاية؟'):human?'هممم… أنت ناوي على إيه؟':['دورك يا بطل!','بص على الرقعة كلها…','إيه خطتك دلوقتي؟'][Math.floor(Math.random()*3)]
+  }
+  draw()
+  if(cpu&&prefs.coachVoice!==false&&human&&(game.inCheck()||played.captured))playSystemVoice(castLine(5,game.isCheckmate()?'done':'correct'),'ar',{volume:prefs.voiceVolume??.85})
+  if(thinking())think()
  }
- dialog.onclose=()=>{clearTimeout(timer);dialog.remove()}
+ dialog.onclose=()=>{cancel();if(cpu)stopSystemVoice();dialog.remove()}
  dialog.onclick=e=>{
   const b=e.target.closest('button');if(!b)return
   const {c,square,promote}=b.dataset
+  if(b.dataset.level){level=b.dataset.level;cancel();draw();if(thinking())think();return}
   if(c==='close')return dialog.close()
   if(c==='flip'){flip=!flip;return draw()}
   if(c==='undo'){
-   clearTimeout(timer);clear();game.undo();if(cpu&&game.turn()==='b')game.undo();return draw()
+   cancel();comment='خد وقتك، جرّب خطة تانية.';clear();game.undo();if(cpu&&game.turn()==='b')game.undo();return draw()
   }
   if(c==='local'||c==='cpu'||c==='restart'){
    if(c!=='restart'&&cpu===(c==='cpu'))return
    if(game.history().length&&!game.isGameOver()&&!confirm('تبدأ جولة جديدة وتنهي الجولة الحالية؟'))return
-   clearTimeout(timer);if(c!=='restart')cpu=c==='cpu'
+   cancel();comment='مستعد؟ إنت بالأبيض!';if(c!=='restart')cpu=c==='cpu'
    game.reset();clear();flip=false;return draw()
   }
   if(c==='cancel'){clear();return draw()}

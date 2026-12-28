@@ -42,11 +42,15 @@ import {makeMaze,move,mazeView,badge as goIcon} from './adventure.js';
 import sprites from './friends.js';
 document.documentElement?.style.setProperty("--friends","url("+sprites+")");
 const friend=i=>'<span role="img" aria-label="'+['فِنّو','موج','برق','طيّار'][i]+'" class="buddy buddy-'+i+'"></span>';
+const dockIcon=id=>{
+ const d={home:'M3 10 12 3 21 10V20H15V14H9V20H3Z',units:'M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20',progress:'M4 20V14M12 20V5M20 20V10',profile:'M16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7M4 21Q4 14 12 14Q20 14 20 21',tutor:'M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z'}
+ return '<svg class="dock-mark" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="'+(id==='tutor'?'currentColor':'none')+'"><path d="'+d[id]+'"/></svg>'
+}
 const navs=[['home','home','الرئيسية'],['units','map','المنهج'],['review','repeat','المراجعة'],['progress','star','تقدمي'],['tutor','mic','أميرجو AI'],['profile','user','حسابي']];
 const navigation=(m=false)=>{
  const mobileOrder=['home','units','tutor','progress','profile'],items=m?mobileOrder.map(id=>navs.find(n=>n[0]===id)):navs;
  const current=m?({learn:'units',lesson:'units',review:'home',rank:'progress'}[route]||route):route;
- return '<nav class="'+(m?'mobile-nav':'nav')+'" aria-label="التنقل">'+items.map(([r,i,l])=>'<button class="'+(current===r?'active ':'')+(m&&r==='tutor'?'nav-amero':'')+'" data-nav="'+r+'" '+(current===r?'aria-current="'+(route===r?'page':'location')+'"':'')+'>'+goIcon(i)+'<span>'+(m&&r==='tutor'?'أميرجو AI':r==='units'?'التدريب':l)+'</span></button>').join('')+'</nav>';
+ return '<nav class="'+(m?'mobile-nav':'nav')+'" aria-label="التنقل">'+items.map(([r,i,l])=>'<button class="'+(current===r?'active ':'')+(m&&r==='tutor'?'nav-amero':'')+'" data-nav="'+r+'" '+(current===r?'aria-current="'+(route===r?'page':'location')+'"':'')+'>'+(m?dockIcon(r):goIcon(i))+'<span>'+(m&&r==='tutor'?'أميرجو AI':r==='units'?'التدريب':l)+'</span></button>').join('')+'</nav>';
 };
 const bar=p=>'<span class="progress" role="progressbar" aria-valuenow="'+p+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+p+'%"></i></span>';
 function toast(t){let el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2500)}
@@ -144,7 +148,7 @@ function hub(extra=""){
 }
 function units(){
  const p=data.profile,s=store(),list=unitsFor(p.grade,p.term);
- const gameEntry='<button class="chess-launch" data-chess="yes"><strong>♞</strong><span>استراحة شطرنج</span><small>ضد الكمبيوتر أو مع صاحبك</small></button><button class="arc-entry" data-games="1">'+faces(4)+'<span><b>ألعاب أميرجو</b><small>العب وشارك التحدّي مع صحابك</small></span><strong>‹</strong></button>'
+ const gameEntry='<button class="chess-launch" data-chess="yes"><strong>♞</strong><span>استراحة شطرنج</span><small>ضد أميرجو أو مع صاحبك</small></button><button class="arc-entry" data-games="1">'+faces(4)+'<span><b>ألعاب أميرجو</b><small>العب وشارك التحدّي مع صحابك</small></span><strong>‹</strong></button>'
  if(!list.length)return '<div class="stack go-world">'+hub(gameEntry)+'<button class="primary" data-maze="1" data-unit="0">تحدي المتاهة · تدريب عام</button><h1>رحلتك مع AMERGO</h1><p class="muted">الترم الثاني: تدريبات عامة مؤقتة حتى استكمال محتوى الوحدات.</p><section class="go-world-unit"><header><h2>General Practice</h2></header><div class="go-world-path">'+tracks.map((t,i)=>'<button class="go-map-review" data-start="'+t.id+'" data-unit="0">'+goIcon(['map','mic','star'][i])+'<strong>'+esc(t.name)+'</strong></button>').join('')+'</div></section></div>';
  const shortcuts='<div class="jump">'+list.map(u=>'<a href="#unit-'+u.number+'">'+u.number+'</a>').join('')+'</div>'
  const tools='<div class="quick"><button data-dictionary="">القاموس</button><button data-nav="review">راجع أخطاءك</button><button data-rank="open">المتصدرون</button></div>'
@@ -177,7 +181,7 @@ function tutor(){
  const q=plan.picks[0]
  const subject=q?.track||''
  const tip=q?'<div class="quest"><h2>مراجعة على مقاسك</h2><p dir="auto">'+esc(q.word)+'</p><button data-personal>راجع دلوقتي</button> <button data-explain="'+esc(q.word)+'">اسأل عن المثال</button></div>':''
- return tip+voiceRoom()+tutorMarkup(data.profile.grade).replace('data-study-chat>', 'data-study-chat data-focus="'+esc(subject)+'">')
+ return tutorMarkup(data.profile.grade).replace('</header>', '</header><details class="call-picker"><summary>مكالمة صوتية مع رفيقك</summary>'+voiceRoom()+'</details>').replace('data-study-chat>', 'data-study-chat data-focus="'+esc(subject)+'">')+tip
 }
 function volumeControl(id,value){
  const n=Math.round(value*100)
@@ -278,7 +282,7 @@ if(b.dataset.gear!==undefined){locker(store(),+b.dataset.gear);save();render();r
 if(b.hasAttribute?.('data-loot')){const s=store();if(Math.floor(s.xp/100)>(s.chests||0)){s.chests=(s.chests||0)+1;save();render();sound('complete');toast('كسبت ٥ عملات!')}return}
 if(b.hasAttribute?.('data-certificate')){const n=personal(store(),allQuestions(data.profile.grade)).learned;if(n>=10)certificate(data.profile,n);return}
 if(b.dataset.explain){const input=app.querySelector('[data-study-input]');input.value='اشرح لي الفكرة في المثال ده وبعدين اختبرني بمثال مختلف: '+b.dataset.explain;input.focus();return}
-if(b.dataset.chess){stopWord();stopSystemVoice();openChess();return}
+if(b.dataset.chess){stopWord();stopSystemVoice();openChess(null,data.prefs);return}
 if(b.dataset.volume){
  const key=b.dataset.volume,el=document.getElementById(key)
  const n=Math.min(100,Math.max(0,parseInt(el.textContent)+Number(b.dataset.delta)))

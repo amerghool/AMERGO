@@ -7,7 +7,7 @@ export function closeTutor(){if(active){stopSystemVoice()}if(active){active.clos
 export function tutorMarkup(grade=1){return `<div class="screen amero-screen">
 <section class="panel ai-panel amero-shell">
   <header class="ai-head"><img src="${esc(window.AMERGO_ASSETS?.amero||'')}" alt="أميرو"><div><h1>أميرجو AI</h1><span class="ai-status" data-ai-status>جارٍ التحقق من الاتصال…</span></div></header>
-  <nav class="amero-tabs" data-tutor-tabs aria-label="نوع المحادثة"><button type="button" data-tutor-view="study" aria-pressed="true">💬 اسأل أميرجو AI</button><button type="button" data-tutor-view="guided" aria-pressed="false">تدريب المحادثة</button><button type="button" data-tutor-view="free" hidden aria-pressed="false">اختبار صوتي للبالغين</button></nav><div data-tutor-study>${studyChatMarkup()}</div>
+  <nav class="amero-tabs" data-tutor-tabs aria-label="نوع المحادثة"><button type="button" data-tutor-view="study" aria-pressed="true">الدردشة</button><button type="button" data-tutor-view="guided" aria-pressed="false">مواقف تفاعلية</button><button type="button" data-tutor-view="free" hidden aria-pressed="false">اختبار صوتي للبالغين</button></nav><div data-tutor-study>${studyChatMarkup()}</div>
   <section class="guided-tutor" data-tutor-guided hidden>
     <h2>${grade>=7?'English Conversation Lab':'نتكلم إنجليزي؟'}</h2><p class="muted small">${grade>=7?'تدرّب على المواقف اليومية والتعبير عن رأيك في محادثات مناسبة للإعدادي.':'اختار موضوع وابدأ المحادثة مع أميرجو AI.'}</p>
     <div class="conversation-topics amero-topics">${dialoguesFor(grade).map(d=>`<button type="button" class="secondary" data-conversation="${esc(d.id)}" aria-pressed="false">${esc(d.title)}</button>`).join('')}</div>
