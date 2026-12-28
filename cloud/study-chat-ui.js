@@ -59,7 +59,7 @@ export function mountStudyChat(panel,grade,token){
       if(!body.audio)await retryAudio(body,token,grade,null,controller.signal)
       if(closed||!b.isConnected)return
       b.textContent='اسمع الرد';show('')
-      player?.pause();player=new Audio();player.onplaying=()=>motion(player,'.ai-head')
+      player?.pause();player=new Audio();player.onplaying=()=>motion(player,'.ai-head',player.spokenPart||body.text)
       await playParts(player,body,()=>show('اضغط اسمع الرد لتشغيل الصوت'))
      }catch{show('تعذّر تشغيل الصوت. جرّب تاني.')}finally{b.disabled=false}
     }

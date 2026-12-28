@@ -11,7 +11,7 @@ export async function playSystemVoice(text,language,{grade=6,term=1,token=null,v
  if(language==='ar'&&typeof Audio==='function'){
   const path=castURL(text),clip=path||recordedClip(text,pal);
   if(clip)try{current=new Audio(clip);
-  current.volume=Math.max(0,Math.min(1,volume));await current.play();if(id===sequence)motion(current,globalThis.document?.querySelector?.('.arcade[open]')?'.arcade .coach, .arcade .arc-guide':'.rival, .coach, .go-result');return id===sequence?'elevenlabs-recorded':'cancelled'}catch{if(id!==sequence)return 'cancelled';if(path)return 'unavailable'}
+  current.volume=Math.max(0,Math.min(1,volume));await current.play();if(id===sequence)motion(current,globalThis.document?.querySelector?.('.arcade[open]')?'.arcade .coach, .arcade .arc-guide':'.rival, .den .my-pal, .playfield .actor, .playfield .game-host, .coach, .go-result',text);return id===sequence?'elevenlabs-recorded':'cancelled'}catch{if(id!==sequence)return 'cancelled';if(path)return 'unavailable'}
  }
  const key=language+':'+text;
  if(token&&typeof Audio==='function'){
@@ -22,7 +22,7 @@ export async function playSystemVoice(text,language,{grade=6,term=1,token=null,v
     if(resp.ok){const blob=await resp.blob();if(blob.size>44&&blob.size<4194304){url=URL.createObjectURL(blob);if(cache.size>=24){const old=cache.keys().next().value;URL.revokeObjectURL(cache.get(old).url);cache.delete(old)}provider=resp.headers?.get('X-Amergo-Voice');cache.set(key,{url,provider})}}
    }}
    if(id!==sequence)return 'cancelled';
-   if(url){current=new Audio(url);current.volume=Math.max(0,Math.min(1,volume));await current.play();if(id===sequence)motion(current,globalThis.document?.querySelector?.('.arcade[open]')?'.arcade .coach, .arcade .arc-guide':'.rival, .coach, .go-result');return id===sequence?(provider||(language==='ar'?'groq-ar-sa':'groq-en')):'cancelled'}
+   if(url){current=new Audio(url);current.volume=Math.max(0,Math.min(1,volume));await current.play();if(id===sequence)motion(current,globalThis.document?.querySelector?.('.arcade[open]')?'.arcade .coach, .arcade .arc-guide':'.rival, .den .my-pal, .playfield .actor, .playfield .game-host, .coach, .go-result',text);return id===sequence?(provider||(language==='ar'?'groq-ar-sa':'groq-en')):'cancelled'}
   }catch{}
  }
  if(id!==sequence)return 'cancelled';

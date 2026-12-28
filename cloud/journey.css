@@ -263,3 +263,138 @@ body .split-map .hello button:not(.pal-door){background:#1557ed;color:white;box-
  .split-map .hello button:not(.pal-door){min-height:37px;padding:6px 14px;margin-top:8px}
 }
 body .sidebar{overflow-y:auto;scrollbar-width:thin}html.night .rail-report button{color:#90bdff}html.night .lesson-trail .next-flag{color:#1557ed}
+
+/* Inside pages */
+html:not(.night) body:has(.inside) :is(.shell,.main,.top),html:not(.night) body:has(.inside){background:#fff}
+.inside{width:min(100%,820px);margin:auto;--edge:#e2eaf3;--pale:#f3f8ff;--ink:#153360;--accent:#1557ed;color:var(--ink)}
+html.night .inside{--edge:#364c6b;--pale:#1c3254;--ink:#eef5ff;--accent:#91bcff}
+.inside .section-title{display:flex;align-items:center;gap:16px;margin-bottom:12px;text-align:start}
+.section-title .dock-mark{width:54px;height:54px;padding:9px;flex:none;border-radius:17px;background:var(--pale)}
+.inside .section-title h1{font-size:clamp(21px,3vw,28px);margin:0;color:var(--ink);line-height:1.45}
+.section-title p{font-size:14px;margin:3px 0 0;overflow-wrap:anywhere}
+html:not(.night) .inside .panel:not(.ai-panel),.unit-sheet{border:2px solid var(--edge);border-radius:20px;box-shadow:none}
+.inside :is(.primary,.secondary),.account-card .primary,.dictionary-dialog .primary{border-radius:15px;min-height:46px;padding:10px 14px;font-size:15px;font-weight:800}
+.inside .primary:not(:disabled),.account-card .primary,.dictionary-dialog .primary{background:#1557ed;color:white;box-shadow:0 4px #0d40bd}
+.inside .secondary:not(:disabled){color:var(--accent);background:var(--pale);border:1px solid var(--edge);box-shadow:0 3px var(--edge)}
+.inside button:active:not(:disabled){translate:0 2px;box-shadow:none}
+.training-list,.inside .stack{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.pair,.account-links,.practice-picks{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.unit-sheet{padding:0 18px}
+.unit-sheet[open]{padding-bottom:20px;border-color:#9ec9ff}
+.unit-sheet summary{display:flex;gap:14px;align-items:center;cursor:pointer;list-style:none;min-height:76px;padding:12px 0;font-weight:800}
+.unit-sheet summary::-webkit-details-marker{display:none}
+.unit-sheet summary b{background:var(--pale);color:var(--accent);border-radius:14px;display:grid;place-items:center;width:42px;height:42px;flex:none}
+.unit-sheet[open] summary b{background:#1557ed;color:white}
+.unit-sheet summary span{flex:1;text-align:start;overflow-wrap:anywhere}
+.unit-sheet summary small{direction:ltr;font-weight:600;font-size:12px}
+.unit-sheet summary:after{content:'⌄';color:var(--accent);font-size:20px}
+.unit-sheet[open] summary:after{transform:rotate(180deg)}
+.unit-sheet>.progress{margin:0 0 16px}
+.account-links,.practice-picks{grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0 20px}
+.practice-picks{grid-template-columns:repeat(auto-fit,minmax(min(105px,30%),1fr))}
+.account-links button,.practice-picks button{border-radius:16px;background:var(--pale);color:var(--ink);padding:12px 3px;font-weight:800;display:grid;justify-items:center;gap:6px;align-items:center;border:1px solid var(--edge);box-shadow:0 3px var(--edge)}
+.practice-picks :is(img,.buddy){width:65px;height:65px;object-fit:contain}
+.account-links .dock-mark{width:32px;height:32px}
+.inside .tile-grid,.admin-layout .tile-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+.page-review .tile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.inside .tile-grid .panel,.admin-layout .tile-grid .panel{text-align:center;padding:16px 6px}
+.inside .tile-grid h3,.admin-layout .tile-grid h3{margin:4px 0;font-size:14px}
+.inside .tile-grid .word,.admin-layout .tile-grid .word{font-size:26px;padding:4px;color:var(--accent,#1557ed)}
+.tile-grid .dock-mark{width:32px;height:32px}
+.growth .progress-banner{padding:20px 26px;border-radius:22px}
+.growth .progress-banner :is(h1,p){margin:3px 0}
+.growth .progress-banner img{max-height:148px}
+.growth .progress-skill:nth-of-type(2) i{background:#12b783}
+.growth .progress-skill:nth-of-type(3) i{background:#ff9928}
+.inside .progress{height:11px;background:var(--edge)}
+.inside .progress i{background:#216dff}
+.inside .setting{padding:14px 0;gap:12px;border-color:var(--edge)}
+.inside .setting label{font-weight:700}
+.inside .profile-panel #reset,.inside .profile-panel #logout{color:#c53838;background:#fff6f6;border-color:#ffdada;box-shadow:none}
+.inside .settings-list{margin-top:0!important}
+.inside .community{margin:20px 0}
+.inside .community h2,.inside .community p,.inside .community h3{margin:0}
+.inside .community h3{border-top:1px solid var(--edge);padding-top:20px;margin-top:12px}
+.community form,.community details{padding:16px;border-radius:16px;background:var(--pale,#eff6ff)}
+.community :is(input,select),.account-card input:not([type=checkbox]),.dictionary-search input,.onboard-form :is(select,input:not([type=checkbox])){border:2px solid #deE8f6;border-radius:15px;min-width:0;padding:12px;font-size:16px}
+.community form>*{min-width:0;max-width:100%}
+.inside .rank-row b{border-radius:11px;background:var(--pale);padding:7px 12px}
+.inside .rank-row:nth-of-type(1) b{background:#ffdf84;color:#794501}
+.inside .rank-row strong{color:var(--accent)}
+.inside .empty img{width:120px;height:120px;object-fit:contain}
+.inside .island .chapters button{margin:0;box-shadow:0 3px #cddff9;border-radius:17px;padding:14px}
+.inside .island header{background:#1557ed}
+.inside .chapters button:last-child{background:#fff3da;box-shadow:0 4px #ffbc58}
+.inside .learn-card,.dictionary-sense{border:1px solid var(--edge,#dfebf9);border-radius:18px;padding:16px}
+.inside .learn-hero .mascot{max-width:100px;object-fit:contain}
+.inside .playfield:has([data-fun=game]){grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.playfield:has([data-fun=game])>:not([data-fun=game]){grid-column:1/-1}
+.playfield [data-fun=game]{background:#edf5ff;padding:14px 10px;box-shadow:0 4px #bdd9ff;display:grid;grid-template-columns:64px 1fr auto;text-align:right}
+.playfield [data-fun=game]:nth-of-type(2n){background:#e0f9f0;box-shadow:0 4px #a3e5d6}
+.playfield [data-fun=game]:nth-of-type(3n){background:#fff4dd;box-shadow:0 4px #ffd287}
+.playfield [data-fun=game] :is(img,.buddy){width:60px;height:60px}
+.playfield [data-fun=game] b{font-size:24px}
+.inside .den .my-pal{width:136px;background:radial-gradient(circle,#fff3cf 0 62%,transparent 63%)}
+.inside .den .cast-row button[aria-pressed=true]{background:#1557ed;color:white}
+.inside .den .gear,.inside .den .cast-row{gap:12px}
+.inside .study-message.user{background:#1557ed;color:white;border:0;border-radius:18px 18px 18px 4px}
+.inside .study-message.assistant{background:var(--pale);color:var(--ink);border:none}
+.inside .amero-screen .ai-head{border-radius:20px;padding:14px 20px}
+.inside .study-consent{color:var(--ink)}
+.inside .amero-tabs,.inside .ai-modes{background:var(--pale);border-radius:16px;padding:5px}
+.inside .amero-tabs button,.inside .ai-modes button{color:var(--ink);background:transparent;border-radius:12px}
+.inside :is(.amero-tabs,.ai-modes) button[aria-pressed=true]{background:#1557ed;color:white}
+.account-layout .account-visual,.onboard-visual{border-radius:30px}
+.dictionary-dialog .dictionary-word{background:#eaf3ff;border-radius:16px;padding:14px}
+.dictionary-dialog .dictionary-head{border-bottom:1px solid #dfeafa;padding-bottom:12px}
+.admin-layout .tile-grid{margin-block:24px}
+.page-lesson .lesson-top .progress i{background:#14bb88}
+.page-lesson .lesson-top .progress{height:14px}
+.page-lesson .lesson .coach-text{border-radius:19px}
+.page-lesson .feedback.good{background:#e2f9ee;color:#086748}
+.page-lesson .feedback.bad{background:#fff0e9;color:#963814}
+@media(min-width:960px){
+.inside .growth{grid-template-columns:repeat(2,minmax(0,1fr))}
+.growth :is(.progress-banner,.tile-grid,.pair){grid-column:1/-1}
+.inside .growth>.panel{padding:18px}
+.inside .profile-panel{padding:28px 36px}
+}
+@media(max-width:580px){
+.inside .section-title{gap:10px;margin-bottom:4px}
+.inside .section-title .dock-mark{width:44px;height:44px}
+.inside .playfield:has([data-fun=game]){grid-template-columns:minmax(0,1fr)}
+.inside .tile-grid h3,.admin-layout .tile-grid h3{font-size:12px}
+.inside .tile-grid .panel{padding:10px 4px}
+.inside .pair button,.inside .practice-picks button,.inside .account-links button{font-size:13px;padding:10px 4px}
+.unit-sheet{padding-inline:12px}
+.unit-sheet summary{gap:8px;font-size:14px}
+.unit-sheet summary b{width:33px;height:33px}
+.practice-picks{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.practice-picks :is(img,.buddy){width:50px;height:50px}
+.inside .pair,.inside .account-links,.inside .tile-grid{gap:8px}
+.inside .setting .secondary{flex:1 0 auto}
+.inside .amero-screen .ai-head{padding:9px 16px}
+.inside .amero-tabs,.inside .ai-modes{padding:2px}
+.growth .progress-banner{padding:14px}
+.community form{display:grid;grid-template-columns:minmax(0,1fr)}
+}
+
+/* Companion gestures use independent transform channels. */
+@keyframes finnoPeek{0%,65%,100%{rotate:0deg}72%{rotate:-9deg;translate:3px -3px}84%{rotate:5deg}}
+@keyframes mougSwim{0%,100%{rotate:-4deg;translate:-3% 0}50%{rotate:5deg;translate:3% -5%}}
+@keyframes barqRead{0%,60%,100%{rotate:0deg}70%,80%{rotate:5deg;translate:0 3%}89%{rotate:-3deg;translate:0 -3%}}
+@keyframes tayyarFly{0%,100%{translate:0 2%}35%{translate:3% -8%;rotate:5deg}70%{translate:-3% -4%;rotate:-6deg}}
+@keyframes gogoJump{0%,60%,100%{translate:0 0;scale:1}70%{scale:1.05 .95}80%{translate:0 -12%;scale:.98 1.04}90%{translate:0 0;scale:1.05 .95}}
+@keyframes ameroNod{0%,55%,100%{rotate:0deg}65%,85%{translate:0 4%;rotate:3deg}75%,95%{translate:0 -3%;rotate:-2deg}}
+@keyframes cheers{35%{translate:0 -14%;rotate:-7deg}70%{rotate:4deg}}
+@keyframes reassure{50%{rotate:8deg;translate:0 3%}}
+@media(prefers-reduced-motion:no-preference){
+.buddy-0{--gesture:finnoPeek}.buddy-1{--gesture:mougSwim}.buddy-2{--gesture:barqRead}.buddy-3{--gesture:tayyarFly}
+img[alt="جوجو"]{--gesture:gogoJump}
+body:not(.reduce) :is(.speaker,.coach,.my-pal,.rival,.ai-head,.actor,.waypoint.highlight .way-face) :is(img,.buddy){animation:var(--gesture,ameroNod) 3.8s ease-in-out infinite;transform-origin:50% 78%}
+body:not(.reduce) :is(.speaker,.coach,.my-pal,.rival,.ai-head,.actor) .articulating{animation-duration:1.4s}
+body:not(.reduce) .coach.coach-win :is(.buddy,img){animation:cheers .54s ease-out,var(--gesture,ameroNod) 2s .54s infinite}
+body:not(.reduce) .coach.coach-retry :is(.buddy,img){animation:reassure .65s ease-in-out,var(--gesture,ameroNod) 3s .65s infinite}
+body:not(.reduce) .whisper.hearing .speaker :is(.buddy,img){animation:reassure 2s ease-in-out infinite}
+}
+.game-host :is(.buddy,img){display:block;width:66px;height:66px;object-fit:contain;margin:auto}

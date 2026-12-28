@@ -1,5 +1,5 @@
 // Local jaw displacement, sampled from the original artwork only.
-const positions=[[.60,.51,-.21],[.72,.42,-.24],[.63,.44,-.17],[.49,.49,-.15],[.48,.70,.04]]
+const positions=[[.600,.513,-.18,.089,.073],[.723,.431,-.22,.102,.085],[.629,.438,-.17,.086,.071],[.498,.504,-.17,.076,.078],[.485,.698,.04,.088,.064],[.484,.664,.02,.097,.077]]
 let current
 export function stopMotion(){current?.();current=null}
 export function power(samples,rate){
@@ -11,49 +11,85 @@ export function power(samples,rate){
  }
  return out
 }
+
+// Approximate articulation from transcript, gated by the actual recording.
+// Allocate letters only across audible frames so pauses do not consume text.
+export function shapes(samples,rate,text=''){
+ const envelope=power(samples,rate)
+ const symbols=(text.toLowerCase().match(/th|sh|ee|oo|[a-zء-ي]/gu)||[]).flatMap(x=>{
+  if(/^[بمbmp]$/.test(x))return ['seal']
+  if(/^[فfv]$/.test(x))return ['lip']
+  if(['ث','ذ','ظ','th'].includes(x))return ['tip']
+  if(['و','o','oo','u'].includes(x))return ['round','round']
+  if(['ي','e','ee','i'].includes(x))return ['wide','wide']
+  if(/[اأآعa]/.test(x))return ['open','open']
+  return ['talk']
+ })
+ let total=0,at=0
+ const weights=envelope.map(e=>e<.035?0:Math.sqrt(e))
+ for(const w of weights)total+=w
+ return weights.map((w,i)=>{
+  if(!w)return [1,0,'rest']
+  const shape=symbols[Math.floor((at+w/2)/total*symbols.length)]||'talk';at+=w
+  const [gap,width]={seal:[0,0],lip:[.21,.13],tip:[.44,.08],wide:[.52,.68],round:[.83,-.72],open:[1,.1],talk:[.71,.05]}[shape]
+  return [1-1.45*gap*Math.min(1,Math.sqrt(envelope[i])*1.35),width,shape]
+ })
+}
+const maps=new Map()
 function jaw(id){
- const [cx,cy,angle]=positions[id],c=document.createElement('canvas')
- c.width=c.height=128
- const ctx=c.getContext('2d'),map=ctx.createImageData(128,128)
- for(let y=0;y<128;y++)for(let x=0;x<128;x++){
-  const dx=x/128-cx,dy=y/128-cy-angle*dx
-  const mask=Math.exp(-((dx/.093)**4)-((dy/.112)**2))
-  const offset=4*(y*128+x)
-  map.data.set([128,128+Math.round(115*mask*Math.tanh(dy/.035)),128,255],offset)
+ const [cx,cy,angle,rx,ry]=positions[id]
+ function field(vertical){
+  const key=id+':'+vertical
+  if(maps.has(key))return maps.get(key)
+  const c=document.createElement('canvas');c.width=c.height=160
+  const ctx=c.getContext('2d'),map=ctx.createImageData(160,160)
+  for(let y=0;y<160;y++)for(let x=0;x<160;x++){
+   const dx=x/160-cx,dy=y/160-cy-angle*dx
+   const mask=Math.exp(-((dx/rx)**4)-((dy/ry)**4))
+   // Compress from within the muzzle. Clamp sampling before the nose or chin.
+   const edge=dy<0?ry*.68:ry*1.24
+   const envelope=Math.exp(-((dx/rx)**4))*Math.max(0,1-Math.abs(dy)/edge)
+   const shift=vertical?Math.round(115*envelope*Math.tanh(dy/.01)*(dy<0?.61:1)):Math.round(85*mask*Math.tanh(dx/.036))
+   map.data.set([128+(vertical?0:shift),128+(vertical?shift:0),128,255],4*(y*160+x))
+  }
+  ctx.putImageData(map,0,0)
+  const url=c.toDataURL();maps.set(key,url);return url
  }
- ctx.putImageData(map,0,0)
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
  svg.setAttribute('width','0');svg.setAttribute('height','0');svg.style.position='absolute'
- svg.innerHTML='<defs><filter id="speech-jaw" color-interpolation-filters="sRGB" primitiveUnits="objectBoundingBox"><feImage width="1" height="1" x="0" y="0" result="field" href="'+c.toDataURL()+'"/><feDisplacementMap in="SourceGraphic" in2="field" xChannelSelector="R" yChannelSelector="G" scale="0"/></filter></defs>'
+ svg.innerHTML='<defs><filter id="speech-jaw" color-interpolation-filters="sRGB" primitiveUnits="objectBoundingBox"><feImage width="1" height="1" x="0" y="0" result="v" href="'+field(true)+'"/><feDisplacementMap in="SourceGraphic" in2="v" xChannelSelector="R" yChannelSelector="G" scale="0" result="jaw"/><feImage width="1" height="1" x="0" y="0" result="h" href="'+field(false)+'"/><feDisplacementMap in="jaw" in2="h" xChannelSelector="R" yChannelSelector="G" scale="0"/></filter></defs>'
  document.body.append(svg)
  return svg
 }
-export function motion(source,selector='.coach'){
+export function motion(source,selector='.coach',text=''){
  if(typeof requestAnimationFrame!=='function'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('reduce'))return
  stopMotion()
- let node,filter,scale,raf,frames,level=0,done=false
- const start=performance.now()
- const clean=()=>{done=true;cancelAnimationFrame(raf);node?.style.removeProperty('filter');filter?.remove()}
+ let node,filter,v,h,raf,frames,level=0,width=0,done=false,oldFilter
+ const release=()=>{if(node){node.style.filter=oldFilter;node.classList.remove('articulating');delete node.dataset.mouth}filter?.remove()}
+ const clean=()=>{if(done)return;done=true;cancelAnimationFrame(raf);release();if(current===clean)current=null}
  current=clean
- for(const e of ['ended','end','error','pause'])source.addEventListener?.(e,clean,{once:true})
+ for(const e of ['ended','error','pause'])source.addEventListener?.(e,clean,{once:true})
  const local=source.src?.startsWith(location.origin+'/cast/')
- if((local||source.src?.startsWith('data:audio/'))&&window.OfflineAudioContext){
+ if((local||source.src?.startsWith('data:audio/')||source.src?.startsWith('blob:'))&&window.OfflineAudioContext){
   const decoder=new OfflineAudioContext(1,1,22050)
-  const data=local?fetch(source.src,{cache:'force-cache'}).then(r=>r.arrayBuffer()):Promise.resolve(Uint8Array.from(atob(source.src.split(',')[1]),c=>c.charCodeAt(0)).buffer)
-  data.then(buf=>decoder.decodeAudioData(buf)).then(b=>frames=power(b.getChannelData(0),b.sampleRate)).catch(()=>{})
+  const data=source.src.startsWith('data:')?Promise.resolve(Uint8Array.from(atob(source.src.split(',')[1]),c=>c.charCodeAt(0)).buffer):fetch(source.src,{cache:'force-cache'}).then(r=>r.arrayBuffer())
+  data.then(buf=>decoder.decodeAudioData(buf)).then(b=>{if(!done)frames=shapes(b.getChannelData(0),b.sampleRate,text)}).catch(()=>{})
  }
- function tick(now){
-  if(done||source.ended||source.paused||now-start>45000)return clean()
+ function tick(){
+  if(done||source.ended||source.paused)return clean()
   const next=document.querySelector(selector)?.querySelector('.buddy,img')
   if(next&&node!==next){
-   node?.style.removeProperty('filter');node=next;filter?.remove()
-   filter=jaw(Number(node.className.match(/buddy-(\d)/)?.[1]??4))
-   scale=filter.querySelector('feDisplacementMap');node.style.filter='url(#speech-jaw)'
+   release();node=next;oldFilter=node.style.filter
+   const id=Number(node.className.match(/buddy-(\d)/)?.[1]??(node.alt==='جوجو'?4:5))
+   filter=jaw(id);[v,h]=filter.querySelectorAll('feDisplacementMap')
+   node.style.filter='url(#speech-jaw)';node.classList.add('articulating')
   }
-  const t=source.currentTime??(now-start)/1000
-  const value=frames?(frames[Math.floor(t*40)]||0):.47+.26*Math.sin(t*29)+.17*Math.sin(t*47)
-  level+=(value-level)*(value>level?.68:.4)
-  scale?.setAttribute('scale',String(.087-.114*level))
+  if(frames&&node){
+   const [a,b,shape]=frames[Math.floor(source.currentTime*40)]||[1,0,'rest']
+   if(node.dataset.mouth!==shape)node.dataset.mouth=shape
+   level+=(a-level)*.58;width+=(b-width)*.48
+   v.setAttribute('scale',((level<0?.048:.092)*level).toFixed(4));h.setAttribute('scale',(-.055*width).toFixed(4))
+  }
   raf=requestAnimationFrame(tick)
  }
  raf=requestAnimationFrame(tick)

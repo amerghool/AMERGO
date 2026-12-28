@@ -1,7 +1,10 @@
+import {phrases} from './server/phrases.js'
 export function playParts(player,body,onError){
  const queue=[body.audio,...(body.continuation||[])]
+ const words=queue.length>1?phrases(body.text||''):[body.text||'']
  const done=player.onended
  function next(){
+  player.spokenPart=words.shift()||''
   player.src='data:'+(body.mime==='audio/mpeg'?'audio/mpeg':'audio/wav')+';base64,'+queue.shift()
   return player.play()
  }

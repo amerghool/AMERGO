@@ -12,7 +12,7 @@ export function playground(node,grade,prefs,faces){
  const title=()=>'<header>'+button('menu',0,'رجوع')+'<b>'+games[g]+'</b><span>'+index+' / '+deck.length+'</span></header>'
  function menu(){
   stopSystemVoice();busy=false
-  node.innerHTML='<h2>ميدان الألعاب</h2><label>الترم الأول · <select>'+[1,2,3,4,5,6].map(i=>'<option value="'+i+'" '+(unit===i?'selected':'')+'>الوحدة '+i+'</option>').join('')+'</select></label>'+games.map((t,i)=>button('game',i,faces(guides[i])+t+' <b>‹</b>')).join('')
+  node.innerHTML='<h2>ميدان الألعاب</h2><div class="pair"><button data-chess="yes">شطرنج أميرجو</button><button data-nav="arena">العب مع صاحبك</button></div><label>الترم الأول · <select>'+[1,2,3,4,5,6].map(i=>'<option value="'+i+'" '+(unit===i?'selected':'')+'>الوحدة '+i+'</option>').join('')+'</select></label>'+games.map((t,i)=>button('game',i,faces(guides[i])+t+' <b>‹</b>')).join('')
   node.querySelector('select').onchange=e=>unit=+e.target.value
  }
  function begin(){
@@ -31,7 +31,7 @@ export function playground(node,grade,prefs,faces){
  function draw(){
   const q=deck[index]
   if(!q){node.innerHTML=title()+'<h2>كسبت الجولة!</h2><p>محاولات إضافية · '+errors+'</p>'+button('game',g,'جولة جديدة');return}
-  let html=title()+(g===1?'<p>دروع القلعة '+('🛡️'.repeat(Math.max(0,3-errors))||'·')+'</p>':'')
+  let html=title()+(g>=3?'<div class="game-host">'+faces(guides[g])+'</div>':'')+(g===1?'<p>دروع القلعة '+('🛡️'.repeat(Math.max(0,3-errors))||'·')+'</p>':'')
   if(g===4)html+='<p>افتح كارتين ووصل الكلمة بمعناها</p><div class="memory">'+steps.map((s,i)=>button('flip',i,solved.includes(s.i)?'✓':picked.includes(i)?esc(s.t):'؟')).join('')+'</div>'
   else if(g===3)html+='<h3>'+esc(q.answer)+'</h3><p>اضغط على الحروف المتجاورة بالترتيب</p><b dir="ltr">'+picked.map(n=>grid.letters[n]).join('')+'</b><div class="hunt" dir="ltr" style="grid-template-columns:repeat('+grid.w+',1fr)">'+grid.letters.map((v,i)=>button('letter',i,picked.includes(i)?'·':v)).join('')+'</div>'+button('clear',0,'امسح')
   else{

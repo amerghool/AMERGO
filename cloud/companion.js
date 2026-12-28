@@ -47,13 +47,13 @@ export function companion(i,face,grade,cloud,q,volume,session){
     if(!dialog.open)return
     replay.textContent='اسمع الرد تاني';status.textContent=line
    }
-   const audio=player=new Audio();audio.volume=volume;audio.onplaying=()=>{if(player===audio)motion(audio,'.speaker')}
-   try{await playParts(audio,clip,()=>{if(player===audio){dialog.classList.remove('talking');status.textContent=line+' · اضغط لإعادة الصوت'}});if(player===audio)motion(audio,'.speaker')}catch{status.textContent=line+' · اتأكد من إعدادات الصوت'}
+   const audio=player=new Audio();audio.volume=volume;audio.onplaying=()=>{if(player===audio)motion(audio,'.speaker',audio.spokenPart||line)}
+   try{await playParts(audio,clip,()=>{if(player===audio){dialog.classList.remove('talking');status.textContent=line+' · اضغط لإعادة الصوت'}});}catch{status.textContent=line+' · اتأكد من إعدادات الصوت'}
   }
   if(clip?.audio&&typeof Audio==='function'){
-   const audio=player=new Audio();audio.volume=volume;audio.onplaying=()=>{if(player===audio)motion(audio,'.speaker')}
+   const audio=player=new Audio();audio.volume=volume;audio.onplaying=()=>{if(player===audio)motion(audio,'.speaker',audio.spokenPart||line)}
    audio.onended=()=>{if(player!==audio)return;dialog.classList.remove('talking');player=null;if(live&&dialog.open)listen()}
-   try{await playParts(audio,clip,()=>{if(player===audio){dialog.classList.remove('talking');status.textContent=line+' · اضغط لإعادة الصوت'}});if(player===audio){motion(audio,'.speaker');dialog.classList.add('talking');btn.textContent='قاطع الرد واتكلم'};return}catch{if(player!==audio)return;player=null}
+   try{await playParts(audio,clip,()=>{if(player===audio){dialog.classList.remove('talking');status.textContent=line+' · اضغط لإعادة الصوت'}});if(player===audio){dialog.classList.add('talking');btn.textContent='قاطع الرد واتكلم'};return}catch{if(player!==audio)return;player=null}
   }
   live=false;disconnect();stop()
   status.textContent+=' · تعذّر تحميل الصوت. الرد مكتوب فوق.'
