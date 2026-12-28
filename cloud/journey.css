@@ -550,3 +550,13 @@ body.page-lesson #app .lesson .lesson-actions{box-shadow:none}
 }
 .boss-meter .lit{transition:background .2s}
 .page-lesson .lesson:has(.coach-win) .buddy-4{transform:rotate(-6deg)}
+#app .instant-tip{margin:5px auto;max-width:550px;line-height:1.45;font-size:15px;overflow-wrap:anywhere}
+#app .instant-tip b{color:#1457d5}
+#app .instant-tip small{display:block;font-size:11px;color:#556681;line-height:1.3}
+#app .instant-tip .partner-hint{margin:0}
+html.night #app .instant-tip :is(small,b){color:#b3dcff}
+#app .instant-tip:has(b){background:#edf6ff;border-radius:14px;padding:8px 12px;color:#132c51}
+html.night #app .instant-tip:has(b){background:#122944;color:white}
+#app .say-answer{font-size:14px;min-height:44px;padding:5px 10px}
+#app .say-answer[aria-pressed=true]{color:#b42d30;background:#fff0f1}
+#app .lesson .say-note{font-size:11px;line-height:1.35;display:block}

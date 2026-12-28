@@ -45,5 +45,5 @@ test('onboarding, practice, saved XP and age/term switching',async()=>{
  if(section==='listen')assert.match(app.innerHTML,/اسمع النص/)
  click({},'exit');assert.match(app.innerHTML,/نص الاستماع/)
  }
- click({nav:'tutor'});assert.equal((app.innerHTML.match(/data-live=/g)||[]).length,6);assert.doesNotMatch(app.innerHTML,/data-study-chat|data-tutor-free|textarea/);assert.match(app.innerHTML,/data-teach/);
+ click({nav:'review'});assert.doesNotMatch(app.innerHTML,/data-nav="tutor"|data-live=|أميرجو AI|data-study-chat/);assert.match(app.innerHTML,/data-teach/);
 });

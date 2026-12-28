@@ -1,7 +1,7 @@
 import {community} from './community.js'
 import {arcade,challenge} from './arcade.js'
 import {brand} from './brand.js';
-import {companion} from './companion.js';
+
 import {bindSoundControls} from './sfx.js';
 import {installApp} from './pwa.js';
 import {createClient} from '@supabase/supabase-js';
@@ -25,7 +25,7 @@ async function rpc(cmd,p={}){
  return r.data
 }
 function adminView(stats){
- status.hidden=true;mount.innerHTML='<main class="admin-layout panel">'+logo+'<h1>لوحة مدير AMERGO</h1><p class="muted">مرحبًا مستر عامر</p><div class="tile-grid"><div class="panel"><h3>ملفات الطلاب</h3><div class="word">'+Number(stats.students)+'</div></div><div class="panel"><h3>مشتركو المنافسة</h3><div class="word">'+Number(stats.participants)+'</div></div><div class="panel"><h3>أسئلة الترتيب</h3><div class="word">'+Number(stats.questions)+'</div></div></div><p class="muted">54 وحدة للترم الأول · لا تُعرض أسماء أو عناوين بريد الطلاب. محتوى أصلي إضافي، وقيد المراجعة النهائية.</p><button class="primary" id="admin-tutor">اختبار أميرجو AI والصوت</button> <button class="secondary" id="admin-refresh">تحديث الإحصاءات</button> <button class="primary" id="logout-error">خروج</button><section class="community" id="manage"></section></main>';
+ status.hidden=true;mount.innerHTML='<main class="admin-layout panel">'+logo+'<h1>لوحة مدير AMERGO</h1><p class="muted">مرحبًا مستر عامر</p><div class="tile-grid"><div class="panel"><h3>ملفات الطلاب</h3><div class="word">'+Number(stats.students)+'</div></div><div class="panel"><h3>مشتركو المنافسة</h3><div class="word">'+Number(stats.participants)+'</div></div><div class="panel"><h3>أسئلة الترتيب</h3><div class="word">'+Number(stats.questions)+'</div></div></div><p class="muted">54 وحدة للترم الأول · لا تُعرض أسماء أو عناوين بريد الطلاب. محتوى أصلي إضافي، وقيد المراجعة النهائية.</p> <button class="secondary" id="admin-refresh">تحديث الإحصاءات</button> <button class="primary" id="logout-error">خروج</button><section class="community" id="manage"></section></main>';
  community(mount.querySelector('#manage'),'manage',rpc)
 }
 async function open(user){
@@ -69,7 +69,7 @@ async function open(user){
   window.addEventListener('online',()=>sync.flush());
  }catch{student=null;show('error','تعذر تحميل بيانات الطالب. لم يتم إنشاء تقدم محلي بديل.')}finally{starting=false}
 }
-mount.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.auth)show(b.dataset.auth);if(b.id==='admin-tutor'&&adminStats){companion(5,'<img alt="أميرو" src="'+window.AMERGO_ASSETS.amero+'">',6,window.AMERGO_CLOUD,null,.85)}if(b.id==='reload'||b.id==='admin-refresh')location.reload();if(b.id==='install-app'){const msg=await installApp();alert(msg)}if(b.id==='logout-error'){await client.auth.signOut();location.reload()}});
+mount.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.auth)show(b.dataset.auth);if(b.id==='reload'||b.id==='admin-refresh')location.reload();if(b.id==='install-app'){const msg=await installApp();alert(msg)}if(b.id==='logout-error'){await client.auth.signOut();location.reload()}});
 mount.addEventListener('submit',async e=>{
  if(e.target.id!=='account-form')return;e.preventDefault();const f=e.target,d=new FormData(f),mode=f.dataset.mode,email=String(d.get('email')||'').trim(),password=String(d.get('password')||'');const btn=f.querySelector('button[type=submit]');btn.disabled=true;
  try{

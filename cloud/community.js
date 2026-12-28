@@ -59,7 +59,7 @@ export function community(el,route,rpc,profile,run){
     tasks=d.tasks||[]
     html('<h2>'+esc(d.title||'فصلي')+'</h2>'+(d.tag?'<p>رقمك عند المعلم · '+esc(d.tag)+'</p><p>واجبات الترم الأول</p>'+tasks.map((t,i)=>btn('task'+i,esc(t.title)+' · الوحدة '+t.unit)).join('')+btn('leave','مغادرة الفصل'):'<p>بالانضمام هيقدر المدرس يشوف محاولاتك التعليمية برقم مستعار.</p>'+enter('join','انضم بكود الفصل')))
    }else if(cmd==='invite')html('<h2>كود خاص بولي أمرك فقط</h2><p>يُستخدم مرة واحدة خلال ١٠ دقائق. ما تشاركوش مع أي شخص تاني.</p>'+share(d.invite)+btn('unlink','إلغاء الكود'))
-   else html('<h2>متابعة ولي الأمر</h2><p>ربط الحساب يسمح لولي الأمر بقراءة نقاطك ومحاولاتك، بدون رسائل أميرجو AI.</p>'+(d.linked?btn('unlink','إلغاء الربط'):btn('invite','إنشاء كود لولي أمري'))+'<h3>لولي الأمر</h3>'+enter('accept','ربط حساب ابني')+d.reports.map((r,i)=>'<h3>تقرير '+(i+1)+' · '+esc(GRADES[+r.grade-1])+' · '+Number(r.xp||0)+' XP</h3>'+report(r.attempts,r.grade)).join('')+btn('print','طباعة التقرير أو حفظ PDF'))
+   else html('<h2>متابعة ولي الأمر</h2><p>ربط الحساب يسمح لولي الأمر بقراءة نقاطك ومحاولاتك.</p>'+(d.linked?btn('unlink','إلغاء الربط'):btn('invite','إنشاء كود لولي أمري'))+'<h3>لولي الأمر</h3>'+enter('accept','ربط حساب ابني')+d.reports.map((r,i)=>'<h3>تقرير '+(i+1)+' · '+esc(GRADES[+r.grade-1])+' · '+Number(r.xp||0)+' XP</h3>'+report(r.attempts,r.grade)).join('')+btn('print','طباعة التقرير أو حفظ PDF'))
   }catch{if(id===seq){note('تعذّر تنفيذ الطلب. راجع الاتصال والكود والصف الدراسي.');if(match&&cmd==='poll')timer=setTimeout(()=>{if(alive())load('poll',{code:match.code})},6500)}}
  }
  async function answer(v){if(locks)return;locks=true;await load('move',{code:match.code,step:match.white?match.a:match.b,answer:v});locks=false}
