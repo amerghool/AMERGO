@@ -103,11 +103,11 @@ export function motion(source,selector='.coach',text=''){
    filter=jaw(id);[v,h]=filter.querySelectorAll('feDisplacementMap')
    node.style.filter='url(#speech-jaw)';node.classList.add('articulating')
   }
-  if(frames&&node){
-   const [a,b,shape]=frames[Math.floor(source.currentTime*40)]||[1,0,'rest']
+  if(node){
+   const [a,b,shape]=frames?.[Math.floor(source.currentTime*40)]||(frames?[1,0,'rest']:[.35+.62*Math.cos(source.currentTime*29),.25*Math.sin(source.currentTime*18),'talk'])
    if(node.dataset.mouth!==shape)node.dataset.mouth=shape
    level+=(a-level)*.58;width+=(b-width)*.48
-   v.setAttribute('scale',((level<0?.048:.092)*level).toFixed(4));h.setAttribute('scale',(-.055*width).toFixed(4))
+   v.setAttribute('scale',((level<0?.069:.133)*level).toFixed(4));h.setAttribute('scale',(-.074*width).toFixed(4))
   }
   raf=requestAnimationFrame(tick)
  }

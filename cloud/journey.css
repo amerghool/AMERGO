@@ -496,3 +496,25 @@ body.page-lesson #app .lesson .lesson-actions{box-shadow:none}
  #app .lesson .feedback{margin:2px auto}
  #app .lesson .lesson-actions{padding:0}
 }
+
+/* A single centered stage, with the character itself as replay control. */
+#app .lesson{text-align:center}
+#app .lesson :is(h1,.word,.feedback,.word-help,.inline-help,.lesson-actions){text-align:center;justify-content:center}
+#app .lesson .coach{display:flex;justify-content:center;align-items:center;margin:0 auto 6px;position:relative;max-width:none;width:100%}
+#app .lesson .coach .bubble{display:contents}
+#app .lesson .coach :is(.guide-name,.coach-text,.coach-voice-state){position:absolute!important;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+#app .lesson .coach #replay-coach{position:absolute;inset:0;margin:auto;width:min(38vw,180px);height:100%;border:0;background:transparent;box-shadow:none;opacity:1;color:transparent;font-size:0}
+#app .lesson .coach #replay-coach svg{display:none}
+#app .lesson .coach #replay-coach:focus-visible{outline:3px solid #1653dd}
+#app .lesson .choices{justify-content:center}
+#app .lesson .choice{text-align:center;justify-content:center}
+#app .lesson .answerbox{text-align:center}
+#app .lesson .coach .articulating{animation:none!important}
+#app .lesson .coach>:is(.buddy,img){margin:0!important}
+#app .study-chat .study-consent{display:flex;align-items:center;gap:8px;margin:0;line-height:1.4}
+#app .study-consent input{flex:none}
+#app .study-consent.needs-consent{outline:2px solid #ec8d22;border-radius:12px;padding:5px}
+.feature-page .dictionary-search input{min-width:0}
+.feature-page [data-dict-word]{margin:4px;min-height:44px}
+.feature-page [data-dict-result]{text-align:center;overflow-wrap:anywhere}
+.feature-page .dictionary-sense{text-align:start}

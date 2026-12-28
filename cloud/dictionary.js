@@ -11,6 +11,10 @@ export function dictionaryCatalog(){
   if(!r.grades.includes(grade))r.grades.push(grade);
   words.set(word,r);
  }
+ for(const item of 'car=سيارة|train=قطار|plane=طائرة|bicycle=دراجة|bike=دراجة|taxi=سيارة أجرة|ship=سفينة|boat=قارب|truck=شاحنة|bus=حافلة|road=طريق|street=شارع|airport=مطار|ticket=تذكرة|map=خريطة|station=محطة|driver=سائق|wheel=عجلة|door=باب|window=نافذة|room=غرفة|floor=أرضية|roof=سقف|wall=حائط|bed=سرير|bathroom=حمام|kitchen=مطبخ|garden=حديقة|spoon=ملعقة|plate=طبق|cup=كوب|fork=شوكة|bottle=زجاجة|dress=فستان|shoes=حذاء|shirt=قميص|trousers=بنطلون|hat=قبعة|socks=جوارب|clock=ساعة حائط|phone=هاتف|screen=شاشة|keyboard=لوحة مفاتيح|mouse=فأر|uncle=عم أو خال|aunt=عمة أو خالة|cousin=ابن أو بنت العم أو العمة أو الخال أو الخالة|parents=الوالدان|child=طفل|children=أطفال|boy=ولد|girl=بنت|man=رجل|woman=امرأة|men=رجال|women=نساء|morning=صباح|evening=مساء|night=ليل|today=اليوم|tomorrow=غدا|yesterday=أمس|always=دائما|sometimes=أحيانا|never=أبدا|fast=سريع|slow=بطيء|small=صغير|big=كبير|went=ذهب|gone=ذهب|ate=أكل|wrote=كتب|saw=رأى|bought=اشترى|took=أخذ|gave=أعطى|slept=نام|ran=جرى|made=صنع|came=جاء|spoke=تحدث|said=قال|found=وجد|knew=عرف|broke=كسر|drank=شرب|drove=قاد|brought=أحضر|thought=فكّر|studied=درس|played=لعب'.split('|')){
+  const [word,meaning]=item.split('=')
+  if(!words.has(word))words.set(word,{word,meanings:[meaning],grades:[]})
+ }
  return inventory=words;
 }
 const clip=(x,n=160)=>typeof x==='string'?x.trim().slice(0,n):'';

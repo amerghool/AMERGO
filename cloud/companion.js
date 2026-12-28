@@ -1,3 +1,4 @@
+import {localAnswer} from './local-help.js'
 import {mentors} from './mentor.js'
 import {openPage} from './pages.js'
 import {context} from './amergo-session.js'
@@ -51,7 +52,7 @@ export function companion(i,face,grade,cloud,q,volume,session,launch){
    if(q&&[q.answer,...(q.options||[])].some(a=>a&&new RegExp('(^|[^a-zء-ي])'+String(a).toLowerCase().replace(/[^a-zء-ي0-9 ]/g,'.')+'($|[^a-zء-ي])').test(line.toLowerCase())))line=hints[i]||hints[0]
    if((d.audio||d.retry)&&line===d.text)clip=d;if(!d.discard){history=[...messages,{role:"assistant",content:line}];session?.spoken(messages,line)}
    }catch(e){offline=true;issue=e.message?.match(/[ء-ي]/)?e.message:'تعذّر الاتصال بالمساعد'
-   if(!q)line='جرّب تسألني تاني بعد شوية.'
+   if(!q){const backup=localAnswer(text);line=backup?'رد محلي · '+backup:'جرّب تسألني تاني بعد شوية.'}
   }
   if(!dialog.open||seq!==turn)return
   btn.disabled=false;if(live)btn.textContent='إنهاء الصوت';status.textContent=(offline?issue+' · ':'')+line
