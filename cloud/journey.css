@@ -100,3 +100,106 @@ body:not(.reduce) .study-message{animation:helloIn .26s ease-out}
 .amero-screen .study-chat:has(.study-message.user) .study-suggestions{display:none}
 .amero-screen .study-composer:focus-within{border-color:#1047dc}
 .amero-screen .study-chat [role=status]:empty{display:none}
+
+/* Spark identity */
+body .brand svg{aspect-ratio:633/141;height:auto;overflow:visible}
+body .top .brand svg{width:124px}
+body .arrival{position:fixed;inset:0;display:grid;place-items:center;z-index:9999;background:#f4f8ff;pointer-events:none;animation:leaveBrand .24s .88s both}
+.arrival .brand svg{width:min(62vw,316px)}
+.arrival .spark{transform-origin:55px 56px;animation:appearStar .57s cubic-bezier(.2,1.4,.45,1) both}
+.arrival .letters{animation:appearWord .45s .26s both}
+@keyframes appearStar{from{transform:translateX(260px) rotate(-120deg) scale(.1);opacity:0}}
+@keyframes appearWord{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0)}}
+@keyframes leaveBrand{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){body .arrival{display:none}}
+body.reduce .arrival{display:none}
+html.night .brand .letters{fill:#94baff}
+html.night .arrival{background:#101d35}
+html:not(.night) :is(body,.main,.shell,.top){background:#f4f8ff}
+html:not(.night) .panel{box-shadow:0 5px 24px #123e8208;border:1px solid #e0eaf8;border-radius:24px}
+html:not(.night) .amero-shell{border:0;box-shadow:none}
+body .top{margin-bottom:18px}
+body .stats .stat{border:0;background:white;box-shadow:0 2px 9px #112d6510;color:#173367}
+body .go-world{max-width:820px;gap:14px;display:grid;grid-template-columns:1fr 1fr;align-items:start}
+.go-world>*{grid-column:1/-1;min-width:0}
+.go-world .hello{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:clamp(18px,4vw,34px);border-radius:28px;background:radial-gradient(circle at 19% 62%,#4b90ff 0 19%,transparent 19.3%),radial-gradient(circle at 19% 62%,#3377ff 0 30%,transparent 30.3%),#1557ed;color:white;gap:4px}
+.hello:before,.hello:after{content:'✦';position:absolute;color:#ffab45;font-size:32px;left:7%;top:4%;z-index:-1}
+.hello:after{left:34%;top:70%;color:white;font-size:20px}
+body .hello :is(h1,p,small){color:white;margin:0;line-height:1.55;overflow-wrap:anywhere}
+body .hello h1{font-size:clamp(1.38rem,4vw,2.3rem);margin-top:6px}
+.hello small{font-size:12px}.hello p{font-size:14px}
+.hello button:not(.pal-door){background:white;color:#114ac9;font-weight:800;padding:9px 19px;min-height:43px;border-radius:15px;box-shadow:0 4px #b3d3ff;margin-top:16px}
+body .hello .pal-door{background:none;border:0;padding:0;box-shadow:none;flex:none}
+.hello .my-pal{width:clamp(108px,32vw,192px);filter:drop-shadow(0 12px 10px #00166b42)}
+.go-world .extras{grid-column:1;grid-row:2}
+.go-world .extras[open]{grid-column:1/-1;padding:12px;background:#dfecff;border-radius:20px}
+.go-world .extras summary,.go-world .term-run{font-size:13px;line-height:1.5;min-height:50px;align-content:center;text-align:center;padding:7px 5px;background:#fff;color:#163c80;border:1px solid #dce7fb;border-radius:16px;box-shadow:0 3px 8px #14367708}
+.go-world .term-run{grid-column:2;grid-row:2;color:#1557ed}
+.go-world .extras[open]+.term-run{grid-column:1/-1;grid-row:auto}
+.go-world .atlas h2{font-size:20px;margin:6px 0 12px}
+.atlas .jump{display:flex;gap:6px;position:static;padding:0;background:none;justify-content:space-between}
+.atlas .jump a{max-width:none;border-radius:14px;border:0;box-shadow:none;background:#e2ecff;color:#274575}
+.atlas .jump a.here,.atlas .jump a:hover{color:white;background:#1557ed}
+body .island{border-radius:24px;box-shadow:0 6px 22px #153f7e0d}
+.island header{background:#103ea4;box-shadow:none}
+body .nav button{display:flex;gap:14px;align-items:center;border-radius:15px}
+.nav .dock-mark{width:24px;height:24px}
+body .nav button.active{background:#1557ed;color:white;box-shadow:none}
+.nav button.active .go-custom-icon{filter:brightness(0) invert(1)}
+body .mobile-nav{border-radius:24px 24px 0 0;box-shadow:0 -7px 25px #0f438410}
+body .mobile-nav .nav-amero .dock-mark{color:#ff9e38}
+body .account-visual{background:radial-gradient(circle at 50% 42%,#4482ff 0 30%,transparent 30.3%),#1557ed;border-radius:32px}
+body .account-visual :is(h1,p){color:white}
+body .account-card .brand{margin-bottom:26px}
+body .account-card input:not([type=checkbox]),body .study-composer{border-radius:16px}
+body .amero-screen .ai-head{background:#1557ed}
+body .amero-screen .ai-head img{filter:none}
+
+.map-tools,.map-stream{display:grid;gap:14px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.map-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+.map-tools .hello{grid-column:1/-1}
+.map-stream .island header{padding:10px 20px 16px}
+.map-stream .island header h2{margin:0}
+.map-stream .island .primary[data-boss]{display:block;margin:0 auto 12px;background:#153f91;color:white;border-radius:16px}
+body .go-world:not(.split-map){display:flex;flex-direction:column;align-items:stretch}
+body .go-world:not(.split-map) .hello{grid-column:1/-1}
+@media(min-width:1100px){
+ body .split-map{max-width:1060px;grid-template-columns:minmax(285px,34%) minmax(0,1fr);gap:26px}
+ .split-map .map-tools{grid-column:1;position:sticky;top:90px;display:flex;flex-direction:column}
+ .split-map .map-tools:has(details[open]){position:static}
+ .split-map .map-stream{grid-column:2}
+ .split-map .hello{padding:24px 15px}
+ .split-map .hello h1{font-size:22px}
+ .split-map .hello .my-pal{width:110px}
+ .atlas h2{margin-top:0}
+}
+@media(max-width:390px){.map-tools{column-gap:7px}.go-world .extras summary,.go-world .term-run{font-size:12px}body .top .brand svg{width:106px}}
+@media(prefers-reduced-motion:no-preference){
+body:not(.reduce) .map-stream .chapters button{transition:transform .2s}
+body:not(.reduce) .map-stream .chapters button:active{transform:scale(.97)}
+}
+.lesson-trail{padding:18px 0 24px;max-width:480px;margin:auto;text-align:center;color:#16438e}
+.lesson-trail>small{display:block;margin-bottom:14px}
+.lesson-trail .waypoint{position:relative;display:block;width:100%;height:116px;background:none;color:#142f59;box-shadow:none;padding:0;text-align:left;overflow:visible}
+.waypoint:not(:last-child):before{content:'';position:absolute;left:calc(50% - 35px);top:50%;width:70px;height:116px;background:center/100% 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 116'%3E%3Cpath d='M65 0C65 58 5 58 5 116' stroke='%23a2c6fd' stroke-width='10' fill='none' stroke-dasharray='1 16' stroke-linecap='round'/%3E%3C/svg%3E")}
+.waypoint:nth-of-type(even):before{transform:scaleX(-1)}
+.way-face{display:grid;place-items:center;position:absolute;top:18px;left:calc(50% - 10px);width:80px;height:76px;border:5px solid white;border-radius:50%;background:#b7daff;box-shadow:0 7px #75aef0,0 12px 14px #123f9220}
+.waypoint:nth-of-type(even) .way-face{left:calc(50% - 70px)}
+.way-face :is(img,.buddy){width:68px;height:68px;object-fit:contain}
+.highlight .way-face{background:#ffd094;box-shadow:0 7px #f38726,0 0 0 4px #ffa040,0 14px 18px #ef882440}
+.way-label{position:absolute;display:grid;gap:4px;top:50%;transform:translateY(-50%);left:4%;width:calc(46% - 26px);font-size:clamp(12px,3.6vw,15px);overflow-wrap:anywhere;line-height:1.35}
+.way-label small{font-size:11px;color:#2255af;font-weight:700}
+.waypoint:nth-of-type(even) .way-label{left:auto;right:4%}
+.waypoint:active .way-face{translate:0 5px;box-shadow:0 2px #73a7ef}
+html.night .lesson-trail,html.night .lesson-trail :is(.waypoint,small){color:#edf6ff}
+body .progress-banner{background:radial-gradient(circle at 16% 40%,#4084ff 0 21%,transparent 21.3%),#1557ed}
+body .lesson .choice:not(.correct,.wrong,.sel){box-shadow:0 4px #ccddf7;border-width:2px}
+body .lesson .choice.sel{background:#e5f1ff;color:#1047dc;border-color:#4280ff;box-shadow:0 4px #4280ff}
+body .lesson .choice:active,body button.primary:active{transform:translateY(3px);box-shadow:none}
+body .profile-panel .setting{padding-block:16px;border-bottom:1px solid #90b1e52e}
+body .lesson-actions .primary{background:#1557ed;border-radius:16px;box-shadow:0 5px #083cae}
+@media(prefers-reduced-motion:no-preference){
+body:not(.reduce) .way-face{transition:transform .2s ease-out}
+body:not(.reduce) .waypoint:hover .way-face{transform:translateY(-4px) rotate(5deg)}
+body:not(.reduce) .highlight .way-face :is(img,.buddy){animation:palFloat 3s ease-in-out infinite}
+}
