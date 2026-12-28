@@ -18,3 +18,4 @@ for(const name of ['friends.html','friends.css'])await copyFile(name,'dist/'+nam
 await import('./compile-listening.mjs')
 await cp('lfm','dist/lfm',{recursive:true})
 await cp('tales','dist/tales',{recursive:true})
+await cp('people','dist/people',{recursive:true})

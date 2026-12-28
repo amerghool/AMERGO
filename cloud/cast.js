@@ -17,10 +17,11 @@ const pools=[
 ]
 const last=new Map()
 export function castLine(i,event){
- if(event==='intro')return lines[i][0]
+ i=[0,0,5,3,3,5][i]??5
+ if(event==='intro')return lines[i][1]
  const ids=pools[i][['start','correct','wrong','done','next'].indexOf(event)]
  const key=i+event
- const options=ids.length>1?ids.filter(n=>n!==last.get(key)):ids
+ const safe=ids.filter(n=>n>1&&lines[i][n-1]);const pool=safe.length?safe:[2];const options=pool.length>1?pool.filter(n=>n!==last.get(key)):pool
  const pick=options[Math.floor(Math.random()*options.length)]
  last.set(key,pick)
  return lines[i][pick-1]

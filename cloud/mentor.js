@@ -1,10 +1,10 @@
 export const mentors=[
- ['فِنّو','Finno','الكلمات','vocabulary','Connect a word to a familiar object, then ask for recall.','ورّيني إزاي أفتكر كلمة جديدة','تدريب الكلمات'],
- ['موج','Moug','الأفعال','verbs','Build a tiny timeline. Contrast a base verb with a past form.','درّبني على الماضي بفعل واحد','تدريب الأفعال'],
- ['برق','Barq','القواعد','grammar','Use a short puzzle and let the student discover the pattern.','ادّيني لغز في القواعد','تدريب القواعد'],
- ['طيّار','Tayyar','الاستماع','listening','Use one short English line, then ask about one detail. Never pretend to hear pronunciation.','قول جملة بالإنجليزي واسألني عنها','تدريب الاستماع'],
- ['جوجو','Gogo','التحديات','practice challenges','Set one mixed-skill challenge at a time. Cheer effort without claiming scores.','تحدّيني بسؤال واحد','تحدّي الوحدة'],
- ['أميرو','Amero','المراجعة','review','Scaffold a weak skill in tiny steps. Never invent past performance.','ساعدني أراجع اللي اتعلمته','افتح المراجعة']
+ ['عبد الله','Abdullah','الكلمات','vocabulary','Connect a word to a familiar object, then ask for recall.','ورّيني إزاي أفتكر كلمة جديدة','تدريب الكلمات'],
+ ['عبد الله','Abdullah','الأفعال','verbs','Build a tiny timeline. Contrast a base verb with a past form.','درّبني على الماضي بفعل واحد','تدريب الأفعال'],
+ ['عامر','Amer','القواعد','grammar','Use a short puzzle and let the student discover the pattern.','ادّيني لغز في القواعد','تدريب القواعد'],
+ ['أحمد','Ahmed','الاستماع','listening','Use one short English line, then ask about one detail. Never pretend to hear pronunciation.','قول جملة بالإنجليزي واسألني عنها','تدريب الاستماع'],
+ ['أحمد','Ahmed','التحديات','practice challenges','Set one mixed-skill challenge at a time. Cheer effort without claiming scores.','تحدّيني بسؤال واحد','تحدّي الوحدة'],
+ ['عامر','Amer','المراجعة','review','Scaffold a weak skill in tiny steps. Never invent past performance.','ساعدني أراجع اللي اتعلمته','افتح المراجعة']
 ]
 export function mentorRole(id){
  const [name,en,,skill,task]=mentors[id]

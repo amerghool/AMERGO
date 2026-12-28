@@ -34,7 +34,7 @@ export function personal(s,bank,now=Date.now()){
  })
  return {picks,count:queue.length,learned:items.filter(q=>s.cards[q.id].wins>0).length}
 }
-const gear=[['بداية',0,''],['نجمة',12,'⭐'],['نظارة',24,'🕶️'],['تاج',45,'👑'],['رائد فضاء',70,'🚀'],['بحّار',8,'⚓'],['فنان',18,'🎨'],['بطل الدوري',35,'🏅'],['برق',50,'⚡']]
+const gear=[['بداية',0,''],['نجمة',12,'⭐'],['نظارة',24,'🕶️'],['تاج',45,'👑'],['رائد فضاء',70,'🚀'],['بحّار',8,'⚓'],['فنان',18,'🎨'],['بطل الدوري',35,'🏅'],['عامر',50,'⚡']]
 export function balance(s){return Math.floor(s.xp/10)+5*(s.chests||0)-(s.owned||[]).reduce((a,i)=>a+(gear[i]?.[1]||0),0)}
 export function locker(s,i){
  if(!gear[i])return
@@ -48,5 +48,5 @@ export function buddy(s,faces){
 }
 export function room(s,faces,pals,learned){
  const milestones=Math.floor(s.xp/100)
- return '<section class="den panel"><h2>رفيق رحلتك</h2>'+buddy(s,faces)+'<h3>'+pals[s.pal??5]+' · '+(s.xp>=600?'أسطورة':s.xp>=150?'مغامر':'مستكشف')+'</h3><div class="cast-row">'+pals.map((name,i)=>'<button data-pal="'+i+'" aria-pressed="'+((s.pal??5)===i)+'">'+faces(i)+name+'</button>').join('')+'</div><h3>متجر الرفاق · '+balance(s)+' 🪙</h3><p>كل ١٠ نقاط بعملة، وكل ١٠٠ نقطة بتفتح صندوق فيه ٥ عملات.</p><button class="primary" data-loot '+(milestones>(s.chests||0)?'':'disabled')+'>افتح صندوق المكافأة</button><div class="gear">'+gear.map(([label,cost,g],i)=>'<button data-gear="'+i+'" aria-pressed="'+((s.gear||0)===i)+'" '+(cost>balance(s)&&!s.owned?.includes(i)?'disabled':'')+'>'+g+' '+label+' · '+((s.gear||0)===i?'مُختار':!cost||s.owned?.includes(i)?'ارتدِ':cost+' 🪙')+'</button>').join('')+'</div><h3>إنجازاتك</h3><p>'+[1,10,50,100].map(n=>(learned>=n?'🏅':'○')+' '+n).join('　')+'</p><button class="secondary" data-certificate '+(learned<10?'disabled':'')+'>شهادة إنجاز بعد ١٠ أسئلة مختلفة</button></section>'
+ return '<section class="den panel"><h2>رفيق رحلتك</h2>'+buddy(s,faces)+'<h3>'+pals[s.pal??5]+' · '+(s.xp>=600?'أسطورة':s.xp>=150?'مغامر':'مستكشف')+'</h3><div class="cast-row">'+[0,3,5].map(i=>{const name=pals[i];return '<button data-pal="'+i+'" aria-pressed="'+(([0,0,5,3,3,5][s.pal??5])===i)+'">'+faces(i)+name+'</button>'}).join('')+'</div><h3>متجر الرفاق · '+balance(s)+' 🪙</h3><p>كل ١٠ نقاط بعملة، وكل ١٠٠ نقطة بتفتح صندوق فيه ٥ عملات.</p><button class="primary" data-loot '+(milestones>(s.chests||0)?'':'disabled')+'>افتح صندوق المكافأة</button><div class="gear">'+gear.map(([label,cost,g],i)=>'<button data-gear="'+i+'" aria-pressed="'+((s.gear||0)===i)+'" '+(cost>balance(s)&&!s.owned?.includes(i)?'disabled':'')+'>'+g+' '+label+' · '+((s.gear||0)===i?'مُختار':!cost||s.owned?.includes(i)?'ارتدِ':cost+' 🪙')+'</button>').join('')+'</div><h3>إنجازاتك</h3><p>'+[1,10,50,100].map(n=>(learned>=n?'🏅':'○')+' '+n).join('　')+'</p><button class="secondary" data-certificate '+(learned<10?'disabled':'')+'>شهادة إنجاز بعد ١٠ أسئلة مختلفة</button></section>'
 }

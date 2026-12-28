@@ -84,7 +84,7 @@ export function openChess(online,prefs={}){
   }
   dialog.innerHTML='<header><b>استراحة شطرنج</b><button data-c="close" aria-label="إغلاق">×</button></header><div class="ch-tools"><button data-c="cpu" aria-pressed="'+cpu+'">الكمبيوتر</button><button data-c="local" aria-pressed="'+!cpu+'">لاعبان</button></div><p role="status">'+status+'</p><div class="ch-grid" dir="ltr">'+board+'</div><div class="ch-tools">'+(pending?['q','r','b','n'].map(t=>'<button data-promote="'+t+'">'+types[t]+'</button>').join('')+'<button data-c="cancel">إلغاء</button>':'<button data-c="undo" '+(!last?'disabled':'')+'>تراجع</button><button data-c="flip">اقلب الرقعة</button><button data-c="restart">جولة جديدة</button>')+'</div>'
   if(cpu){
-   dialog.querySelector('p').insertAdjacentHTML('beforebegin','<div class="rival '+(thinking()?'ponder':'')+'"><img src="'+window.AMERGO_ASSETS.amero+'" alt="أميرو"><b>'+comment+'</b></div><div class="ch-tools levels">'+['easy','medium','hard'].map((k,i)=>'<button data-level="'+k+'" aria-pressed="'+(level===k)+'">'+['سهل','متوسط','صعب'][i]+'</button>').join('')+'</div>')
+   dialog.querySelector('p').insertAdjacentHTML('beforebegin','<div class="rival '+(thinking()?'ponder':'')+'"><img src="'+window.AMERGO_ASSETS.amero+'" alt="عامر"><b>'+comment+'</b></div><div class="ch-tools levels">'+['easy','medium','hard'].map((k,i)=>'<button data-level="'+k+'" aria-pressed="'+(level===k)+'">'+['سهل','متوسط','صعب'][i]+'</button>').join('')+'</div>')
   }
   if(online){
    dialog.querySelectorAll('[data-c=cpu],[data-c=local],[data-c=undo],[data-c=restart]').forEach(b=>b.remove())

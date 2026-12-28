@@ -9,7 +9,7 @@ self.onmessage=async({data})=>{
    postMessage({ready:true})
    return
   }
-  const persona=['Finno, a playful vocabulary explorer','Moug, a patient verb coach','Barq, a calm grammar detective','Tayyar, a cheerful listening coach','Gogo, an energetic quiz host','Amero, a kind learning guide'][data.id]||'Amero'
+  const persona=['Abdullah, a friendly teen vocabulary guide','Abdullah, a friendly teen verb coach','Amer, an adult grammar teacher','Ahmed, a young cheerful listening guide','Ahmed, an energetic quiz host','Amer, a kind adult English teacher'][data.id]||'Amer'
   const style=data.primary?' Use very short sentences and basic words.':' Use natural everyday English.'
   const support=data.needsPractice?' Encourage another attempt with a small clue.':' Ask one guiding question.'
   const result=await model.generateInterleaved(data.samples,data.rate,'',{

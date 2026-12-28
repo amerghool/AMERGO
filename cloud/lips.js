@@ -1,5 +1,5 @@
 // Local jaw displacement, sampled from the original artwork only.
-const positions=[[.600,.513,-.18,.089,.073],[.723,.431,-.22,.102,.085],[.629,.438,-.17,.086,.071],[.498,.504,-.17,.076,.078],[.485,.698,.04,.088,.064],[.484,.664,.02,.097,.077]]
+const positions=[[.499,.468,-.01,.080,.055],[.499,.468,-.01,.080,.055],[.551,.472,0,.087,.056],[.500,.533,-.04,.069,.052],[.500,.533,-.04,.069,.052],[.551,.472,0,.087,.056]]
 let current
 export function stopMotion(){current?.();current=null}
 export function power(samples,rate){
@@ -56,7 +56,7 @@ export function shapes(samples,rate,text=''){
 }
 const maps=new Map()
 // Shoulder pivot, distal joint and influence radius in normalized sprite coordinates.
-const joints=[[.68,.65,.815,.56,.092],[.79,.59,.927,.48,.088],[.40,.70,.43,.645,.063],[.68,.61,.765,.53,.087],[.27,.59,.17,.52,.105],[.30,.61,.18,.56,.105]]
+const joints=[[.65,.63,.78,.55,.075],[.65,.63,.78,.55,.075],[.32,.63,.215,.55,.085],[.69,.70,.79,.65,.080],[.69,.70,.79,.65,.080],[.32,.63,.215,.55,.085]]
 function gesture(id){
  const key='arm'+id
  if(maps.has(key))return maps.get(key)
@@ -115,7 +115,7 @@ export function motion(source,selector='.coach',text=''){
   const next=document.querySelector(selector)?.querySelector('.buddy,img')
   if(next&&node!==next){
    release();node=next;oldFilter=node.style.filter
-   const id=Number(node.className.match(/buddy-(\d)/)?.[1]??(node.alt==='جوجو'?4:5))
+   const id=Number(node.className.match(/buddy-(\d)/)?.[1]??(node.alt==='أحمد'||node.src?.includes('/ahmed.webp')?4:5))
    filter=jaw(id);[v,h,arm]=filter.querySelectorAll('feDisplacementMap')
    node.style.filter='url(#speech-jaw)';node.classList.add('articulating')
   }
