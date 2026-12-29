@@ -29,7 +29,7 @@ export function storybook(node,state,save,faces,grade){
   const text=end?leaf[4]:leaf?.[1]||branch?.[1]||start
   const choices=leaf?leaf.slice(2,4):(branch?.[2]||branches).map(x=>x[0])
   const count=(state.endings||[]).filter(k=>k.startsWith(book+'-')).length
-  node.innerHTML='<div class="book-switch">'+books.map(([t],i)=>'<button aria-pressed="'+(book===i)+'" data-book="'+i+'">'+t+'</button>').join('')+'</div><article class="tale scene-'+book+'"><small>'+count+' / 4 نهايات اكتشفتها</small>'+faces(book?3:0)+'<h2 dir="ltr">'+title+'</h2><p dir="ltr">'+text+'</p><button data-read>▶ اسمع المشهد</button></article><div class="tale-choices">'+(end?button(9,'جرّب طريق تاني'):('<b>'+(leaf?'أنهي تصرّف أنسب؟':'اختار طريقك')+'</b>'+choices.map((v,i)=>button(i,v)).join('')))+'<span role="status">'+(failed?'اقرأ الجملة تاني وفكّر في المشكلة.':'')+'</span></div>'
+  node.innerHTML='<div class="book-switch">'+books.map(([t],i)=>'<button aria-pressed="'+(book===i)+'" data-book="'+i+'">'+t+'</button>').join('')+'</div><article class="tale scene-'+book+'"><small><bdi dir="ltr">'+count+' / 4</bdi> نهايات اكتشفتها</small>'+faces(book?3:0)+'<h2 dir="ltr">'+title+'</h2><p dir="ltr">'+text+'</p><button data-read>▶ اسمع المشهد</button></article><div class="tale-choices">'+(end?button(9,'جرّب طريق تاني'):('<b>'+(leaf?'أنهي تصرّف أنسب؟':'اختار طريقك')+'</b>'+choices.map((v,i)=>button(i,v)).join('')))+'<span role="status">'+(failed?'اقرأ الجملة تاني وفكّر في المشكلة.':'')+'</span></div>'
  }
  node.onclick=async e=>{
   const b=e.target.closest('button');if(!b)return

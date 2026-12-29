@@ -14,7 +14,7 @@ const shapes={
  k:'M14 35L11 23Q6 10 21 16L19 10L24 4L29 10L27 16Q42 10 37 23L34 35ZM15 29H33M24 16V28'
 }
 function icon({type,color}){
- return '<svg aria-hidden="true" viewBox="0 0 48 48" fill="'+(color==='w'?'#fffdfa':'#173451')+'" stroke="'+(color==='w'?'#203750':'#081c30')+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.1"><path d="'+shapes[type]+'"/><path d="M13 35H35L39 42H9Z"/><path stroke="'+(color==='w'?'#efae51':'#759cc0')+'" d="M16 38H32"/></svg>'
+ return '<svg aria-hidden="true" viewBox="0 0 48 48" fill="'+(color==='w'?'#fffdfa':'#0f1015')+'" stroke="'+(color==='w'?'#0f1015':'#05060a')+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.1"><path d="'+shapes[type]+'"/><path d="M13 35H35L39 42H9Z"/><path stroke="'+(color==='w'?'#8b9384':'#a5ae9e')+'" d="M16 38H32"/></svg>'
 }
 export function chooseMove(game){
  let best=-Infinity,choice

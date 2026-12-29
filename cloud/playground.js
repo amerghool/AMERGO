@@ -12,7 +12,7 @@ export function playground(node,grade,prefs,faces){
  const title=()=>'<header>'+button('menu',0,'رجوع')+'<b>'+games[g]+'</b><span>'+index+' / '+deck.length+'</span></header>'
  function menu(){
   stopSystemVoice();busy=false
-  node.innerHTML='<h2>ميدان الألعاب</h2><div class="pair"><button data-chess="yes">شطرنج أميرجو</button><button data-nav="arena">العب مع صاحبك</button></div><label>الترم الأول · <select>'+[1,2,3,4,5,6].map(i=>'<option value="'+i+'" '+(unit===i?'selected':'')+'>الوحدة '+i+'</option>').join('')+'</select></label>'+games.map((t,i)=>button('game',i,faces(guides[i])+t+' <b>‹</b>')).join('')
+  node.innerHTML='<div class="pair"><button data-chess="yes">شطرنج أميرجو</button><button data-nav="arena">العب مع صاحبك</button></div><label>الترم الأول · <select>'+[1,2,3,4,5,6].map(i=>'<option value="'+i+'" '+(unit===i?'selected':'')+'>الوحدة '+i+'</option>').join('')+'</select></label>'+games.map((t,i)=>button('game',i,faces(guides[i])+t+' <b>‹</b>')).join('')
   node.querySelector('select').onchange=e=>unit=+e.target.value
  }
  function begin(){
@@ -31,12 +31,12 @@ export function playground(node,grade,prefs,faces){
  function draw(){
   const q=deck[index]
   if(!q){node.innerHTML=title()+'<h2>كسبت الجولة!</h2><p>محاولات إضافية · '+errors+'</p>'+button('game',g,'جولة جديدة');return}
-  let html=title()+(g>=3?'<div class="game-host">'+faces(guides[g])+'</div>':'')+(g===1?'<p>دروع القلعة '+('🛡️'.repeat(Math.max(0,3-errors))||'·')+'</p>':'')
+  let html=title()+(g>=3?'<div class="game-host">'+faces(guides[g])+'</div>':'')+(g===1?'<p>دروع القلعة '+Math.max(0,3-errors)+'</p>':'')
   if(g===4)html+='<p>افتح كارتين ووصل الكلمة بمعناها</p><div class="memory">'+steps.map((s,i)=>button('flip',i,solved.includes(s.i)?'✓':picked.includes(i)?esc(s.t):'؟')).join('')+'</div>'
   else if(g===3)html+='<h3>'+esc(q.answer)+'</h3><p>اضغط على الحروف المتجاورة بالترتيب</p><b dir="ltr">'+picked.map(n=>grid.letters[n]).join('')+'</b><div class="hunt" dir="ltr" style="grid-template-columns:repeat('+grid.w+',1fr)">'+grid.letters.map((v,i)=>button('letter',i,picked.includes(i)?'·':v)).join('')+'</div>'+button('clear',0,'امسح')
   else{
    const options=shuffled(q.options,unit+index*182)
-   html+='<div class="scene scene'+g+'"><span class="actor">'+faces(guides[g])+'</span><strong dir="auto">'+esc(q.word)+'</strong><div class="props">'+['▰　▰　▰','🏰','➶'][g]+'</div></div><p>'+['عدّي من بوابة المعنى الصح','اختار الإجابة عشان تحمي القلعة','صوّب على المعنى الصح'][g]+'</p><div class="targets t'+g+'">'+options.map(v=>button('hit',q.options.indexOf(v),esc(v))).join('')+'</div>'
+   html+='<div class="scene scene'+g+'"><span class="actor">'+faces(guides[g])+'</span><strong dir="auto">'+esc(q.word)+'</strong><div class="props">'+['<svg width="90" height="54" viewBox="0 0 90 54" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4"><path d="M8 49V15h20v34M35 49V5h20v44M62 49V15h20v34"/></svg>','<svg width="72" height="60" viewBox="0 0 72 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4"><path d="M6 52V12h10v10h10V12h20v10h10V12h10v40H6ZM29 52V36h14v16"/></svg>','<svg width="72" height="60" viewBox="0 0 72 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4"><circle cx="36" cy="30" r="24"/><circle cx="36" cy="30" r="13"/><circle cx="36" cy="30" r="3"/></svg>'][g]+'</div></div><p>'+['عدّي من بوابة المعنى الصح','اختار الإجابة عشان تحمي القلعة','صوّب على المعنى الصح'][g]+'</p><div class="targets t'+g+'">'+options.map(v=>button('hit',q.options.indexOf(v),esc(v))).join('')+'</div>'
   }
   node.innerHTML=html+'<p role="status"></p>'
  }
