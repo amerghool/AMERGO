@@ -136,7 +136,7 @@ function chapters(u,first=0,limit=3){
   const hot=onPage?current===id:i===first
   return '<button class="waypoint'+(hot?' highlight':'')+'" data-chapter="'+id+'"><svg viewBox="0 0 100 100" preserveAspectRatio="none" class="bend" aria-hidden="true"><path d="M73 0 C73 50 27 50 27 100" vector-effect="non-scaling-stroke"/></svg><span class="way-face">'+(hot?'<b class="next-flag">'+(passed||saved===id?'تابع':'ابدأ')+'</b>':'')+dockIcon(passed===skills.length?'check':hot?'flag':['units','verbs','words','listen','grammar'][i%5])+'</span><span class="way-label" dir="ltr"><small>'+(list.length===1?'Story':'Lesson '+x.n)+' · p. '+x.page+'</small><strong>'+esc(x.title)+'</strong>'+(passed===skills.length?completedBadge:passed?'<small dir="rtl"><bdi dir="ltr">'+passed+' / '+skills.length+'</bdi> مراحل</small>':'')+'</span>'+(hot?'<span class="trail-pal" aria-hidden="true">'+faces(5)+'</span>':'')+'</button>'
  }).join('')
- return '<div class="lesson-trail"><small>دروس الكتاب</small>'+stops+'</div>'
+ return '<div class="lesson-trail">'+stops+'</div>'
 }
 function sectionBank(track){
  const {unit,n,title}=selected,p=data.profile
@@ -153,7 +153,7 @@ function sectionBank(track){
 }
 function chapterPage(){
  const x=selected,p=data.profile,book=officialBook(p.grade,p.term),reference=bookAudio(p,x,book)
- return '<section class="stack go-world"><div class="island"><header><small>UNIT '+x.unit+' · '+(lessons(p.grade,x.unit).length===1?'Story':'Lesson '+x.n)+'</small><h2 dir="ltr">'+esc(x.title)+'</h2><a style="color:white" target="_blank" rel="noopener" href="'+book.officialBookUrl+'#page='+x.page+'">افتح صفحة الدرس في الكتاب · '+x.page+'</a></header>'+(reference?'<details class="book-ref"><summary>مرجع الاستماع في كتاب الوزارة</summary>'+reference+'</details>':'')+'<div class="chapter-count" dir="rtl"><bdi dir="ltr">'+stageCount(x.unit,x.n)+' / '+skills.length+'</bdi> مراحل</div><div class="chapters">'+skills.map((k,i)=>'<button data-section="'+k+'"><span><small>رفيقك '+pals[i]+'</small><strong>'+['الكلمات','الأفعال','القواعد','نص الاستماع الإضافي','تدريب الدرس'][i]+'</strong>'+(store().completed?.[x.unit+'-'+x.n+'-'+k]?completedBadge:'')+'</span>'+dockIcon(['words','verbs','grammar','listen','arena'][i])+'</button>').join('')+'</div></div><p class="muted">العناوين من الكتاب. الأنشطة ونص الاستماع تدريبات إضافية من بنك الوحدة وقد تتكرر بين الدروس.</p></section>'
+ return '<section class="stack go-world"><div class="island"><header><small>UNIT '+x.unit+' · '+(lessons(p.grade,x.unit).length===1?'Story':'Lesson '+x.n)+'</small><h2 dir="ltr">'+esc(x.title)+'</h2><a style="color:white" target="_blank" rel="noopener" href="'+book.officialBookUrl+'#page='+x.page+'">افتح صفحة الدرس في الكتاب · '+x.page+'</a></header>'+(reference?'<details class="book-ref"><summary>مرجع الاستماع في كتاب الوزارة</summary>'+reference+'</details>':'')+'<div class="chapter-count" dir="rtl"><bdi dir="ltr">'+stageCount(x.unit,x.n)+' / '+skills.length+'</bdi> مراحل</div><div class="chapters">'+skills.map((k,i)=>'<button data-section="'+k+'"><span><small>رفيقك '+pals[i]+'</small><strong>'+['الكلمات','الأفعال','القواعد','نص الاستماع الإضافي','تدريب الدرس'][i]+'</strong>'+(store().completed?.[x.unit+'-'+x.n+'-'+k]?completedBadge:'')+'</span>'+dockIcon(['words','verbs','grammar','listen','arena'][i])+'</button>').join('')+'</div></div><p class="muted chapter-source">العناوين من الكتاب؛ الأنشطة والاستماع إضافية من بنك الوحدة.</p></section>'
 }
 function hub(extra=""){
  const s=store(),plan=personal(s,allQuestions(data.profile.grade))
@@ -173,10 +173,11 @@ function hub(extra=""){
 function trackStatus(qs,state){
  const done=q=>state.cards[q.id]?.wins>0
  if(qs.length&&qs.every(done))return completedBadge
- return levels.map((label,i)=>{
+ const completed=levels.filter((_,i)=>{
   const set=qs.filter(q=>q.level===i)
-  return set.length&&set.every(done)?'<small class="finished-level">✓ '+label+' مكتمل</small>':''
- }).join('')
+  return set.length&&set.every(done)
+ })
+ return completed.length?'<small class="finished-level">'+completed.join('، ')+' · مكتمل</small>':''
 }
 function training(list,s){
  const current=list.find(u=>u.number===trainingUnit)?.number||activeUnit(s)
@@ -184,7 +185,7 @@ function training(list,s){
   const qs=scopeBank(data.profile.grade,data.profile.term,u.number)
   const done=qs.filter(q=>s.cards[q.id]?.wins>0).length
   const modes=tracks.map((t,i)=>'<button data-start="'+t.id+'" data-unit="'+u.number+'">'+dockIcon(t.id)+'<span>'+t.name+'</span>'+trackStatus(qs.filter(q=>q.track===t.id),s)+'</button>').join('')
-  return '<details class="unit-sheet" '+(u.number===current?'open':'')+'><summary><b>'+u.number+'</b><span dir="ltr">'+esc(u.title)+'</span><small>'+(done&&done===qs.length?'✓ مكتملة':done+' / '+qs.length)+'</small></summary>'+bar(Math.round(100*done/Math.max(1,qs.length)))+(trainTab===0?'<button class="spell-launch" data-spell="'+u.number+'">تسميع ذكي <small>اكتب بالإنجليزي وراجع الحروف مع عبد الله</small></button><div class="practice-picks">'+modes+'</div>':'<div class="pair"><button class="secondary" data-start="all" data-unit="'+u.number+'">مراجعة الوحدة</button><button class="primary" data-maze="1" data-unit="'+u.number+'">تحدي المتاهة'+(s.completed?.['maze-'+u.number]?completedBadge:'')+'</button></div><button class="boss-entry" data-boss="'+u.number+'">تحدّي الزعيم أحمد'+(s.completed?.['boss-'+u.number]?completedBadge:'')+'</button>')+'</details>'
+  return '<details class="unit-sheet" '+(u.number===current?'open':'')+'><summary><b>'+u.number+'</b><span dir="ltr">'+esc(u.title)+'</span><small>'+(done&&done===qs.length?'✓ مكتملة':done+' / '+qs.length)+'</small></summary>'+bar(Math.round(100*done/Math.max(1,qs.length)))+(trainTab===0?'<button class="spell-launch" data-spell="'+u.number+'">تسميع ذكي <small>اكتب الكلمة الإنجليزية</small></button><div class="practice-picks">'+modes+'</div>':'<div class="pair"><button class="secondary" data-start="all" data-unit="'+u.number+'">مراجعة الوحدة</button><button class="primary" data-maze="1" data-unit="'+u.number+'">تحدي المتاهة'+(s.completed?.['maze-'+u.number]?completedBadge:'')+'</button></div><button class="boss-entry" data-boss="'+u.number+'">تحدّي الزعيم أحمد'+(s.completed?.['boss-'+u.number]?completedBadge:'')+'</button>')+'</details>'
  }).join('')
  return '<div class="training-list">'+unitSwitcher(list,current,'train')+'<nav class="calm-tabs"><button data-train-tab="0" aria-pressed="'+(!trainTab)+'">المهارات</button><button data-train-tab="1" aria-pressed="'+!!trainTab+'">المراجعة والتحديات</button></nav>'+rows+(trainTab?'<div class="pair"><button class="primary" data-start="all" data-unit="0">تدريب الترم بالكامل</button><button class="secondary" data-nav="review">راجع أخطاءك</button></div>'+bookLink():'')+'</div>'
 }
@@ -206,7 +207,7 @@ function units(){
  if(route==='units')return training(list,s)
  return newMap(list,s)
 }
-function review(){let s=store(),due=dueQuestions(s,data.profile.grade),weak=allQuestions(data.profile.grade).filter(q=>s.cards[q.id]?.wins===0);return '<div class="stack"><p class="page-note">راجع أخطاءك دون أن تفقد نقاطك.</p>'+suggestion()+'<div class="tile-grid"><div class="panel"><h3>حان موعدها</h3><div class="word">'+due.length+'</div></div><div class="panel"><h3>تحتاج تدريبًا</h3><div class="word">'+weak.length+'</div>'+(weak.length?'<button class="plain" data-misses>راجع أخطاءك ←</button>':'')+'</div></div><section class="panel empty"><h2>'+(due.length?'هل أنت مستعد للمراجعة؟':'لا توجد مراجعات مستحقة الآن')+'</h2><p>'+(due.length?'هنراجع التدريبات حسب موعد استرجاعها.':'أكمل بعض التدريبات لإنشاء جدول مراجعتك تلقائيًا.')+'</p><button class="primary" '+(due.length?'data-review="due"':'data-nav="home"')+'>'+(due.length?'ابدأ المراجعة':'ابدأ التدريب')+'</button></section><p class="small muted">الجدول الحالي تجريبي: 1، 3، 7، 14، 30 يومًا، وإعادة التدريب بعد الخطأ.</p></div>'}
+function review(){let s=store(),due=dueQuestions(s,data.profile.grade),weak=allQuestions(data.profile.grade).filter(q=>s.cards[q.id]?.wins===0);return '<div class="stack">'+suggestion()+'<div class="tile-grid"><div class="panel"><h3>حان موعدها</h3><div class="word">'+due.length+'</div></div><div class="panel"><h3>تحتاج تدريبًا</h3><div class="word">'+weak.length+'</div>'+(weak.length?'<button class="plain" data-misses>راجع أخطاءك ←</button>':'')+'</div></div><section class="panel empty"><h2>'+(due.length?'هل أنت مستعد للمراجعة؟':'لا توجد مراجعات مستحقة الآن')+'</h2><p>'+(due.length?'راجع التدريبات المستحقة اليوم.':'أكمل بعض التدريبات لإنشاء جدول مراجعتك تلقائيًا.')+'</p><button class="primary" '+(due.length?'data-review="due"':'data-nav="home"')+'>'+(due.length?'ابدأ المراجعة':'ابدأ التدريب')+'</button></section><p class="small muted">الجدول الحالي تجريبي: 1، 3، 7، 14، 30 يومًا، وإعادة التدريب بعد الخطأ.</p></div>'}
 let learnPage=0
 function learningPage(){
  const p=data.profile,s=store(),{track,unit}=learnScope,bank=scopeBank(p.grade,p.term,unit,track),cards=bank.filter(q=>q.level===0),title=tracks.find(t=>t.id===track)?.name||'التعلّم';
@@ -622,7 +623,7 @@ if(window.history?.pushState){
 
 render(); 
 if(entry){
- const selector=({dictionary:'[data-dictionary]',arcade:'[data-games]',chess:'[data-chess]'})[entry]
-
- app.querySelector(selector)?.click()
+ if(entry==='dictionary')openDictionary({grade:data.profile.grade,term:data.profile.term,token:cloud?.getToken,volume:data.prefs.voiceVolume??.85})
+ else if(entry==='arcade')arcade(data.profile.grade,activeUnit(store()),data.prefs)
+ else if(entry==='chess')openChess(null,data.prefs)
 }
