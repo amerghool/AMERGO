@@ -1,5 +1,8 @@
 const art={
- home:'M4 20h12a4 4 0 0 0 0-8H8a4 4 0 0 1 0-8h12M3 17v5M21 2v5',
+ home:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',
+ bag:'M4 8h16l1 13H3ZM8 10V7a4 4 0 0 1 8 0v3',
+ family:'M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM2 21a7 6 0 0 1 14 0M16 5q6 3 0 7m1 3q5 1 5 6',
+ settings:'M3 6h4m4 0h10M3 18h10m4 0h4M7 3v6h4V3ZM13 15v6h4v-6Z',
  units:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
  review:'M4 10a8 8 0 1 1 1 7M4 4v6h6m2-2v5l3 1',
  progress:'M4 20v-6m7 6V9m7 11V5M3 9l6-5 4 1 5-3',
@@ -9,7 +12,7 @@ const art={
  tutor:'M3 4h18v13H10l-6 4v-4H3ZM8 9h8m-8 4h4',
  words:'M3 19 10 4l7 15M6 14h8m2-4h5m-2.5-2.5v5',
  verbs:'M14 2 4 14h7l-1 8 10-12h-7Z',
- grammar:'M8 6 2 12l6 6m8-12 6 6-6 6M14 4l-4 16',
+ grammar:'M3 5h18M12 5v14m-4 0h8M3 5v3m18-3v3',
  listen:'M3 16v-5a9 9 0 0 1 18 0v5M3 12h5v8H5q-2 0-2-2Zm18 0h-5v8h3q2 0 2-2Z',
  check:'m4 12 5 5L20 6',flag:'M5 22V4q4-3 8-1t8 0v11q-4 2-8 0t-8 1'
 }

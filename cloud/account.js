@@ -1,3 +1,4 @@
+import './steps.js'
 import {pageBar} from './frame.js'
 import {trial} from './voice-trial.js'
 import {community} from './community.js'

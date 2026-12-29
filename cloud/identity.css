@@ -144,3 +144,151 @@ html body #app .screen .go-result .row .stat svg{color:#c8f93a}
  html body #app .screen .go-result>button{margin:7px auto;min-height:43px;padding:7px}
  html body #app .lesson .exercise-body .instant-tip small{font-size:10px}
 }
+/* Compact study screens */
+html body #app .learn-map .map-rail{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-bottom:24px}
+html body #app .learn-map .map-rail .lesson-trail{height:auto;justify-content:start}
+html body #app .learn-map .map-rail .waypoint{flex:0 0 clamp(104px,16dvh,135px)}
+html body #app .main>.inside:not(.map-frame){display:block;min-height:0}
+html body #app .main>.inside>.page-bar{padding-bottom:10px}
+html body #app .inside .calm-tabs{display:flex;gap:4px;background:var(--app-tint);border-radius:14px;padding:4px;margin:0 auto 10px;width:100%}
+html body #app .inside .calm-tabs button{flex:1;border:0;background:transparent;color:var(--app-ink);font:inherit;font-size:13px;font-weight:700;border-radius:10px;box-shadow:none;padding:8px 3px}
+html body #app .inside .calm-tabs button[aria-pressed=true]{background:var(--app-card);box-shadow:0 1px 4px #0001}
+html body #app .inside .den.panel{max-width:550px;margin:auto;padding:0;border:0;display:block}
+html body #app .inside .den .my-pal{background:none;display:inline-block;width:clamp(76px,15vh,124px);height:auto;animation:none}
+html body #app .den .my-pal i{top:auto;bottom:0;left:0;font-size:22px}
+html body #app .den .my-pal[data-gear-id="2"] i{left:50%;top:30%;bottom:auto;transform:translate(-50%,-50%);font-size:clamp(24px,5.4vh,44px);line-height:1}
+html body #app .den .my-pal[data-guide="1"] i{top:37%;left:45%}
+html body #app .den .my-pal[data-guide="3"] i{top:34%;left:57%}
+html body #app .den .my-pal[data-guide="4"] i{top:24%}
+html body #app .den .my-pal[data-guide="5"] i{top:37%;left:47%}
+html body #app .inside .den h3{margin:5px auto;font-size:16px}
+html body #app .inside .den .cast-row{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:9px 0}
+html body #app .inside .den .cast-row button{grid-column:span 2;display:grid;justify-items:center;padding:4px;font-size:12px;min-height:0}
+html body #app .inside .den .cast-row button:nth-child(4){grid-column:2/4}
+html body #app .inside .den .cast-row button :is(img,.buddy){width:clamp(38px,8vh,76px);height:clamp(38px,8vh,76px)}
+html body #app .inside .den .gear{grid-template-columns:repeat(3,1fr);gap:6px}
+html body #app .inside .gear button{font-size:12px;background:var(--app-tint);color:var(--app-ink);box-shadow:none;min-height:52px;border:1px solid var(--app-edge)}
+html body #app .inside .gear button[aria-pressed=true]{background:var(--lime);color:#111}
+html body #app .inside .training-list{gap:9px;display:grid}
+html body #app .inside .training-list .unit-sheet{padding:10px}
+html body #app .inside .training-list .unit-sheet summary{padding:3px;min-height:36px}
+html body #app .inside .training-list .practice-picks{display:grid;grid-template-columns:1fr;gap:7px;margin:7px 0}
+html body #app .inside .training-list .practice-picks button{display:flex;flex-direction:row;align-items:center;justify-content:start;min-height:48px;gap:6px;padding:8px;font-size:13px}
+html body #app .inside .training-list .practice-picks button span{margin-inline-end:auto}
+html body #app .inside .training-list .practice-picks .finished-level{font-size:10px;white-space:nowrap;padding:3px}
+html body #app .training-list .spell-launch small{display:none}
+html body #app .inside .portrait-card{padding:10px;gap:3px}
+html body #app .inside .portrait-card :is(img,.buddy){width:72px;height:72px;background:#f2f4f2;border-radius:50%}
+html body #app .inside .profile-links button{padding:10px 6px}
+html body #app .exercise-body:has(.choices) .coach:has(.articulating){display:none!important}
+html body #app .exercise-body .coach{flex:none;overflow:visible}
+html body #app .exercise-body .coach>:is(img,.buddy){height:clamp(64px,13dvh,110px)!important;width:clamp(64px,13dvh,110px)!important}
+html body #app .screen .lesson-actions #check:disabled{background:#e7e9e8;color:#65666c}
+html body #app .shell .mobile-nav button.active{background:#f2f0ff;color:#5639f5}
+html body #app .inside .mentor-plan{min-height:135px;flex-shrink:0}
+html body #app .screen .exercise-body,html body #app .main>.inside:not(.map-frame),html body main.feature-page,html body #app .screen{overflow:hidden;scroll-behavior:auto}
+html body .step-controls{display:flex;flex:none;justify-content:center;align-items:center;gap:14px;height:40px;margin:0 auto;direction:rtl;font-size:12px}
+html body .step-controls button{min-height:34px;background:#f2f4f2;border:0;color:#16171b;border-radius:12px;padding:4px 15px;font-weight:bold;box-shadow:none}
+html body .step-controls button:disabled{opacity:.45}
+html body main.feature-page:has(+.step-controls){height:calc(100dvh - 42px)}
+html body #app .inside .profile-overview{gap:8px}
+@media(max-height:710px){
+ html body #app .main>.inside{padding-top:6px}
+ html body #app .inside>.page-bar h1{font-size:18px}
+ html body #app .inside .profile-links button{min-height:40px;padding:6px}
+ html body #app .inside .portrait-card :is(img,.buddy){width:48px;height:48px}
+ html body #app .inside .den .cast-row button :is(img,.buddy){width:38px;height:38px}
+ html body #app .training-list .unit-sheet .practice-picks button{padding:4px;min-height:40px}
+ html body #app .inside .training-list{gap:4px}
+ html body #app .inside .training-list .calm-tabs{margin:0}
+ html body #app .inside .training-list .unit-sheet{padding:5px}
+ html body #app .lesson .exercise-body .choices .choice{padding:5px 9px;min-height:40px}
+}
+html body #app .inside .den .my-pal :is(img,.buddy){width:100%;height:auto;aspect-ratio:1;animation:none;filter:none}
+html body #app .inside .den .my-pal{line-height:0;background:none!important;filter:none!important}
+html body #app .inside .den .my-pal i{line-height:1}
+html body #app .inside .den button.primary{background:#0f1015;color:#fff;box-shadow:none}
+html body #app .inside .den .cast-row button :is(img,.buddy){filter:none}
+html body #app .inside .training-list .practice-picks .finished-level{margin:0}
+html body #app .inside .playfield button[data-fun=game]{min-height:0;padding:7px}
+html body #app .inside .playfield button[data-fun=game] :is(img,.buddy){height:clamp(40px,8vh,74px);width:clamp(40px,8vh,74px)}
+html body #app .inside .growth .skill-report h2,html body #app .inside .growth .unit-report h2{display:none}
+html body #app .inside .growth .tile-grid>.panel{display:flex;flex-direction:column;padding:5px;gap:2px}
+html body #app .inside .growth .tile-grid .dock-mark{display:none}
+html body #app .inside .growth .tile-grid .word{margin:0;font-size:16px}
+html body #app .inside .growth .progress-banner{padding:8px 14px}
+html body #app .inside .growth .progress-banner p:first-of-type{display:none}
+html body #app .inside .growth .progress-banner img{height:74px}
+html body #app .inside .growth .progress-skill{padding:3px}
+html body.page-chapter #app .inside .island .chapters button{min-height:48px;padding:6px 10px}
+html body.page-chapter #app .inside .island .chapters button span{flex-direction:row;align-items:center;gap:10px}
+html body.page-chapter #app .inside .island .chapters button small{order:2;font-size:11px}
+html body.page-chapter #app .inside .island>header{padding:10px 16px;min-height:0}
+html body.page-chapter #app .inside .island>header h2{margin-block:3px;font-size:17px}
+html body.page-chapter #app .inside .island .chapters{gap:5px}
+html body.page-chapter #app .inside .island .chapter-count{margin:4px auto}
+html body.page-chapter #app .inside .go-world>.muted{font-size:11px;margin:0}
+@media(max-height:640px){
+ html body #app .inside .training-list .practice-picks button{min-height:37px;padding-block:3px}
+ html body #app .inside .training-list .spell-launch{min-height:36px;padding:4px;margin:4px 0}
+ html body #app .inside .training-list .unit-sheet summary{min-height:28px}
+ html body #app .inside .training-list .practice-picks{margin:3px 0;gap:4px}
+ html body #app .inside .profile-overview .portrait-card{display:grid;grid-template-columns:56px 1fr;gap:2px;padding:6px}
+ html body #app .inside .portrait-card :is(img,.buddy){grid-row:1/4}
+ html body #app .inside .portrait-card h2{font-size:17px}
+ html body #app .inside .den .my-pal{width:60px}
+ html body #app .inside .den .cast-row{margin:4px auto}
+ html body #app .lesson .exercise-body .choices{grid-template-columns:1fr 1fr}
+ html body #app .lesson .exercise-body .coach>:is(.buddy,img){width:48px!important;height:48px!important}
+ html body #app .lesson .exercise-body .coach .actor-name{display:none}
+ html body #app .lesson .exercise-body .coach{height:52px;flex-shrink:0}
+ html body #app .lesson .exercise-body .question-card{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+ html body #app .lesson .exercise-body .question-card h1{font-size:15px}
+}
+html body #app>:is(.account-layout,.admin-layout,.onboard){max-height:100dvh;min-height:0;overflow:hidden;box-sizing:border-box}
+html body #app>:is(.account-layout,.admin-layout,.onboard):has(+.step-controls){max-height:calc(100dvh - 40px)}
+html body #app .inside .profile-links button{font-size:13px}
+html body.page-chapter #app .inside .island .chapters button:has(.stage-complete) small{display:none}
+html body.page-chapter #app .inside .island .chapters button span{flex-wrap:wrap;gap:3px 9px}
+@media(max-height:740px){
+ html body.page-chapter #app .inside .island .chapters button{min-height:40px;padding:4px 9px}
+ html body.page-chapter #app .inside .island .chapters button small{display:none}
+ html body.page-chapter #app .inside .island>header{padding:7px 10px;display:grid;grid-template-columns:1fr auto;align-items:center}
+ html body.page-chapter #app .inside .island>header h2{grid-row:1;grid-column:1/3}
+ html body.page-chapter #app .inside .island>header a{font-size:11px}
+ html body.page-chapter #app .inside .island .chapter-count{padding:0 8px;font-size:11px}
+ html body.page-chapter #app .inside .island .book-ref{margin:3px 0;padding:2px}
+ html body.page-chapter #app .inside .go-world{gap:4px}
+ html body #app .inside .growth .progress-banner{display:none}
+ html body #app .inside .growth .skill-report{padding:6px}
+ html body #app .inside .growth .progress-skill p{font-size:11px}
+}
+@media(max-height:610px){
+ html body #app .inside .den .my-pal{display:block;margin:auto;width:55px}
+ html body #app .inside .den h3{font-size:13px;margin:2px auto}
+ html body #app .inside .den button.primary{min-height:39px;padding:5px 10px;margin:0}
+ html body #app .inside .den .cast-row button{padding:2px}
+ html body #app .inside .den .gear button{min-height:42px;padding:3px}
+ html body #app .inside .den p{margin:4px;font-size:11px}
+ html body #app .inside .den .calm-tabs{margin-bottom:3px}
+ html body #app .inside .playfield button[data-fun=game]{display:flex;gap:6px;padding:6px;font-size:12px}
+ html body #app .inside .playfield button[data-fun=game] :is(img,.buddy){width:30px;height:30px}
+}
+@media(max-height:610px){
+ html body #app .shell>.main>.top{min-height:41px;padding:3px 0}
+ html body #app .shell .mobile-nav{min-height:49px;padding:2px 4px}
+ html body #app .shell .mobile-nav button{min-height:44px;padding:2px}
+ html body #app .inside>.page-bar{min-height:34px;padding:0 0 4px}
+ html body #app .inside .profile-links button{font-size:11px}
+ html body #app .inside .growth .progress-skill .progress{display:none}
+ html body #app .inside .growth .tile-grid{gap:5px}
+ html body #app .inside .growth .progress-skill h3{margin:0}
+ html body #app .inside .growth .progress-skill p{margin:0}
+ html body #app .inside .growth .progress-skill{min-height:38px}
+ html body #app .inside .growth .pair button{min-height:37px;padding:4px}
+ html body #app .inside .playfield{gap:4px;padding:5px}
+ html body #app .inside .playfield button[data-fun=game]{font-size:11px;min-height:44px;flex-direction:row}
+ html body.page-chapter #app .inside .island .chapters button{min-height:36px;padding:3px 10px;font-size:13px}
+ html body.page-chapter #app .inside .island .chapter-count{display:none}
+ html body.page-chapter #app .inside .go-world>.muted{line-height:1.3}
+}
