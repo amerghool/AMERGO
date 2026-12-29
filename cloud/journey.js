@@ -43,11 +43,10 @@ export function locker(s,i){
  if(i&&!s.owned.includes(i)){if(balance(s)<gear[i][1])return;s.owned.push(i)}
  s.gear=i
 }
+
 export function buddy(s,faces){
- const stage=s.xp>=600?3:s.xp>=150?2:1
- return '<span data-gear-id="'+(s.gear||0)+'" data-guide="'+(s.pal??5)+'" class="my-pal stage-'+stage+'">'+faces(s.pal??5)+'<i>'+(gear[s.gear]?.[2]||'')+'</i></span>'
+ return '<span class="my-pal">'+faces(5)+'</span>'
 }
-export function room(s,faces,pals,learned,tab=0,plan=""){
- const milestones=Math.floor(s.xp/100)
- return '<section class="den panel"><nav class="calm-tabs">'+['رفيقي','المتجر','إنجازاتي'].map((t,i)=>'<button data-den-tab="'+i+'" aria-pressed="'+(i===tab)+'">'+t+'</button>').join('')+'</nav>'+(tab===0?''+buddy(s,faces)+'<h3>'+pals[s.pal??5]+' · '+(s.xp>=600?'أسطورة':s.xp>=150?'مغامر':'مستكشف')+'</h3><div class="cast-row">'+[0,1,3,4,5].map(i=>{const name=pals[i];return '<button data-pal="'+i+'" aria-pressed="'+(([0,1,5,3,4,5][s.pal??5])===i)+'">'+faces(i)+['الكلمات','الأفعال','القواعد','الاستماع','التحديات','المراجعة'][i]+'</button>'}).join('')+'</div><button class="primary" data-teach="'+(s.pal??5)+'">ابدأ تدريبك الشخصي</button>':tab===1?'<h3>متجر الرفاق · '+balance(s)+' عملة</h3><p>لك عملة مقابل كل 10 نقاط، و5 عملات إضافية لكل 100 نقطة.</p><button class="primary" data-loot '+(milestones>(s.chests||0)?'':'disabled')+'>افتح صندوق المكافأة</button><div class="gear">'+gear.map(([label,cost,g],i)=>'<button data-gear="'+i+'" aria-pressed="'+((s.gear||0)===i)+'" '+(cost>balance(s)&&!s.owned?.includes(i)?'disabled':'')+'>'+g+' '+label+' · '+((s.gear||0)===i?'مُختار':!cost||s.owned?.includes(i)?'ارتدِ':cost+' عملة')+'</button>').join('')+'</div>':plan+'<h3>إنجازاتك</h3><p>'+[1,10,50,100].map(n=>(learned>=n?accessory('M9 11L3 2h6l3 5 3-5h6l-6 9M18 16a6 6 0 1 1-12 0 6 6 0 1 1 12 0'):'○')+' '+n).join('　')+'</p><button class="secondary" data-certificate '+(learned<10?'disabled':'')+'>شهادة إنجاز بعد 10 أسئلة مختلفة</button>')+'</section>'
+export function room(s,faces,pals,learned){
+ return '<section class="den panel">'+buddy(s,faces)+'<h2>إنجازاتي</h2><p>أتقنت '+learned+' من الأسئلة</p><p dir="ltr">'+s.xp+' XP</p><button class="primary" data-certificate '+(learned<10?'disabled':'')+'>شهادة الإنجاز</button>'+(learned<10?'<p>أكمل 10 أسئلة مختلفة للحصول على الشهادة.</p>':'')+'<button class="secondary" data-nav="progress">عرض التقدّم</button></section>'
 }

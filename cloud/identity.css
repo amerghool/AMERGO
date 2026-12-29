@@ -382,3 +382,15 @@ html body #app .lesson .exercise-body .question-card{padding-block:6px;margin-bl
 html body #app .lesson .exercise-body .choices:has(>.choice:nth-child(4):last-child){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 html body #app .lesson .exercise-body .choices .choice{min-height:52px;white-space:normal;overflow-wrap:anywhere;padding-inline:8px}
 }
+.word-voice{display:flex;justify-content:center;align-items:center;gap:8px}
+.word-voice button{min-height:44px}
+.dictionary-dialog .dictionary-word{flex-wrap:wrap;gap:6px}
+.dictionary-dialog .dictionary-word h3{overflow-wrap:anywhere;min-width:0}
+html body #app .inside .den .my-pal{display:block;width:clamp(146px,32dvh,310px);margin:auto}
+html body #app .inside .den>button{margin:6px}
+html body #app .lesson .exercise-body .coach.coach>img:is(.buddy,.mascot){width:clamp(102px,25dvh,244px)!important;height:clamp(102px,25dvh,244px)!important}
+html body #app .lesson .exercise-body:has(.choices) .coach.coach>img{max-height:26dvh}
+.waypoint .trail-pal{width:min(34%,15dvh,164px)}
+html body #app .inside .mentor-plan img{width:clamp(90px,17dvh,178px)}
+@media(max-height:715px){html body #app .lesson .exercise-body .coach.coach>img:is(.buddy,.mascot){width:20dvh!important;height:20dvh!important}}
+html body #app .word-voice[data-retry=true] [data-slow]{background:#c8f93a;color:#0f1015;border-color:#a5d42a}
