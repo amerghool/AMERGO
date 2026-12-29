@@ -1,4 +1,4 @@
-import './steps.js'
+
 import {storybook,stopStory} from './storybook.js'
 
 import {listenMarkup,listen,syncListening,stopListening} from './listening.js'
@@ -130,7 +130,7 @@ function chapters(u,first=0,limit=3){
   const id=u.number+'-'+i
   const passed=stageCount(u.number,x.n)
   const hot=onPage?current===id:i===first
-  return '<button class="waypoint'+(hot?' highlight':'')+'" data-chapter="'+id+'"><svg viewBox="0 0 100 100" preserveAspectRatio="none" class="bend" aria-hidden="true"><path d="M73 0 C73 50 27 50 27 100" vector-effect="non-scaling-stroke"/></svg><span class="way-face">'+(hot?'<b class="next-flag">'+(current?'تابع':'ابدأ')+'</b>':'')+dockIcon(passed===skills.length?'check':hot?'flag':['units','verbs','words','listen','grammar'][i%5])+'</span><span class="way-label" dir="ltr"><small>'+(list.length===1?'Story':'Lesson '+x.n)+' · p. '+x.page+'</small><strong>'+esc(x.title)+'</strong>'+(passed===skills.length?completedBadge:passed?'<small dir="rtl"><bdi dir="ltr">'+passed+' / '+skills.length+'</bdi> مراحل</small>':'')+'</span></button>'
+  return '<button class="waypoint'+(hot?' highlight':'')+'" data-chapter="'+id+'"><svg viewBox="0 0 100 100" preserveAspectRatio="none" class="bend" aria-hidden="true"><path d="M73 0 C73 50 27 50 27 100" vector-effect="non-scaling-stroke"/></svg><span class="way-face">'+(hot?'<b class="next-flag">'+(current?'تابع':'ابدأ')+'</b>':'')+dockIcon(passed===skills.length?'check':hot?'flag':['units','verbs','words','listen','grammar'][i%5])+'</span><span class="way-label" dir="ltr"><small>'+(list.length===1?'Story':'Lesson '+x.n)+' · p. '+x.page+'</small><strong>'+esc(x.title)+'</strong>'+(passed===skills.length?completedBadge:passed?'<small dir="rtl"><bdi dir="ltr">'+passed+' / '+skills.length+'</bdi> مراحل</small>':'')+'</span>'+(hot?'<span class="trail-pal" aria-hidden="true">'+faces(store().pal??5)+'</span>':'')+'</button>'
  }).join('')
  return '<div class="lesson-trail"><small>دروس الكتاب</small>'+stops+'</div>'
 }
