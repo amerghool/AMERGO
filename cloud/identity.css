@@ -569,3 +569,21 @@ html body main.feature-page .dictionary-meaning {margin:4px 0}
   html body.page-chapter #app .inside .island .chapters button {min-height:46px;padding:6px 0}
   html body #app .inside .chapter-source {font-size:11px}
 }
+/* The arcade has one page title and a compact, optional voice sampler. */
+html body main.feature-page .arcade .arc-head {position:static;min-height:44px;padding:0;gap:8px;background:none;border-radius:0;margin:0;justify-content:flex-end}
+html body main.feature-page .arcade .arc-head button {min-height:44px;min-width:100px}
+html body main.feature-page .arcade .game-tile {margin:10px 0;min-height:92px;padding:8px 12px;gap:10px;border-radius:14px;box-shadow:none}
+html body main.feature-page .arcade .game-tile :is(img,.buddy) {width:72px;height:72px;flex:none;object-fit:contain}
+html body main.feature-page .arcade .game-tile span {min-width:0;overflow-wrap:anywhere;font-size:14px}
+html body main.feature-page .arcade .game-tile b {font-size:17px}
+html body main.feature-page .arcade .game-tile small {font-size:12px;line-height:1.5}
+html body main.feature-page .arcade .arc-voices {border-top:1px solid var(--app-edge);margin:10px 0 0;padding:0}
+html body main.feature-page .arcade .arc-voices summary {min-height:44px;display:flex;align-items:center;color:var(--app-link);font-size:14px;cursor:pointer}
+html body main.feature-page .arcade .arc-voices summary:after {content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline-start:auto;margin-inline-end:6px}
+html body main.feature-page .arcade .arc-voices[open] summary:after {transform:rotate(225deg)}
+@media(max-height:720px) {
+ html body main.feature-page .arcade .game-tile {min-height:78px;margin:6px 0}
+ html body main.feature-page .arcade .game-tile :is(img,.buddy) {width:62px;height:62px}
+ html body main.feature-page .chess-room .rival {margin:6px 0;padding:5px 10px}
+ html body main.feature-page .chess-room .rival img {width:50px;height:50px}
+}

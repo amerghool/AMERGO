@@ -38,13 +38,13 @@ export function arcade(grade,unit,prefs={},shared=null){
   if(!muted||event==='intro')playSystemVoice(castLine(i,event),'ar',{volume:prefs.voiceVolume??.85,pal:i})
  }
  function frame(body){
-  dlg.innerHTML='<div class="arc-head"><button data-act="back">'+(mode==null?'إغلاق':'رجوع')+'</button><strong>ألعاب أميرجو</strong><button data-act="mute">'+(muted?'شغّل الصوت':'اكتم الصوت')+'</button></div>'+body
+  dlg.innerHTML='<div class="arc-head">'+(mode==null?'':'<button data-act="back">الألعاب</button>')+'<button data-act="mute">'+(muted?'شغّل الصوت':'اكتم الصوت')+'</button></div>'+body
  }
  function lobby(){
   mode=null;stopSystemVoice()
-  frame('<h2>هنلعب إيه؟</h2><label>'+esc(GRADES[grade-1])+' · الترم الأول <select aria-label="الوحدة">'+Array.from({length:6},(_,i)=>'<option '+(i+1===unit?'selected':'')+' value="'+(i+1)+'">الوحدة '+(i+1)+'</option>').join('')+'</select></label>'+
+  frame('<label>'+esc(GRADES[grade-1])+' · الترم الأول <select aria-label="الوحدة">'+Array.from({length:6},(_,i)=>'<option '+(i+1===unit?'selected':'')+' value="'+(i+1)+'">الوحدة '+(i+1)+'</option>').join('')+'</select></label>'+
   modes.map((m,i)=>'<button class="game-tile tile-'+i+'" data-act="play" data-n="'+i+'">'+face(guides[i])+'<span><b>'+m+'</b><small>'+tips[i]+'</small></span>‹</button>').join('')+
-  '<h3>اسمع صوت كل صاحب</h3><div class="arc-cast">'+pals.map((name,i)=>'<button data-act="hear" data-n="'+i+'">'+face(i)+name+'</button>').join('')+'</div>')
+  '<details class="arc-voices"><summary>أصوات الرفاق</summary><div class="arc-cast">'+pals.map((name,i)=>'<button data-act="hear" data-n="'+i+'">'+face(i)+name+'</button>').join('')+'</div></details>')
   dlg.querySelector('select').onchange=e=>unit=Number(e.target.value)
   dlg.scrollTop=0
  }
