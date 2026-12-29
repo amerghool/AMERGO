@@ -266,7 +266,7 @@ body .sidebar{overflow-y:auto;scrollbar-width:thin}html.night .rail-report butto
 
 /* Inside pages */
 html:not(.night) body:has(.inside) :is(.shell,.main,.top),html:not(.night) body:has(.inside){background:#fff}
-.inside{width:min(100%,820px);margin:auto;--edge:#e2eaf3;--pale:#f3f8ff;--ink:#153360;--accent:#0f1015;color:var(--ink)}
+.inside{width:min(100%,820px);margin:auto;--edge:#e2eaf3;--pale:#f3f8ff;--ink:#0f1015;--accent:#0f1015;color:var(--ink)}
 html.night .inside{--edge:#364c6b;--pale:#1c3254;--ink:#f2f4f2;--accent:#91bcff}
 .inside .section-title{display:flex;align-items:center;gap:16px;margin-bottom:12px;text-align:start}
 .section-title .dock-mark{width:54px;height:54px;padding:9px;flex:none;border-radius:17px;background:var(--pale)}
@@ -569,7 +569,7 @@ html.night #app .instant-tip:has(b){background:#122944;color:white}
 #app .lesson .coach .pal-line:not([hidden]){display:block;position:absolute;inset-inline:0;bottom:0;pointer-events:none;color:#1146ae;font-size:15px;font-weight:900;line-height:1.6;text-align:center;text-shadow:0 0 3px white,0 0 6px white,0 0 9px white;background:linear-gradient(transparent,#fffffff5 48%);z-index:1}
 
 /* Shared navigation, surfaces and controls across the student and teacher views. */
-:root{--app-bg:#f2f4f2;--app-card:white;--app-ink:#102e56;--app-secondary:#506986;--app-edge:#dbe6f5;--app-tint:#e9f1ff;--app-link:#124eca;--app-pad:clamp(12px,2vw,22px);--app-gap:clamp(12px,1.5vw,18px);--app-radius:20px;--app-width:960px}
+:root{--app-bg:#f2f4f2;--app-card:white;--app-ink:#0f1015;--app-secondary:#64666d;--app-edge:#e2e5e3;--app-tint:#f2f4f2;--app-link:#5639f5;--app-pad:clamp(12px,2vw,22px);--app-gap:clamp(12px,1.5vw,18px);--app-radius:20px;--app-width:960px}
 html.night{--app-bg:#0d192d;--app-card:#152641;--app-ink:#f1f6ff;--app-secondary:#b8cce7;--app-edge:#334e73;--app-tint:#233f69;--app-link:#a4caff}
 html body #app .shell,html body #app .main,html body #app .main>.top,html body main.feature-page{background:var(--app-bg)}
 #app .shell .main{width:100%;max-width:none;min-width:0;align-self:start}
@@ -680,7 +680,7 @@ html body #app .lesson:has([data-player]) h1{font-size:17px}
 }
 
 /* AMERGO • daylight */
-html:not(.night) body #app{--app-ink:#112956;--app-card:#fff;--app-tint:#f2f4f2;--app-link:#1252d9;--app-edge:#dae6f8}
+html:not(.night) body #app{--app-ink:#0f1015;--app-card:#fff;--app-tint:#f2f4f2;--app-link:#5639f5;--app-edge:#e2e5e3}
 html:not(.night) body #app :is(.main,.inside,.shell,.account-layout){background:#f3f7ff}
 html body #app .shell .main>.top{padding:8px 2px;margin-bottom:4px;background:transparent;border:none;box-shadow:none}
 html body #app .inside>.page-bar,html body main.feature-page>.page-bar{background:transparent;border:0;box-shadow:none;padding:5px 2px 12px;gap:10px}
@@ -845,8 +845,8 @@ html body.page-chapter #app .inside .island .chapters button :is(img,.buddy){wid
 html body.page-chapter #app .inside .island .chapter-count{padding:4px 10px;margin:2px auto 8px}
 
 /* AMERGO Studio • 2D character system / app canvas */
-:root{--studio-blue:#5639f5;--studio-ink:#172c45;--studio-orange:#ff9129;--studio-line:#e3e8ef;--studio-muted:#65758a}
-html:not(.night) body #app{--app-ink:var(--studio-ink);--app-link:var(--studio-blue);--app-card:#fff;--app-tint:#f0f5fc;--app-edge:var(--studio-line)}
+:root{--studio-blue:#5639f5;--studio-ink:#0f1015;--studio-orange:#ff9129;--studio-line:#e2e5e3;--studio-muted:#64666d}
+html:not(.night) body #app{--app-ink:var(--studio-ink);--app-link:var(--studio-blue);--app-card:#fff;--app-tint:#f2f4f2;--app-edge:var(--studio-line)}
 html:not(.night) body #app :is(.shell,.main,.inside,.account-layout){background:#fff}
 html body #app .shell{height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:row;width:100%;max-width:none}
 html body #app .shell>.main{height:100%;min-height:0;flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;padding:0 24px 18px;max-width:none;margin:0}

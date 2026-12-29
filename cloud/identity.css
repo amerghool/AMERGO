@@ -5,6 +5,7 @@
   --edge:#e2e5e3; --muted:#64666d; --line:var(--edge); --page:#fff; --surface:#fff;
   --accent:var(--violet); --blue:var(--violet); --deep:#3925ac;
   --studio-muted:var(--muted); --studio-blue:var(--violet); --studio-ink:var(--ink);
+  --app-ink:var(--ink); --app-link:var(--violet); --app-bg:#fff; --app-card:#fff; --app-tint:var(--mist); --app-edge:var(--edge); --app-secondary:var(--muted);
   --rail:680px; --gutter:24px; --space:16px; --control:48px; --curve:16px;
 }
 html:not(.night) body #app,html:not(.night) body main.feature-page {
@@ -260,7 +261,8 @@ html body #app .playfield select {min-height:44px;background:var(--app-tint);col
 html body #app .inside .storybook {display:grid;gap:16px}
 html body #app .inside .tale {background:var(--app-tint);color:var(--app-ink);padding:24px 18px;gap:12px;border-radius:18px}
 html body #app .inside .tale :is(h2,p,small) {color:var(--app-ink);opacity:1}
-html body #app .inside .tale>small {background:var(--app-card);padding:5px 12px;border-radius:12px}
+html body #app .inside .tale>.story-count {display:inline-flex;align-items:center;gap:6px;background:#f2f4f2;color:#0f1015;opacity:1;padding:7px 12px;border-radius:12px;font-weight:700}
+html body #app .inside .story-count [dir=ltr] {unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums}
 html body #app .inside .tale img.buddy {width:clamp(100px,22dvh,180px);height:auto}
 html body #app .inside .tale button {background:var(--app-card);color:var(--app-ink);border:1px solid var(--app-edge);box-shadow:none;min-height:44px}
 html body #app .inside .tale-choices {margin:0}
@@ -472,3 +474,7 @@ html body #app .setting:has(.install-note) {flex-wrap:wrap}
   html body #app>.account-layout,html body #app>.onboard {padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}
   html body #app :is(.inside,.exercise-body),html body main.feature-page {scrollbar-width:none}
 }
+
+/* A policy link remains accessible when the desktop sidebar is hidden. */
+html body #app .community-privacy {display:none}
+@media(max-width:760px){html body #app .community-privacy{display:block;margin:16px 0 0;text-align:center}}

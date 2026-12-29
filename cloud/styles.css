@@ -150,7 +150,7 @@ body{background:var(--page)}
 .brand{direction:ltr;line-height:1;letter-spacing:0;min-width:0}.brand svg{display:block;width:min(100%,180px);height:auto;aspect-ratio:1481/313;flex:none}.sidebar .brand{margin-inline:0}.account-card .brand svg,.onboard-form .brand svg,.admin-layout .brand svg{width:min(100%,205px)}@media(max-width:900px){.top .brand svg{width:112px;max-width:100%;height:auto}}@media(max-width:420px){.top .brand svg{width:96px}.top .crumb{font-size:11px}.top{gap:6px}}
 
 /* GO universe — an original visual system based on the AMERGO wordmark. */
-:root{--go-blue:#5639f5;--go-navy:#11264d;--go-orange:#ff892f;--go-ice:#edf5ff;--go-canvas:#f3f8fe;--go-shadow:0 5px 0 #dbe7f7;--radius:25px}
+:root{--go-blue:#5639f5;--go-navy:#0f1015;--go-orange:#ff892f;--go-ice:#edf5ff;--go-canvas:#f3f8fe;--go-shadow:0 5px 0 #dbe7f7;--radius:25px}
 body,.advanced .main,.little .main,.junior .main{background:var(--go-canvas)}
 .shell{grid-template-columns:220px minmax(0,1fr);max-width:1660px}
 .sidebar{border-inline-end:1px solid #dce7f5;padding:28px 18px}.sidebar .brand{margin-bottom:40px}
