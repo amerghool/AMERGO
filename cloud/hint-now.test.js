@@ -17,3 +17,14 @@ test('hint request sends only exercise and filters the model reply',async t=>{
  })
  assert.equal(await requestTip({...q,selected:'private-typed'},0,7,async()=>'test',new AbortController().signal),'')
 })
+test('present-perfect hint uses the visible auxiliary instead of an invented tense',()=>{
+ const q={track:'grammar',word:'She has ___ her confidence this year.',type:'choice',answer:'improved',options:['improved','improve','improving']}
+ assert.match(quickTip(q),/التصريف الثالث/)
+ assert.equal(safeTip(quickTip(q),q),true)
+})
+test('accepts only a safe hint voice response and requests narration when enabled',async t=>{
+ const q={track:'grammar',word:'She has ___ her confidence this year.',type:'choice',answer:'improved',options:['improved','improve','improving']}
+ t.mock.method(globalThis,'fetch',async(url,req)=>{assert.equal(JSON.parse(req.body).readAloud,true);return Response.json({text:quickTip(q),audio:'UklGRg=='})})
+ const tip=await requestTip(q,2,9,async()=>'test',new AbortController().signal,true)
+ assert.equal(tip.text,quickTip(q));assert.equal(tip.audio,'UklGRg==')
+})

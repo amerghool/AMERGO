@@ -1,11 +1,12 @@
 import {castURL} from './cast.js';
 import {motion,stopMotion} from './lips.js';
 import {recordedClip} from './recorded-coach.js';
+import {playParts} from './play-parts.js';
 
 let current=null,sequence=0;
 const cache=new Map();
 export function systemVoicePlaying(){return !!(current&&!current.paused&&!current.ended)}
-export function stopSystemVoice(){stopMotion();sequence++;if(current){current.pause();current=null}}
+export function stopSystemVoice(){stopMotion();sequence++;if(current){current.onended=null;current.onplaying=null;current.pause();current=null}}
 async function playClip(url,id,text,volume,slow){
  if(!url||typeof Audio!=='function'||id!==sequence)return false;
  const audio=new Audio(url);current=audio;
@@ -14,6 +15,16 @@ async function playClip(url,id,text,volume,slow){
  if(id!==sequence){audio.pause();return false}
  try{motion(audio,globalThis.document?.querySelector?.('.arcade[open]')?'.arcade .coach, .arcade .arc-guide':'.rival, .den .my-pal, .playfield .actor, .playfield .game-host, .coach, .go-result',text)}catch{}
  return true;
+}
+// Play only a validated response from the authenticated study endpoint.
+export async function playGeneratedVoice(body,{volume=.85}={}){
+ if(!body?.audio||typeof Audio!=='function')return false;
+ const parts=[body.audio,...(body.continuation||[])];
+ if(parts.length>12||parts.some(s=>typeof s!=='string'||s.length>4200000||!/^[A-Za-z0-9+/]+={0,2}$/.test(s)))return false;
+ stopSystemVoice();const id=sequence,audio=new Audio();current=audio;audio.volume=Math.max(0,Math.min(1,volume));
+ audio.onplaying=()=>{if(id!==sequence){audio.pause();return}try{motion(audio,'.coach',audio.spokenPart||body.text)}catch{}};
+ const failed=()=>{if(current===audio){audio.pause();current=null;stopMotion()}};
+ try{await playParts(audio,body,failed);if(id!==sequence){audio.pause();return false}return true}catch{failed();return false}
 }
 export async function playSystemVoice(text,language,{grade=6,term=1,token=null,volume=.85,pal=null,slow=false}={}){
  stopSystemVoice();const id=sequence;

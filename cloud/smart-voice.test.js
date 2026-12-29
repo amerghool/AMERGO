@@ -33,3 +33,7 @@ test('a late playback cannot restart after cancellation',async()=>{
  const original=globalThis.Audio;let resolve,old;
  try{globalThis.Audio=class{constructor(){old=this}play(){this.paused=false;return new Promise(r=>resolve=r)}pause(){this.paused=true}};const promise=playSystemVoice(recordedPhrases.correct[0],'ar');await new Promise(r=>setImmediate(r));stopSystemVoice();resolve();assert.equal(await promise,'cancelled');assert.equal(old.paused,true)}finally{globalThis.Audio=original;stopSystemVoice()}
 });
+test('present perfect hint is deterministic and narrates the actual clue',async()=>{
+ const r=await chat(make('/api/study-chat',{consent:true,grade:9,pal:2,hint:true,quickHint:true,readAloud:true,messages:[{role:'user',content:JSON.stringify({skill:'grammar',exercise:'She has ___ her confidence this year.',format:'choice'})}]}),{env,clientFactory,fetcher:async(url,opt)=>{assert.match(url,/audio\/speech$/);assert.match(JSON.parse(opt.body).input,/التصريف الثالث/);return wav()}})
+ const d=await r.json();assert.equal(r.status,200);assert.match(d.text,/التصريف الثالث/);assert.ok(d.audio);assert.equal(d.voice,'sultan')
+})

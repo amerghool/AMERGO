@@ -18,7 +18,8 @@ import {motion,stopMotion} from './lips.js';
 import {passage} from './passages.js'
 import {brand} from './brand.js';
 import {openDictionary} from './dictionary-ui.js';
-import {playSystemVoice,stopSystemVoice,voiceLabel,systemVoicePlaying} from './system-voice.js';
+import {retryAudio} from './play-parts.js';
+import {playSystemVoice,playGeneratedVoice,stopSystemVoice,voiceLabel,systemVoicePlaying} from './system-voice.js';
 import {effect as sound,setSoundPreference} from './sfx.js';
 import {GRADES,tier,questions as demoQuestions,tracks,correct,fresh,applyAttempt,shuffled} from './engine.js';
 import {officialBook} from './curriculum.js';
@@ -375,7 +376,7 @@ function askInline(l,q){
 }
 function guideHint(l,i){
  const t=l.tip
- return '<div class="instant-tip" aria-live="polite">'+(t?'<b>'+pals[i]+' · '+(t.busy?'بفكّر معاك…':t.local?'تلميح سريع':'تلميح')+'</b> <span dir="auto">'+esc(t.text)+'</span>':'<button class="plain partner-hint" data-ask-guide="'+i+'">تلميح من '+pals[i]+'</button><small>طلب التلميح يرسل نص التمرين إلى Groq بإذن ولي الأمر. <a class="privacy-link" href="/privacy.html" target="_blank" rel="noopener">الخصوصية</a></small>')+'</div>'
+ return '<div class="instant-tip" aria-live="polite">'+(t?'<b>'+pals[i]+' · '+(t.busy?'بفكّر معاك…':t.local?'تلميح سريع':'تلميح')+'</b> <span dir="auto">'+esc(t.text)+'</span>'+(!t.busy&&t.clip&&data.prefs.coachVoice!==false?'<button class="plain partner-hint" data-replay-tip="1" aria-label="'+(t.clip.audio?'اسمع التلميح':'إعادة محاولة صوت التلميح')+'">'+icon('volume',16)+'</button>':''):'<button class="plain partner-hint" data-ask-guide="'+i+'">تلميح من '+pals[i]+'</button><small>طلب التلميح يرسل نص التمرين إلى Groq بإذن ولي الأمر. <a class="privacy-link" href="/privacy.html" target="_blank" rel="noopener">الخصوصية</a></small>')+'</div>'
 }
 let answerMic=null
 document.addEventListener?.('visibilitychange',()=>{if(document.hidden){stopStory();stopListening();stopAnswer();pauseBuddy()}else if(route==='lesson')watchBuddy()})
@@ -458,10 +459,16 @@ async function showTip(l){stopListening();pauseBuddy();
   const cue=castLine(i,'next')
   playSystemVoice(cue,'ar',{pal:i,volume:data.prefs.voiceVolume??.85}).catch(()=>{})
  }
- const timer=setTimeout(()=>controller.abort(),12500)
+ const timer=setTimeout(()=>controller.abort(),26000)
  try{
-  const answer=await requestTip(q,i,data.profile.grade,cloud?.getToken,controller.signal)
-  if(answer)tip.text=answer
+  const answer=await requestTip(q,i,data.profile.grade,cloud?.getToken,controller.signal,data.prefs.coachVoice!==false)
+  if(answer){
+   tip.text=answer.text; if(answer.audio||answer.retry)tip.clip=answer
+   if(answer.audio&&!controller.signal.aborted&&lesson===l&&!l.checked&&l.tip===tip&&l.qs[l.index]===q&&data.prefs.coachVoice!==false){
+    tip.busy=false;paint()
+    playGeneratedVoice(answer,{volume:data.prefs.voiceVolume??.85}).catch(()=>{})
+   }
+  }
   tip.local=!answer
  }catch{tip.local=true}
  finally{clearTimeout(timer);tip.busy=false;paint()}
@@ -548,6 +555,12 @@ if(b.dataset.volume){
 }
 if(b.hasAttribute?.('data-say-answer')){sayAnswer(b);return}
 if(b.dataset.askGuide!==undefined&&lesson&&!lesson.checked){showTip(lesson);return}
+if(b.dataset.replayTip&&lesson?.tip?.clip&&!lesson.checked&&data.prefs.coachVoice!==false){
+ const l=lesson,t=l.tip
+ b.disabled=true
+ ;(async()=>{try{if(!t.clip.audio)await retryAudio(t.clip,cloud?.getToken,data.profile.grade,lessonPal(l),t.controller.signal);if(lesson===l&&l.tip===t&&!l.checked&&data.prefs.coachVoice!==false){if(!await playGeneratedVoice(t.clip,{volume:data.prefs.voiceVolume??.85}))toast('الصوت غير متاح الآن')}}catch{if(lesson===l&&l.tip===t)toast('الصوت غير متاح الآن')}finally{b.disabled=false}})()
+ return
+}
 if(b.dataset.games){stopWord();stopSystemVoice();arcade(data.profile.grade,activeUnit(store()),data.prefs);return}
 if(b.dataset.progressTab!==undefined){progressTab=+b.dataset.progressTab;render();return}
 if(b.dataset.trainTab!==undefined){trainTab=+b.dataset.trainTab;render();return}
