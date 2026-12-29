@@ -134,3 +134,13 @@ html body #app .screen .go-result .go-confetti i:nth-child(odd){background:#c8f9
 html body #app .screen .go-result .go-confetti i:nth-child(even){background:#5639f5}
 html body #app .screen .go-result .row .stat:first-child{font-size:16px}
 html body #app .screen .go-result .row .stat svg{color:#c8f93a}
+@media(max-height:720px){
+ html body #app .screen .go-result{padding:12px 14px;margin:auto;gap:5px}
+ html body #app .screen .go-result .award-mark{width:65px!important;height:65px!important;margin-bottom:6px}
+ html body #app .screen .go-result :is(h1,.finish-phrase,.row){margin:5px auto}
+ html body #app .screen .go-result .muted{display:none}
+ html body #app .screen .go-result .row{flex-direction:row;justify-content:center}
+ html body #app .screen .go-result .row .stat:last-child{font-size:24px}
+ html body #app .screen .go-result>button{margin:7px auto;min-height:43px;padding:7px}
+ html body #app .lesson .exercise-body .instant-tip small{font-size:10px}
+}
