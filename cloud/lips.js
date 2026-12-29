@@ -1,5 +1,5 @@
 // Local jaw displacement, sampled from the original artwork only.
-const positions=[[.50,.39,0,.05,.025],[.44,.50,0,.06,.025],[.475,.45,0,.062,.04],[.58,.49,0,.085,.05],[.50,.35,0,.071,.047],[.475,.45,0,.062,.04]]
+const positions=[[.5,.41,0,.06,.028],[.5,.575,0,.06,.028],[.49,.67,0,.12,.045],[.5,.575,0,.06,.028],[.5,.43,0,.06,.028],[.49,.67,0,.12,.045]]
 let current
 export function stopMotion(){current?.();current=null}
 export function power(samples,rate){
@@ -99,8 +99,8 @@ function jaw(id){
 export function motion(source,selector='.coach',text=''){
  if(typeof requestAnimationFrame!=='function'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('reduce'))return
  stopMotion()
- let node,filter,v,h,arm,raf,frames=source.frames,level=0,width=0,done=false,oldFilter
- const release=()=>{if(node){node.style.filter=oldFilter;node.classList.remove('articulating');delete node.dataset.mouth}filter?.remove()}
+ let vector,node,filter,v,h,arm,raf,frames=source.frames,level=0,width=0,done=false,oldFilter
+ const release=()=>{if(node){if(vector)node.src=vector;node.style.filter=oldFilter;node.classList.remove('articulating');delete node.dataset.mouth}filter?.remove()}
  const clean=()=>{if(done)return;done=true;cancelAnimationFrame(raf);release();if(current===clean)current=null}
  current=clean
  for(const e of ['ended','error','pause'])source.addEventListener?.(e,clean,{once:true})
@@ -115,16 +115,27 @@ export function motion(source,selector='.coach',text=''){
   const next=document.querySelector(selector)?.querySelector('.buddy,img')
   if(next&&node!==next){
    release();node=next;oldFilter=node.style.filter
-   const id=Number(node.className.match(/buddy-(\d)/)?.[1]??(node.alt==='أحمد'||node.src?.includes('/ahmed.webp')?4:5))
+   const id=Number(node.className.match(/buddy-(\d)/)?.[1]??(node.src?.includes('/jump.')?4:node.src?.includes('/guide.')?0:node.src?.includes('/sound.')?3:5))
+   vector=node.src?.match(/\/people\/(guide|focus|sound|jump|mark)\.svg$/)?node.src:null
+   if(!vector){
    filter=jaw(id);[v,h,arm]=filter.querySelectorAll('feDisplacementMap')
-   node.style.filter='url(#speech-jaw)';node.classList.add('articulating')
+   node.style.filter='url(#speech-jaw)'}
+   node.classList.add('articulating')
   }
   if(node){
    const [a,b,shape]=frames?.[Math.floor(source.currentTime*40)]||(frames?[1,0,'rest']:[.35+.62*Math.cos(source.currentTime*29),.25*Math.sin(source.currentTime*18),'talk'])
+   if(vector){
+    const pose=frames?shape:(a<0?'open':a>.65?'seal':'talk')
+    if(node.dataset.mouth!==pose){
+     node.dataset.mouth=pose
+     node.src=pose==='rest'?vector:vector+'#'+pose
+    }
+   }else{
    if(node.dataset.mouth!==shape)node.dataset.mouth=shape
    level+=(a-level)*.58;width+=(b-width)*.48
    arm.setAttribute('scale',(.094*Math.sin(source.currentTime*7.8)*(.55+.45*Math.cos(source.currentTime*3.2))).toFixed(4))
    v.setAttribute('scale',((level<0?.069:.133)*level).toFixed(4));h.setAttribute('scale',(-.074*width).toFixed(4))
+   }
   }
   raf=requestAnimationFrame(tick)
  }

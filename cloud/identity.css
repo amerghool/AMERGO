@@ -7,8 +7,8 @@ html body .arrival .brand{color:white}
 html body #app .shell .top .brand{font-size:23px}
 html body #app .shell .top .stat{color:var(--app-ink);font-size:14px}
 html body #app .shell .top .stat svg{color:var(--violet)}
-html body #app .shell :is(.nav,.mobile-nav) button{background:transparent;border:none;color:var(--studio-muted);box-shadow:none}
-html body #app .shell :is(.nav,.mobile-nav) button.active{background:var(--lime);color:var(--brand-ink);border:0;border-radius:16px}
+html body #app .shell :is(.nav,.mobile-nav) :is(button,a){background:transparent;border:none;color:var(--studio-muted);box-shadow:none}
+html body #app .shell :is(.nav,.mobile-nav) :is(button,a).active{background:var(--lime);color:var(--brand-ink);border:0;border-radius:16px}
 html body #app .shell :is(.nav,.mobile-nav) .dock-mark,body .page-bar .dock-mark{filter:none;stroke:currentColor;fill:none;width:24px;height:24px}
 html body #app .shell .mobile-nav{border-top:1px solid var(--app-edge);box-shadow:none;gap:5px}
 html body #app .page-bar .dock-mark,html body main.feature-page .page-bar .dock-mark{background:none;color:var(--violet);padding:0}
@@ -184,7 +184,7 @@ html body #app .exercise-body:has(.choices) .coach:has(.articulating){display:no
 html body #app .exercise-body .coach{flex:none;overflow:visible}
 html body #app .exercise-body .coach>:is(img,.buddy){height:clamp(64px,13dvh,110px)!important;width:clamp(64px,13dvh,110px)!important}
 html body #app .screen .lesson-actions #check:disabled{background:#e7e9e8;color:#65666c}
-html body #app .shell .mobile-nav button.active{background:#f2f0ff;color:#5639f5}
+html body #app .shell .mobile-nav :is(button,a).active{background:#f2f0ff;color:#5639f5}
 html body #app .inside .mentor-plan{min-height:135px;flex-shrink:0}
 html body #app .screen .exercise-body,html body #app .main>.inside:not(.map-frame),html body main.feature-page,html body #app .screen{overflow:hidden;scroll-behavior:auto}
 html body .step-controls{display:flex;flex:none;justify-content:center;align-items:center;gap:14px;height:40px;margin:0 auto;direction:rtl;font-size:12px}
@@ -277,7 +277,7 @@ html body.page-chapter #app .inside .island .chapters button span{flex-wrap:wrap
 @media(max-height:610px){
  html body #app .shell>.main>.top{min-height:41px;padding:3px 0}
  html body #app .shell .mobile-nav{min-height:49px;padding:2px 4px}
- html body #app .shell .mobile-nav button{min-height:44px;padding:2px}
+ html body #app .shell .mobile-nav :is(button,a){min-height:44px;padding:2px}
  html body #app .inside>.page-bar{min-height:34px;padding:0 0 4px}
  html body #app .inside .profile-links button{font-size:11px}
  html body #app .inside .growth .progress-skill .progress{display:none}
@@ -291,4 +291,74 @@ html body.page-chapter #app .inside .island .chapters button span{flex-wrap:wrap
  html body.page-chapter #app .inside .island .chapters button{min-height:36px;padding:3px 10px;font-size:13px}
  html body.page-chapter #app .inside .island .chapter-count{display:none}
  html body.page-chapter #app .inside .go-world>.muted{line-height:1.3}
+}
+
+/* Shared navigation and reading surfaces */
+:root{--ink:#0f1015;--mist:#f2f4f2;--lime:#c8f93a;--violet:#5639f5}
+html body{color:var(--ink);background:white;--accent:var(--violet);--blue:var(--violet)}
+.nav a,.mobile-nav a{font:inherit;text-decoration:none;cursor:pointer;box-sizing:border-box;min-height:44px}
+.privacy-link{display:block;text-align:center;font-size:12px;color:#492acb;margin:6px auto;line-height:1.5;text-decoration:underline}
+.footer .privacy-link,.lesson .privacy-link,small .privacy-link{display:inline}
+html body #app :is(.community,.dictionary-search,.account-card,.account-form,.mentor-plan) .primary,html body #app .book-switch button[aria-pressed=true]{background:#0f1015!important;color:white!important;box-shadow:none!important;border-color:#0f1015}
+html body #app .tale>small{position:relative;z-index:1;display:inline-block;background:#0f1015;color:white;padding:4px 10px;border-radius:14px;opacity:1}
+html body #app .tale:before{pointer-events:none}
+html body #app .avatar{flex:none;aspect-ratio:1;width:40px;height:40px;background:#5639f5;color:white}
+html body #app .inside>:is(.page-note,.community,.growth,.den){width:min(100%,760px);max-width:760px;min-width:0;margin-inline:auto;box-sizing:border-box;overflow-wrap:anywhere}
+html body #app .inside .growth>*{width:100%;min-width:0;box-sizing:border-box}
+html body #app .inside .unit-sheet>summary:after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline-end:6px;flex:none}
+html body #app .inside .unit-sheet[open]>summary:after{transform:rotate(225deg)}
+html body #app img.buddy{background:none!important;object-fit:contain;aspect-ratio:1}
+html body #app :is(img.buddy,img[src*="/people/"]):not(.articulating){filter:none;object-fit:contain}
+html body #app .account-visual img{width:min(220px,100%);height:auto;aspect-ratio:1;object-fit:contain}
+html body #app :is(#logout,#reset){color:#b01c30!important;background:#fff5f5;border-color:#f2cbcf}
+html body #app .settings-view .profile-summary{display:none}
+html body #app .settings-view .settings-list{margin:0!important;gap:4px}
+html body #app .settings-view .setting{padding-block:6px;min-height:44px}
+html body #app .setting input:checked{background-color:#5639f5;accent-color:#5639f5}
+html body #app #check:disabled{background:#e4e7e5;color:#515557;opacity:1;box-shadow:none}
+@media(min-width:900px){
+html body #app .inside .den .cast-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+html body #app .inside .den .cast-row button:nth-child(n){grid-column:auto;padding:10px}
+}
+html body #app .inside .den.panel{max-width:760px}
+html body #app .inside .growth.stack{grid-template-columns:minmax(0,1fr);margin-inline:auto}
+html body #app .inside .growth .progress-skill{padding:6px 12px}
+html body #app .inside .growth .skill-report{padding-inline:14px}
+html body #app .inside .settings-view.panel{padding:8px 14px}
+html body #app .inside .settings-view .settings-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 8px}
+html body #app .inside .settings-view .setting{grid-column:1/-1;gap:4px;min-height:44px;padding:0;flex-wrap:nowrap}
+html body #app .inside .settings-view .setting:has(#install-app){grid-column:1;grid-row:6}
+html body #app .inside .settings-view .setting:has([data-night]){grid-column:2;grid-row:6}
+html body #app .settings-view .setting:has([data-night]) span{display:none}
+html body #app .settings-view .privacy-link{grid-column:1/-1;margin:0}
+html body #app .inside .settings-view button{min-height:44px;padding:3px 5px;font-size:12px;box-shadow:none;line-height:1.4;margin:0}
+html body #app .inside .settings-view input[type=checkbox]:checked{background:#5639f5!important}
+html body #app .playfield>button[data-fun="game"]:last-child{flex-direction:column;grid-column:1/-1;width:calc(50% - 6px);justify-self:center}
+html body #app .playfield select{padding-inline:14px 24px;background:#f2f4f2;color:#0f1015;box-shadow:none}
+html body #app .inside .mentor-plan .primary{background:#c8f93a!important;color:#0f1015!important}
+html body #app .tale>small{opacity:1!important;color:#fff!important;background-color:#0f1015!important}
+.dictionary-dialog [data-dict-result]:has(>[data-dict-word]){display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.dictionary-dialog button[data-dict-word]{flex:auto;margin:0}
+@media(max-width:700px){html body #app .account-layout .account-visual img{width:110px;height:110px}}
+@media(max-height:725px){html body #app .inside .settings-view .settings-list{gap:0 6px}html body #app .inside .settings-view .setting{min-height:40px}html body #app .inside .settings-view button{min-height:40px}}
+html body #app .inside .mentor-plan:before{content:none}
+html body #app .inside .mentor-plan img{background:#f2f4f2!important;border-radius:16px}
+html body #app .inside .tale.scene-1{background:#251c58;color:white}
+html body #app .inside .tale .buddy{background:#f2f4f2!important;border-radius:50%}
+html body #app .lesson .exercise-body:has(.choices) .coach:has(img.articulating){display:flex!important;align-items:center;justify-content:center}
+html body #app .lesson .exercise-body .coach img.articulating{width:clamp(76px,15dvh,144px)!important;height:clamp(76px,15dvh,144px)!important}
+@media(max-width:700px){
+html body #app .inside .tale{padding:10px;gap:6px}
+html body #app .inside .tale p{font-size:16px}
+html body #app .inside .tale img.buddy{width:clamp(68px,11dvh,110px)}
+html body #app .inside .tale-choices{gap:6px;margin:6px 0}
+}
+html body #app .lesson .exercise-body:has(.choices) .coach:is(.coach,.coach-win,.coach-retry){display:flex!important;align-items:center;justify-content:center;flex-direction:column;height:auto}
+html body #app .lesson .exercise-body .coach.coach>img:is(.buddy,.mascot){width:clamp(80px,15dvh,144px)!important;height:clamp(80px,15dvh,144px)!important;object-fit:contain}
+@media(max-height:715px){
+html body #app .lesson .exercise-body .coach.coach>img:is(.buddy,.mascot){width:76px!important;height:76px!important}
+html body #app .lesson .exercise-body .coach .actor-name{display:none}
+html body.page-review #app .inside .stack{gap:6px}
+html body.page-review #app .inside .mentor-plan{min-height:104px;padding:8px}
+html body.page-review #app .inside .panel{padding-block:6px}
 }

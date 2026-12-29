@@ -10,7 +10,7 @@ const modes=['وصّلها','حروف مبعثرة','برج القواعد']
 const tips=['اختار كلمة وبعدين معناها','رتّب الحروف عشان تكوّن الكلمة','كمّل الجملة واطلع دور']
 const guides=[0,4,2]
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const face=i=>i<4?'<span class="buddy buddy-'+i+'"></span>':'<img alt="" src="'+window.AMERGO_ASSETS[i===4?'gogo':'amero']+'">'
+const face=i=>i<4?'<img class="buddy buddy-'+i+'" src="/people/'+['guide','focus','mark','sound'][i]+'.svg" alt="'+['عبد الله','عبد الله','عامر','أحمد'][i]+'">':'<img alt="" src="'+window.AMERGO_ASSETS[i===4?'gogo':'amero']+'">'
 export function challenge(value){
  const m=/^([1-9])-([1-6])-([0-2])-([0-9]{1,9})$/.exec(value||'')
  return m&&m.slice(1).map(Number)

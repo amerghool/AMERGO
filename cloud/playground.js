@@ -3,8 +3,8 @@ import {cards} from './arcade.js'
 import {effect} from './sfx.js'
 import {castLine} from './cast.js'
 import {playSystemVoice,stopSystemVoice} from './system-voice.js'
-const games=['سباق البوابات','دافع عن القلعة','سهم الكلمات','دوّر على الكلمة','بطاقات الذاكرة']
-const guides=[0,2,4,0,4]
+const games=['سباق البوابات','دافع عن القلعة','سهم الكلمات','ابحث عن الكلمة','بطاقات الذاكرة']
+const guides=[0,2,4,1,3]
 export function playground(node,grade,prefs,faces){
  let unit=1,g=0,deck,index,picked,solved,steps,busy,grid,errors
  const button=(a,n,t)=>'<button data-fun="'+a+'" data-n="'+n+'">'+t+'</button>'

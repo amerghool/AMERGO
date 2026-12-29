@@ -14,7 +14,7 @@ export function openPage(node,slug,title){
  shell.append(node)
  document.body.append(shell)
  if(app)app.hidden=true
- document.title=title+' · AMERGO'
+ document.title=title+' · amergo'
  node.setAttribute('open','')
  const state={...window.history.state,feature:slug}
  window.history.pushState(state,'','#/'+slug)

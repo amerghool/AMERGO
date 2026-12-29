@@ -22,7 +22,8 @@ export function learningPlan(state,bank,now=Date.now()){
    if(!card.wins)wrong++
    else {learned++;if(card.due<=now)due++;if(misses.has(q.id))recovered++}
   }
-  const note=wrong?'نصلّح '+wrong+' من أخطائك':due?'ميعاد مراجعة '+due+' سؤال':recovered?'صحّحت '+recovered+' من أخطائك':learned?'جاوبت صح على '+learned+' سؤال':'نبدأ أول تدريب؟'
+  const questions=n=>n===1?'سؤال واحد':n===2?'سؤالان':n+' '+(n%100>=3&&n%100<=10?'أسئلة':'سؤالًا')
+  const note=wrong?'نصلّح '+wrong+' من أخطائك':due?'حان وقت المراجعة · '+questions(due):recovered?'صحّحت '+recovered+' من أخطائك':learned?'إجابات صحيحة · '+questions(learned):'نبدأ أول تدريب؟'
   return {items,wrong,due,learned,recovered,note}
  })
  return {summaries,guide:ordered.length?owner(ordered[0]):5,ordered}

@@ -3,7 +3,7 @@ import {GRADES,shuffled} from './engine.js'
 import {openChess} from './chess-room.js'
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(a,t)=>'<button type="button" class="secondary" data-action="'+a+'">'+t+'</button>'
-const enter=(a,t)=>'<form data-form="'+a+'"><input name="code" required dir="ltr" placeholder="الصق الكود هنا" maxlength="36"><button class="primary">'+t+'</button></form>'
+const enter=(a,t)=>'<form data-form="'+a+'"><input name="code" aria-required="true" aria-label="رمز الربط" dir="ltr" placeholder="الصق الكود هنا" maxlength="36"><button class="primary">'+t+'</button></form>'
 const share=k=>'<input readonly dir="ltr" aria-label="الكود" value="'+esc(k)+'">'+btn('copy','انسخ الكود')
 const bank=g=>scopeBank(+g,1,0)
 const course=new Map()
@@ -30,7 +30,7 @@ function report(attempts=[],grade,teacher=false){
  const items=indexFor(grade),focus=teacher&&recommend(a,grade)
  const label=focus&&({words:'الكلمات',verbs:'الأفعال',grammar:'القواعد'})[focus.track]
  const tip=focus?'<div class="prescribe"><b>الوحدة '+focus.unit+' · '+label+'</b><p>آخر إجابة غير صحيحة في '+focus.wrong+' من '+focus.count+' أسئلة مختلفة.</p><button class="secondary" data-prescribe="'+focus.track+'" data-unit="'+focus.unit+'">جهّز واجب للفصل</button></div>':''
- return '<p>آخر ٧ أيام · '+a.length+' محاولة · '+a.filter(x=>x.ok).length+' صحيحة</p><p>'+[...wrong].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,n])=>esc(items.get(k)?.word||'تدريب')+' × '+n).join(' · ')+'</p>'+tip
+ return '<p>آخر 7 أيام · '+a.length+' محاولة · '+a.filter(x=>x.ok).length+' صحيحة</p><p>'+[...wrong].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,n])=>esc(items.get(k)?.word||'تدريب')+' × '+n).join(' · ')+'</p>'+tip
 }
 export function community(el,route,rpc,profile,run){
  let timer,match,locks=false,deck=[],tasks=[],seq=0
@@ -41,7 +41,7 @@ export function community(el,route,rpc,profile,run){
  html('<h2>الفصول والواجبات</h2><p>طلبات الذكاء التعليمية اليوم · '+Number(d.usage)+'</p>'+btn('print','طباعة التقرير أو حفظ PDF')+'<form data-form="create"><input name="title" placeholder="اسم الفصل" required maxlength="60"><select name="grade">'+GRADES.map((g,i)=>'<option value="'+(i+1)+'">'+g+'</option>').join('')+'</select><button class="primary">إنشاء فصل</button></form>'+d.clubs.map(c=>'<section class="panel"><h3>'+esc(c.title)+' · '+GRADES[c.grade-1]+'</h3>'+share(c.code)+'<form data-form="assign"><input type="hidden" name="code" value="'+esc(c.code)+'"><input name="title" placeholder="عنوان الواجب" maxlength="70" required><select name="unit">'+Array.from({length:6},(_,i)=>'<option value="'+(i+1)+'">الوحدة '+(i+1)+'</option>').join('')+'</select><select name="track"><option value="all">الوحدة كاملة</option><option value="words">كلمات</option><option value="verbs">أفعال</option><option value="grammar">قواعد</option></select><input name="question" placeholder="سؤال إضافي اختياري" maxlength="200"><input name="answer" placeholder="إجابته بالإنجليزية" maxlength="90"><button class="primary">نشر الواجب</button></form><p>'+c.tasks.map(t=>esc(t.title)).join(' · ')+'</p><b>طلاب الفصل · '+c.members.length+'</b>'+report(c.members.flatMap(m=>m.attempts||[]),c.grade)+c.members.map(m=>'<details><summary>طالب '+esc(m.tag)+'</summary>'+report(m.attempts,c.grade,true)+'</details>').join('')+'</section>').join(''))
  }
  function arena(d){
- html('<h2>مواجهة مباشرة</h2><p>شارك الكود مع لاعب واحد. الغرفة صالحة لمدة ساعة. تحدّي الأسئلة لطلاب نفس الصف.</p>'+btn('duel','تحدّي ٦ أسئلة')+btn('chess','شطرنج أونلاين')+enter('enter','ادخل الغرفة')+'<h3>دوري الصف الأسبوعي</h3><p>من الإثنين بتوقيت القاهرة · للمشتركين في الترتيب</p>'+(d.length?'<ol class="league-table">'+d.map((x,i)=>'<li><b>'+(i+1)+'</b><span>'+esc(x.alias)+'</span><strong dir="ltr">'+Number(x.points)+' XP</strong></li>').join('')+'</ol>':'<p>لسه مفيش نقاط الأسبوع ده. فعّل الترتيب وابدأ التدريب.</p>')+btn('rank','إعدادات الترتيب'))
+ html('<h2>مواجهة مباشرة</h2><p>شارك الكود مع لاعب واحد. الغرفة صالحة لمدة ساعة. تحدّي الأسئلة لطلاب نفس الصف.</p>'+btn('duel','تحدّي 6 أسئلة')+btn('chess','شطرنج أونلاين')+enter('enter','ادخل الغرفة')+'<h3>دوري الصف الأسبوعي</h3><p>من الإثنين بتوقيت القاهرة · للمشتركين في الترتيب</p>'+(d.length?'<ol class="league-table">'+d.map((x,i)=>'<li><b>'+(i+1)+'</b><span>'+esc(x.alias)+'</span><strong dir="ltr">'+Number(x.points)+' XP</strong></li>').join('')+'</ol>':'<p>لسه مفيش نقاط الأسبوع ده. فعّل الترتيب وابدأ التدريب.</p>')+btn('rank','إعدادات الترتيب'))
  }
  function duel(d){
   if(!alive())return
@@ -78,7 +78,7 @@ export function community(el,route,rpc,profile,run){
    else if(['club','join','leave'].includes(cmd)){
     tasks=d.tasks||[]
     html('<h2>'+esc(d.title||'فصلي')+'</h2>'+(d.tag?'<p>رقمك عند المعلم · '+esc(d.tag)+'</p><p>واجبات الترم الأول</p>'+tasks.map((t,i)=>btn('task'+i,esc(t.title)+' · الوحدة '+t.unit)).join('')+btn('leave','مغادرة الفصل'):'<p>بالانضمام هيقدر المدرس يشوف محاولاتك التعليمية برقم مستعار.</p>'+enter('join','انضم بكود الفصل')))
-   }else if(cmd==='invite')html('<h2>كود خاص بولي أمرك فقط</h2><p>يُستخدم مرة واحدة خلال ١٠ دقائق. ما تشاركوش مع أي شخص تاني.</p>'+share(d.invite)+btn('unlink','إلغاء الكود'))
+   }else if(cmd==='invite')html('<h2>كود خاص بولي أمرك فقط</h2><p>يُستخدم مرة واحدة خلال 10 دقائق. ما تشاركوش مع أي شخص تاني.</p>'+share(d.invite)+btn('unlink','إلغاء الكود'))
    else html('<h2>متابعة ولي الأمر</h2><p>ربط الحساب يسمح لولي الأمر بقراءة نقاطك ومحاولاتك.</p>'+(d.linked?btn('unlink','إلغاء الربط'):btn('invite','إنشاء كود لولي أمري'))+'<h3>لولي الأمر</h3>'+enter('accept','ربط حساب ابني')+d.reports.map((r,i)=>'<h3>تقرير '+(i+1)+' · '+esc(GRADES[+r.grade-1])+' · '+Number(r.xp||0)+' XP</h3>'+report(r.attempts,r.grade)).join('')+btn('print','طباعة التقرير أو حفظ PDF'))
   }catch{if(id===seq){note('تعذّر تنفيذ الطلب. راجع الاتصال والكود والصف الدراسي.');if(match&&cmd==='poll')timer=setTimeout(()=>{if(alive())load('poll',{code:match.code})},6500)}}
  }
@@ -86,6 +86,7 @@ export function community(el,route,rpc,profile,run){
  el.onsubmit=e=>{
   e.preventDefault()
   const f=e.target,p=Object.fromEntries(new FormData(f))
+  if('code' in p){p.code=p.code.trim();if(!p.code){note('أدخل الرمز أولًا.');f.elements.code.focus();return}}
   if(f.dataset.form==='assign'&&!!p.question.trim()!==!!p.answer.trim())return note('أضف السؤال والإجابة مع بعض.')
   if(f.dataset.form==='answer')return answer(p.answer)
   load(f.dataset.form,p)
