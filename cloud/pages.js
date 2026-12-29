@@ -1,4 +1,3 @@
-import {closeTrial,trial,micButton} from './local-trial.js'
 import {stopListening} from './listening.js'
 import {pageBar} from './frame.js'
 // Keep the originating exercise mounted so its input and audio controls survive back navigation.
@@ -11,12 +10,7 @@ export function openPage(node,slug,title){
  shell.className='feature-page'
  shell.innerHTML=pageBar(slug)
  shell.querySelector('h1').textContent=title
- closeTrial()
  stopListening()
- const bar=shell.querySelector('.page-bar')
- bar?.insertAdjacentHTML?.('beforeend',micButton)
- const mic=bar?.querySelector?.('[data-trial]')
- if(mic)mic.onclick=()=>trial(mic,slug)
  shell.append(node)
  document.body.append(shell)
  if(app)app.hidden=true
@@ -27,7 +21,7 @@ export function openPage(node,slug,title){
  let exit=null
  function finish(){
   if(!node.open)return
-  closeTrial();node.open=false;active=null
+  node.open=false;active=null
   window.removeEventListener('popstate',finish)
   window.removeEventListener('pagehide',finish)
   document.removeEventListener('keydown',keys)

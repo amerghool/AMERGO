@@ -1,5 +1,5 @@
 // Local jaw displacement, sampled from the original artwork only.
-const positions=[[.499,.468,-.01,.080,.055],[.499,.468,-.01,.080,.055],[.551,.472,0,.087,.056],[.500,.533,-.04,.069,.052],[.500,.533,-.04,.069,.052],[.551,.472,0,.087,.056]]
+const positions=[[.50,.39,0,.05,.025],[.44,.50,0,.06,.025],[.475,.45,0,.062,.04],[.58,.49,0,.085,.05],[.50,.35,0,.071,.047],[.475,.45,0,.062,.04]]
 let current
 export function stopMotion(){current?.();current=null}
 export function power(samples,rate){

@@ -1,11 +1,1 @@
-// Vector lettering traced from the supplied brand reference.
-export const brand=()=>`<div class="brand" role="img" aria-label="AMERGO"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 633 141" aria-hidden="true" focusable="false">
-<path class="spark" fill="#FF9027" d="M55 0C68 36 75 43 110 56C75 69 68 76 55 112C42 76 35 69 0 56C35 43 42 36 55 0Z"/>
-<g class="letters" fill="#1557ED" fill-rule="evenodd" transform="translate(-46 -16)">
-<path d="M192 56Q207 51 224 51Q255 51 255 78V123H228V114Q220 124 207 124Q184 124 184 102Q184 78 228 76Q225 64 192 74ZM228 90Q210 90 210 99Q210 106 217 106Q228 106 228 90Z"/>
-<path d="M261 123V51H290V62C300 48 324 46 337 62C354 43 384 49 384 77V123H354V81Q354 72 346 72Q337 72 337 82V123H308V81Q308 72 300 72Q291 72 291 82V123Z"/>
-<path d="M458 96H414Q417 111 451 102V120C419 129 386 122 386 88C386 65 400 51 424 51Q461 51 458 96ZM414 81H432C432 65 414 65 414 81Z"/>
-<path d="M460 123V51H489V64Q497 49 514 51V76Q490 71 490 96V123Z"/>
-<path d="M563 51H592V114Q592 166 519 154V130Q564 146 563 114C545 133 511 123 511 88C511 58 536 41 563 57ZM541 87C541 108 564 108 564 87C564 66 541 66 541 87Z"/>
-<path d="M594 87C594 39 678 39 678 87C678 135 594 135 594 87ZM624 87C624 108 648 108 648 87C648 66 624 66 624 87Z"/>
-</g></svg></div>`
+export const brand=()=>'<div dir="ltr" class="brand" role="img" aria-label="AMERGO"><img src="/icons/icon-192.png" alt="">amergo</div>'

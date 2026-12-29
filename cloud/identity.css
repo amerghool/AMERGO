@@ -1,0 +1,136 @@
+:root{--brand-ink:#0f1015;--lime:#c8f93a;--mist:#f2f4f2;--violet:#5639f5;--edge:#e2e5e3}
+html:not(.night) body #app,body main.feature-page{--app-ink:var(--brand-ink);--app-link:var(--violet);--app-edge:var(--edge);--app-tint:var(--mist);--studio-muted:#64656e;--studio-blue:var(--violet);--studio-ink:var(--brand-ink);--studio-orange:var(--violet);color:var(--brand-ink)}
+html body .brand{display:inline-flex;align-items:center;justify-content:center;gap:7px;font:800 26px/1 'Amergo English',sans-serif;letter-spacing:-1.4px;color:var(--app-ink,var(--brand-ink));width:auto}
+html body .brand img{width:32px;height:32px;border-radius:9px;object-fit:contain}
+html body .arrival{background:var(--brand-ink)!important}
+html body .arrival .brand{color:white}
+html body #app .shell .top .brand{font-size:23px}
+html body #app .shell .top .stat{color:var(--app-ink);font-size:14px}
+html body #app .shell .top .stat svg{color:var(--violet)}
+html body #app .shell :is(.nav,.mobile-nav) button{background:transparent;border:none;color:var(--studio-muted);box-shadow:none}
+html body #app .shell :is(.nav,.mobile-nav) button.active{background:var(--lime);color:var(--brand-ink);border:0;border-radius:16px}
+html body #app .shell :is(.nav,.mobile-nav) .dock-mark,body .page-bar .dock-mark{filter:none;stroke:currentColor;fill:none;width:24px;height:24px}
+html body #app .shell .mobile-nav{border-top:1px solid var(--app-edge);box-shadow:none;gap:5px}
+html body #app .page-bar .dock-mark,html body main.feature-page .page-bar .dock-mark{background:none;color:var(--violet);padding:0}
+html body #app :is(.page-back,.plain,.partner-hint),body main.feature-page .page-back{color:var(--app-link);background:transparent;box-shadow:none}
+html body #app .primary,html body main.feature-page .primary,body .people button{background:var(--brand-ink);color:white;border:0;box-shadow:none;border-radius:14px}
+html body #app .secondary,html body main.feature-page .secondary{border:1px solid var(--app-edge);box-shadow:none;border-radius:14px}
+html body #app .progress i{background:var(--lime)}
+html body #app .progress{background:#e8ebe7}
+html body #app .shortcuts{position:relative;z-index:15}
+html body #app .shortcuts summary{cursor:pointer;list-style:none;color:var(--app-ink);background:var(--app-tint);font-weight:bold;padding:9px 14px;border-radius:14px}
+html body #app .shortcuts .action-dock{position:absolute;left:0;top:110%;background:var(--app-card);width:min(310px,89vw);border:1px solid var(--app-edge);border-radius:18px;box-shadow:0 8px 25px #1112;padding:12px 5px}
+html body #app .unit-pills{background:var(--app-tint);border-radius:14px;gap:3px;padding:3px}
+html body #app .unit-pills button{background:none;color:var(--app-ink);border:none;box-shadow:none}
+html body #app .unit-pills button[aria-pressed=true]{background:var(--brand-ink);color:white;box-shadow:none}
+html body #app .learn-map .unit-blue{background:var(--mist);color:var(--brand-ink);padding:12px 15px}
+html body #app .learn-map .unit-blue :is(h2,small){color:inherit;text-align:right}
+html body #app .learn-map .unit-blue button{background:var(--lime);color:var(--brand-ink);width:auto;padding:0 12px;box-shadow:none;font-weight:800;font-size:13px}
+html body #app .learn-map .map-rail .waypoint{max-height:none;isolation:auto;gap:5px;grid-template-columns:1fr 18% 1fr;padding:0;direction:rtl}
+html body #app .learn-map .map-rail .waypoint .way-face{z-index:2;transform:translateX(33%);width:clamp(52px,8vh,70px);height:clamp(50px,7.7vh,68px);background:#eceeef;color:#72757e;border:2px solid white;box-shadow:0 4px #d6d8dc}
+html body #app .learn-map .map-rail .waypoint:nth-of-type(even) .way-face{transform:translateX(-33%)}
+html body #app .learn-map .map-rail .waypoint.highlight .way-face{background:var(--violet);color:white;box-shadow:0 4px #3820be,0 0 0 6px #e9e5ff}
+html body #app .learn-map .map-rail .waypoint:has(.stage-complete) .way-face{background:var(--lime);color:var(--brand-ink);box-shadow:0 4px #a4cb34}
+html body #app .learn-map .map-rail .waypoint .way-face svg{width:27px;height:27px;filter:none}
+html body #app .learn-map .map-rail .waypoint .way-label{font-size:clamp(13px,1.8vh,17px);gap:4px;align-items:flex-end;text-align:right}
+html body #app .learn-map .map-rail .waypoint:nth-of-type(even) .way-label{align-items:flex-start;text-align:left}
+html body #app .learn-map .map-rail .way-face .next-flag{top:auto;bottom:-12px;color:var(--brand-ink);background:var(--lime);border:0;font-size:11px}
+html body #app .stage-complete{background:var(--lime);color:var(--brand-ink);padding:2px 8px;border-radius:12px}
+html body #app .map-pages button{border:1px solid var(--app-edge);color:var(--app-ink);box-shadow:none;min-width:44px}
+html body #app .inside :is(.training-list,.growth,.playfield,.profile-overview,.go-world,.stack,.community,.storybook){max-width:680px;width:100%;margin:0 auto}
+html body #app .inside>.page-bar{max-width:680px;margin:auto}
+html body #app .inside :is(.panel,.unit-sheet,.profile-links button,.chapters button,.playfield button[data-fun=game]),html body main.feature-page :is(.panel,.dictionary-dialog,.arcade,.whisper){background:var(--app-card,#fff);border:1px solid var(--app-edge);box-shadow:none;color:var(--app-ink);border-radius:18px}
+html body #app .inside :is(.unit-sheet summary b,.view-tabs button[aria-pressed=true],.boss-entry,.spell-launch,.practice-picks button,.playfield button[data-chess],.playfield button[data-nav],.tile-grid .track-icon){background:var(--mist);color:var(--brand-ink);box-shadow:none;border:0}
+html body #app .inside :is(.view-tabs button[aria-pressed=true],.spell-launch,.playfield button[data-chess]){background:var(--lime)}
+html body #app .inside .practice-picks button .dock-mark,html body #app .chapters .dock-mark,html body #app .profile-links .dock-mark{color:var(--violet);width:27px;height:27px;filter:none}
+html body #app .inside :is(.mentor-plan,.progress-banner,.portrait-card,.island>header,.story-hero),html body #app .lesson .go-result{background:var(--brand-ink);color:white;box-shadow:none;border:0;border-radius:22px}
+html body #app .inside :is(.mentor-plan,.progress-banner,.portrait-card,.island>header) :is(h1,h2,h3,strong,p,small){color:white}
+html body #app .inside :is(.mentor-plan,.portrait-card) button,html body #app .inside .progress-banner .big-progress{color:var(--lime)}
+html body #app .inside :is(.mentor-plan,.portrait-card) button{background:var(--lime);color:var(--brand-ink);border:none;box-shadow:none}
+html body #app .inside .chapters button{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;text-align:right;padding:8px 14px;gap:15px;min-height:60px}
+html body #app .inside .chapters button:has(.stage-complete){border-color:#b2d950}
+html body #app .inside .chapters button span{display:flex;flex-direction:column-reverse;align-items:start}
+html body #app .inside .chapters button small{color:var(--studio-muted)}
+html body #app .inside .word,html body #app .exercise-body .word,html body main.feature-page .dictionary-word h3{color:var(--app-ink)}
+html body #app .lesson .exercise-body .choices .choice{display:flex;gap:10px;align-items:center;justify-content:flex-start;text-align:start;box-shadow:none;border:1.5px solid #d8dadc;border-radius:14px;padding:9px 12px;color:var(--app-ink)}
+html body #app .lesson .choice:before{content:attr(data-letter-id);display:grid;place-items:center;border-radius:50%;width:26px;height:26px;flex:none;background:#edefef;color:var(--brand-ink);font:700 13px 'Amergo English'}
+html body #app .lesson .exercise-body .choices .choice:is(.sel,.correct){background:var(--lime);border-color:#b6e82e;color:var(--brand-ink)}
+html body #app .lesson .choice:is(.sel,.correct):before{background:var(--brand-ink);color:white}
+html body #app .lesson .exercise-body .choices .choice.wrong{background:#ffe7e8;color:#922136;border-color:#e75664}
+html body #app .lesson-actions #check{background:var(--brand-ink);color:white;border:none;box-shadow:none}
+html body #app .lesson-actions #check:disabled{opacity:.48}
+html body #app .screen .go-result{background:var(--brand-ink);color:white;border:0;border-radius:24px;padding:24px}
+html body #app .screen .go-result :is(h1,.stat,.finish-phrase){color:var(--lime);background:transparent}
+html body #app .screen .go-result .muted{color:#eee}
+html body #app .screen .go-result .primary,html body #app .account-card .primary{background:var(--lime);color:var(--brand-ink)}
+html body #app .account-layout .account-visual{background:var(--brand-ink);color:white;box-shadow:none;border-radius:24px}
+html body #app .account-visual :is(h1,p){color:white}
+html body #app :is(.admin-layout,.account-card,.onboard,.profile-panel){border:1px solid var(--app-edge);box-shadow:none;border-radius:22px}
+html body #app :is(.form,.profile-panel,.onboard,.community) :is(input,select),body .feature-page :is(input,select){background:var(--app-tint);color:var(--app-ink);border:1px solid var(--app-edge);border-radius:12px}
+body :focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+body .people article:nth-child(n){background:var(--mist);border:0}
+body .people article:first-child{background:var(--lime)}
+body .back{color:var(--violet)}
+@media(min-height:760px){html body #app .lesson .exercise-body .choices:not(:has(.choice:nth-child(5))){grid-template-columns:1fr}}
+@media(max-height:690px){html body #app .learn-map .unit-blue{padding:7px 10px;min-height:55px}html body #app .inside .chapters button{min-height:48px;padding-block:5px}}
+html body,html body #app,html body main.feature-page{--brand-ink:#0f1015;--lime:#c8f93a;--violet:#5639f5;--mist:#f2f4f2}
+html body #app .screen .lesson-top .progress{height:12px;background:#e8eae8}
+html body #app .screen .lesson-top .progress i{background:#c8f93a!important}
+html body #app .screen .lesson-top .en{white-space:nowrap;color:var(--app-ink)}
+html body #app .screen .lesson-top .difficulty{display:none}
+html body #app .screen .lesson-top button{background:none;border:0;box-shadow:none;color:var(--app-ink)}
+html body #app .lesson .exercise-body .question-card{width:100%;max-width:560px;border:1.5px solid var(--app-edge);border-radius:17px;padding:clamp(10px,2.3vh,24px);display:grid;gap:9px;justify-items:stretch}
+html body #app .lesson .exercise-body .question-card :is(.word,h1){margin:0;text-align:start;color:var(--app-ink)}
+html body #app .lesson .exercise-body .question-card .word{font-size:clamp(20px,3.1vh,30px)}
+html body #app .lesson .exercise-body .question-card:has([data-player]){padding:5px;border:0}
+html body #app .lesson .exercise-body:has(.choices) .coach:not(.articulating):not(:has(.articulating)){display:none}
+html body #app .lesson .exercise-body .coach:has(.articulating) :is(img,.buddy){width:68px!important;height:68px!important}
+html body #app .lesson .exercise-body .choices{grid-template-columns:1fr;gap:clamp(6px,1.2vh,12px);margin:0 auto;flex:none}
+html body #app .lesson .exercise-body .choices .choice{min-height:clamp(44px,7vh,62px);font-size:16px;font-weight:600}
+html body #app .lesson .exercise-body .choices .choice.sel:after{content:'✓';margin-inline-start:auto;border-radius:50%;background:#0f1015;color:white;width:21px;height:21px;line-height:21px;text-align:center}
+html body #app .lesson .exercise-body :is(.choice,.choices,.question-card,.instant-tip){flex-shrink:0}
+html body #app .screen .lesson-actions #check,html body #app .screen .lesson-actions #check:disabled{background:#0f1015;color:white;box-shadow:none;opacity:1;border:none}
+html body #app .screen .lesson-actions #check:disabled{color:#bfc0c4}
+html body #app .screen .lesson-actions{border:0;max-width:560px}
+html body #app .screen:has(.go-result),html body #app .screen .go-result,html body.page-lesson:has(.go-result) #app .shell .main{background:#0f1015!important;color:white}
+html body #app .screen .go-result .award-mark{width:106px!important;height:106px!important;object-fit:contain;border-radius:50%;box-shadow:0 0 40px #c8f93866}
+html body #app .screen .go-result .stat:last-child{font-size:32px;font-weight:800;direction:ltr}
+html body #app .screen .go-result .row{display:flex;flex-direction:column-reverse;align-items:center}
+html body #app .inside .island>header,html body #app .inside .training-list .primary,html body #app .inside .stack .primary{background:#0f1015!important;color:white!important;box-shadow:none!important}
+html body #app .inside .stack .mentor-plan .primary{background:#c8f93a!important;color:#0f1015!important}
+html body #app .inside .chapter-count,html body #app .inside .chapters button:last-child{background:#f2f4f2!important;color:#0f1015!important;border:0}
+html body #app .inside .cast-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
+html body #app .inside .cast-row button{background:var(--app-tint);color:var(--app-ink);border:1px solid var(--app-edge)}
+html body #app .inside .cast-row button[aria-pressed=true]{border-color:#5639f5}
+html body #app .account-layout .account-visual:before,html body #app .account-layout .account-visual:after{display:none}
+html body #app .inside .progress-banner{background:#c8f93a!important}
+html body #app .inside .growth .progress-banner :is(h2,p,strong,.big-progress){color:#0f1015!important}
+html body #app .inside .progress-banner:after{display:none}
+html body #app .inside .map-rail .waypoint .way-label{color:var(--app-ink)}
+html body #app .arrival .brand,html body .arrival .brand{flex-direction:column;font-size:32px;gap:16px}
+html body .arrival .brand img{width:104px;height:104px;border-radius:24px}
+html body #app .shell .mobile-nav .active{background:transparent;color:#0f1015}
+html body #app .shell .mobile-nav .active .dock-mark{stroke-width:2.8}
+html.night body #app .mobile-nav .active{color:#c8f93a}
+@media(max-height:720px){html body #app .lesson .exercise-body{gap:6px;padding:3px}html body #app .lesson .exercise-body .choice{padding-block:6px}html body #app .lesson .exercise-body .question-card{padding:10px;gap:4px}html body #app .lesson .exercise-body .choices{gap:6px}}
+html body #app .map-rail .waypoint .bend{position:absolute;top:50%;left:calc(50% - 48px);width:96px;height:100%;display:block;stroke:#bfb4fa;stroke-width:3;stroke-dasharray:4 5;stroke-linecap:round;fill:none;pointer-events:none}
+html body #app .map-rail .waypoint:nth-of-type(even) .bend{transform:scaleX(-1)}
+html body #app .map-rail .waypoint:last-child .bend,html body #app .map-rail .waypoint:not(:last-child):after{display:none}
+html body #app .screen .lesson-top{background:transparent}
+html body #app .screen .lesson-top .voice-toggle{font-size:14px}
+html body #app .screen .go-result .row .stat{background:#24252b;color:var(--lime)}
+html body #app .inside .mentor-plan,html body #app .inside .portrait-card,html body #app .inside .unit-pills button[aria-pressed=true]{background:#0f1015;color:white}
+html body #app .inside .portrait-card button{background:#c8f93a;color:#0f1015}
+html body #app .account-layout .account-visual{background:#0f1015!important}
+html body #app .account-layout .account-visual img{filter:none}
+html body #app .inside .playfield .pair button,html body #app .inside .profile-links button{font-weight:700}
+html body #app .inside .playfield [data-fun=game]:hover,html body #app .inside .profile-links button:hover,html body #app .inside .chapters button:hover{border-color:#5639f5}
+html body #app .inside .unit-sheet summary b{background:#c8f93a}
+html body #app .inside .unit-sheet summary,html body #app .inside .map-pages,html body #app .inside .map-heading h1{color:var(--app-ink)}
+html body #app .screen .go-result .award-mark{filter:none!important;display:block;margin:0 auto 12px}
+html body #app .screen .go-result>button{display:flex;justify-content:center;width:min(100%,410px);margin:10px auto 0;min-height:46px}
+html body #app .screen .go-result>.stage-complete{position:static;display:inline-flex;margin:0 auto}
+html body #app .screen .go-result .go-confetti i:nth-child(odd){background:#c8f93a}
+html body #app .screen .go-result .go-confetti i:nth-child(even){background:#5639f5}
+html body #app .screen .go-result .row .stat:first-child{font-size:16px}
+html body #app .screen .go-result .row .stat svg{color:#c8f93a}

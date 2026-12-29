@@ -4,11 +4,11 @@ import {createHash} from 'node:crypto';
 import {iconPNG} from './icons.mjs';
 await mkdir('dist',{recursive:true});
 await build({entryPoints:['account.js'],bundle:true,format:'esm',minify:true,outfile:'dist/account.bundle.js'});
-for(const file of ['index.html','styles.css','journey.css','manifest.webmanifest','offline.html'])await copyFile(file,'dist/'+file);
+for(const file of ['index.html','styles.css','journey.css','identity.css','manifest.webmanifest','offline.html'])await copyFile(file,'dist/'+file);
 
-await mkdir('dist/fonts',{recursive:true});for(const f of ['arabic-regular.woff','arabic-bold.woff','english-regular.woff','english-bold.woff','NOTO-LICENSE.txt','MANROPE-LICENSE.txt'])await copyFile('fonts/'+f,'dist/fonts/'+f);
+await mkdir('dist/fonts',{recursive:true});for(const f of ['arabic-regular.woff','arabic-bold.woff','english-regular.woff','english-bold.woff','NOTO-LICENSE.txt','MANROPE-LICENSE.txt','INTER-LICENSE.txt'])await copyFile('fonts/'+f,'dist/fonts/'+f);
 await mkdir('dist/icons',{recursive:true});for(const n of [180,192,512])await writeFile('dist/icons/icon-'+n+'.png',iconPNG(n));
-const version=createHash('sha256').update(await readFile('dist/account.bundle.js')).update(await readFile('dist/styles.css')).update(await readFile('dist/journey.css')).update(await readFile('dist/index.html')).update(await readFile('dist/manifest.webmanifest')).update(await readFile('sw.js')).update(iconPNG(512)).update(iconPNG(192)).update(iconPNG(180)).update(await readFile('fonts/arabic-regular.woff')).update(await readFile('fonts/arabic-bold.woff')).update(await readFile('fonts/english-regular.woff')).update(await readFile('fonts/english-bold.woff')).digest('hex').slice(0,12);await writeFile('dist/sw.js',(await readFile('sw.js','utf8')).replace('__BUILD__',version));
+const version=createHash('sha256').update(await readFile('dist/account.bundle.js')).update(await readFile('dist/styles.css')).update(await readFile('dist/journey.css')).update(await readFile('dist/identity.css')).update(await readFile('dist/index.html')).update(await readFile('dist/manifest.webmanifest')).update(await readFile('sw.js')).update(iconPNG(512)).update(iconPNG(192)).update(iconPNG(180)).update(await readFile('fonts/arabic-regular.woff')).update(await readFile('fonts/arabic-bold.woff')).update(await readFile('fonts/english-regular.woff')).update(await readFile('fonts/english-bold.woff')).digest('hex').slice(0,12);await writeFile('dist/sw.js',(await readFile('sw.js','utf8')).replace('__BUILD__',version));
 import {cp} from 'node:fs/promises';await cp('cast','dist/cast',{recursive:true});
 
 await build({entryPoints:['worlds.js'],bundle:true,format:'esm',minify:true,outfile:'dist/worlds.bundle.js'});

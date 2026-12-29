@@ -1,2 +1,1 @@
-// AMERGO human character art, created for the platform.
-window.AMERGO_ASSETS={amero:'/people/amer.webp',gogo:'/people/ahmed.webp',amer:'/people/amer.webp',abdullah:'/people/abdullah.webp',ahmed:'/people/ahmed.webp'}
+window.AMERGO_ASSETS={amero:'/people/mark.webp',gogo:'/people/jump.webp',amer:'/people/mark.webp',abdullah:'/people/guide.webp',ahmed:'/people/sound.webp'}

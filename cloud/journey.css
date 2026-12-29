@@ -995,9 +995,10 @@ html body #cloud-status[data-state="error"],html body #cloud-status[data-state="
 @keyframes studio-saved{0%,60%{opacity:1}100%{opacity:0}}
 /* Equal 512px sprite canvases preserve the mouth and gesture coordinates. */
 html body #app .buddy,html body .feature-page .buddy,html body .arcade .buddy,html body dialog .buddy{background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;aspect-ratio:1;display:inline-block}
-html body .buddy-0,html body .buddy-1{background-image:url('/people/abdullah.webp')!important}
-html body .buddy-2{background-image:url('/people/amer.webp')!important}
-html body .buddy-3{background-image:url('/people/ahmed.webp')!important}
+html body .buddy-0{background-image:url('/people/guide.webp')!important}
+html body .buddy-1{background-image:url('/people/focus.webp')!important}
+html body .buddy-2{background-image:url('/people/mark.webp')!important}
+html body .buddy-3{background-image:url('/people/sound.webp')!important}
 html body #app .account-visual img{object-fit:contain}
 html body #app .profile-overview{width:min(100%,520px);display:flex;flex-direction:column;gap:12px;margin:auto}
 html body #app .portrait-card{display:grid;justify-items:center;gap:5px;padding:15px;background:#edf4ff;border-radius:20px;color:#163a70}
