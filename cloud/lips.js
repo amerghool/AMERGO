@@ -117,7 +117,7 @@ export function motion(source,selector='.coach',text=''){
    release();node=next;oldFilter=node.style.filter
    const id=Number(node.className.match(/buddy-(\d)/)?.[1]??(node.src?.includes('/jump.')?4:node.src?.includes('/guide.')?0:node.src?.includes('/sound.')?3:5))
    vector=node.src?.match(/\/people\/(guide|focus|sound|jump|mark)\.svg$/)?node.src:null
-   if(!vector){
+   if(vector)node.style.filter="none";else{
    filter=jaw(id);[v,h,arm]=filter.querySelectorAll('feDisplacementMap')
    node.style.filter='url(#speech-jaw)'}
    node.classList.add('articulating')
