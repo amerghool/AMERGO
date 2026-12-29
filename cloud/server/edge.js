@@ -1,8 +1,10 @@
 import {createHmac} from 'node:crypto'
-export async function edgeReply(text,env,fetcher){
- if(env.AMERGO_EDGE_TTS!=='true'||!env.VERCEL_PROJECT_PRODUCTION_URL||env.AMERGO_ENABLE_VOICE!=='true')return null
+import {voiceProfile} from './voice-profile.js'
+export async function edgeReply(text,env,fetcher,pal=null){
+ if(env.AMERGO_EDGE_TTS!=='true'||!env.GROQ_API_KEY||!env.VERCEL_PROJECT_PRODUCTION_URL||env.AMERGO_ENABLE_VOICE!=='true')return null
  const voice=/[ء-ي]/.test(text)?'ar-EG-ShakirNeural':'en-US-GuyNeural'
- const body=JSON.stringify({text,voice}),stamp=String(Math.floor(Date.now()/1000))
+ const {rate,pitch}=voiceProfile(pal)
+ const body=JSON.stringify({text,voice,rate,pitch}),stamp=String(Math.floor(Date.now()/1000))
  const signature=createHmac('sha256',env.GROQ_API_KEY).update('amergo-speech:'+stamp+':'+body).digest('hex')
  try{
  const r=await fetcher('https://'+env.VERCEL_PROJECT_PRODUCTION_URL+'/api/speak',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json','x-time':stamp,'x-signature':signature},body,signal:AbortSignal.timeout(6500)})

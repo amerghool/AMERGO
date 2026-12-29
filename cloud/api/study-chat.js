@@ -1,6 +1,7 @@
 import {mentorRole,introduction} from '../mentor.js'
 import {identity,instruction} from '../server/teacher.js'
 import {azureVoice} from '../server/azure.js'
+import {voiceProfile} from '../server/voice-profile.js'
 import {issue,valid} from '../server/retry.js'
 import {phrases} from '../server/phrases.js';
 import {edgeReply} from '../server/edge.js';
@@ -88,17 +89,17 @@ export async function handler(req,{env=process.env,fetcher=fetch,clientFactory=c
  }
  if(input.coachingTone===true)return json(200,{text:['calm','play','cheer'].includes(reply)?reply:'calm'})
  if(input.hint===true&&input.quickHint===true)return json(200,{text:reply})
- if(id===5||input.readAloud===true&&id===null){
-  const az=await azureVoice(reply,/[ء-ي]/.test(reply)?'ar':'en',env,fetcher)
+ if((id!==null||input.readAloud===true)&&env.AMERGO_ENABLE_VOICE==='true'){
+  const az=await azureVoice(reply,/[ء-ي]/.test(reply)?'ar':'en',env,fetcher,id)
   if(az)return json(200,{text:reply,audio:az.bytes.toString('base64'),mime:'audio/mpeg',voice:az.voice})
  }
- if((id===5||input.readAloud===true)&&/[ء-ي]/u.test(reply)){
-  const audio=await edgeReply(reply,env,fetcher)
+ if((id!==null||input.readAloud===true)&&/[ء-ي]/u.test(reply)){
+  const audio=await edgeReply(reply,env,fetcher,id)
   if(audio)return json(200,audio)
  }
  if((id!==null||input.readAloud===true)&&env.AMERGO_ENABLE_VOICE==='true'){
   const ar=/[ء-ي]/.test(reply)
-  const voice=(ar?['aisha','abdullah','sultan','noura','lulwa','fahad']:['troy','daniel','austin','hannah','diana','autumn'])[id??5]
+  const voice=voiceProfile(id)[ar?'ar':'en']
   try{
    const parts=[], signal=AbortSignal.timeout(9500)
    let size=0
@@ -113,8 +114,8 @@ export async function handler(req,{env=process.env,fetcher=fetch,clientFactory=c
    return json(200,{text:reply,audio:parts[0],continuation:parts.slice(1),voice})
   }catch{
    // Production fallback for voice requests already consented to in the UI.
-   if(env.VERCEL_ENV==='production'&&env.AMERGO_EDGE_TTS!=='false'&&!(env.AMERGO_EDGE_TTS==='true'&&(id===5||input.readAloud===true)&&ar)){
-    const audio=await edgeReply(reply,{...env,AMERGO_EDGE_TTS:'true'},fetcher)
+   if(env.VERCEL_ENV==='production'&&env.AMERGO_EDGE_TTS!=='false'&&!(env.AMERGO_EDGE_TTS==='true'&&ar)){
+    const audio=await edgeReply(reply,{...env,AMERGO_EDGE_TTS:'true'},fetcher,id)
     if(audio)return json(200,audio)
    }
   }

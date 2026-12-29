@@ -1,4 +1,5 @@
 import {passage} from './passages.js'
+import {castURL} from './cast.js'
 import {prompts} from './coach.js';
 import {dialogues,guidedReplies} from './conversation.js';
 import {scopeBank} from './practice.js';
@@ -8,7 +9,7 @@ const words=new Map();
 export function approvedSpeech(input){
  if(!input||typeof input.text!=='string'||input.text.length>200)return null;
  const {text,language,grade,term}=input;
- if(language==='ar'&&arabic.has(text))return {text,language};
+ if(language==='ar'&&(arabic.has(text)||castURL(text)))return {text,language};
  if(language!=='en')return null;
  if(en.has(text))return {text,language};
  if(!Number.isInteger(grade)||grade<1||grade>9||![1,2].includes(term))return null;

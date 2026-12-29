@@ -16,8 +16,9 @@ const pools=[
  [[1,2],[3,4,5,6,11],[7,8,9,10],[12,13],[2,10]]
 ]
 const last=new Map()
+const castRole=i=>[0,0,5,3,3,5][i]??5
 export function castLine(i,event){
- i=[0,0,5,3,3,5][i]??5
+ i=castRole(i)
  if(event==='intro')return lines[i][1]
  const ids=pools[i][['start','correct','wrong','done','next'].indexOf(event)]
  const key=i+event
@@ -26,9 +27,10 @@ export function castLine(i,event){
  last.set(key,pick)
  return lines[i][pick-1]
 }
-export function castURL(text){
+export function castURL(text,pal=null){
  if(!text)return null
- for(let i=0;i<lines.length;i++){
+ const group=Number.isInteger(pal)?[castRole(pal),...lines.map((_,i)=>i).filter(i=>i!==castRole(pal))]:lines.map((_,i)=>i);
+ for(const i of group){
   const n=lines[i].indexOf(text)+1
   if(n)return '/cast/'+names[i]+'-'+String(n).padStart(2,'0')+'.mp3'
  }

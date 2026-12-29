@@ -72,7 +72,7 @@ async function open(user){
   window.addEventListener('online',()=>sync.flush());
  }catch{student=null;show('error','تعذر تحميل بيانات الطالب. لم يتم إنشاء تقدم محلي بديل.')}finally{starting=false}
 }
-mount.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='voice-trial'&&adminStats){trial();return}if(b.dataset.auth)show(b.dataset.auth);if(b.id==='reload'||b.id==='admin-refresh')location.reload();if(b.id==='install-app'){const msg=await installApp();alert(msg)}if(b.id==='logout-error'){await client.auth.signOut();location.reload()}});
+mount.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='voice-trial'&&adminStats){trial();return}if(b.dataset.auth)show(b.dataset.auth);if(b.id==='reload'||b.id==='admin-refresh')location.reload();if(b.id==='install-app'){const msg=await installApp();let note=b.parentElement.querySelector('.install-note');if(!note){note=document.createElement('p');note.className='install-note';note.setAttribute('role','status');b.insertAdjacentElement('afterend',note)}note.textContent=msg}if(b.id==='logout-error'){await client.auth.signOut();location.reload()}});
 mount.addEventListener('submit',async e=>{
  if(e.target.id!=='account-form')return;e.preventDefault();const f=e.target,d=new FormData(f),mode=f.dataset.mode,email=String(d.get('email')||'').trim(),password=String(d.get('password')||'');const btn=f.querySelector('button[type=submit]');btn.disabled=true;
  try{

@@ -83,7 +83,9 @@ html body #app .avatar {flex:none;width:40px;height:40px;aspect-ratio:1;backgrou
 html body #app .shell .mobile-nav {border-radius:0;background:var(--app-card);border-top:1px solid var(--app-edge);box-shadow:none;padding:8px 10px max(8px,env(safe-area-inset-bottom));gap:4px;min-height:68px}
 html body #app .shell .mobile-nav a {gap:4px;font-size:11px;padding:5px 0}
 html body #app .shell .mobile-nav a.active:before {display:none}
-html body #app .shell .mobile-nav a.active {background:var(--app-tint);color:var(--app-link);animation:none}
+html body #app .shell .mobile-nav a.active {background:transparent;color:var(--app-ink);font-weight:800;animation:none}
+html body #app .shell .mobile-nav a .dock-mark {box-sizing:content-box;width:24px;height:24px;padding:5px 11px;border-radius:16px}
+html body #app .shell .mobile-nav a.active .dock-mark {background:var(--lime);color:var(--ink);stroke-width:2.6}
 /* Curriculum */
 html body #app .learn-map {max-width:var(--rail);min-height:340px;gap:var(--space);width:100%}
 html body #app .map-heading {padding:0;gap:12px}
@@ -450,3 +452,23 @@ html body main.feature-page .ch-grid .target:has(svg)::after {background:transpa
 html body main.feature-page .arcade :is(.arc-head,.arc-guide,.arc-board,.game-tile,.arc-cast button) {background:var(--app-tint);color:var(--app-ink);border:0;box-shadow:none}
 html body main.feature-page .arcade :is(.tiles,.pairs,.arc-head,.arc-board)>button {background:var(--app-card);color:var(--app-ink);border:1px solid var(--app-edge);box-shadow:none}
 html body main.feature-page .arcade button.arc-share {background:var(--lime);color:var(--ink);box-shadow:none}
+
+/* Installed app: stable system insets, touch navigation, no browser-style page chrome. */
+html[data-installed] #install-app {display:none!important}
+html[data-installed] .setting:has(>#install-app) {display:none!important}
+.install-note {font-size:12px;line-height:1.8;color:var(--app-secondary,var(--muted));width:100%;margin:8px 0 0}
+html body #app .setting:has(.install-note) {flex-wrap:wrap}
+@media(max-width:760px) {
+  html body #app .shell {padding-top:env(safe-area-inset-top,0px)}
+  html body #app .shell>.main {padding-inline:max(var(--gutter),env(safe-area-inset-left,0px)) max(var(--gutter),env(safe-area-inset-right,0px))}
+  html body #app .main>.top {min-height:54px;gap:12px;margin:0;border-bottom:1px solid var(--app-edge);flex:none}
+  html body #app .top .brand {font-size:22px;gap:6px}
+  html body #app .top .brand img {width:25px;height:25px}
+  html body #app .shell .mobile-nav {padding-top:5px;padding-bottom:max(5px,env(safe-area-inset-bottom));min-height:64px}
+  html body #app .shell .mobile-nav a {gap:1px;min-height:52px;padding:1px 0 3px;line-height:1.35}
+  html body #app .shell .mobile-nav a.active {background:transparent;color:var(--app-ink)}
+  html body #app .shell .mobile-nav a.active .dock-mark {color:var(--ink)}
+  html body main.feature-page {padding-block:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-bottom))}
+  html body #app>.account-layout,html body #app>.onboard {padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}
+  html body #app :is(.inside,.exercise-body),html body main.feature-page {scrollbar-width:none}
+}

@@ -67,7 +67,7 @@ export function companion(i,face,grade,cloud,q,volume,session,launch,memory){
    const clip=castLine(i,!drill.length?'done':ok?'correct':'wrong')
    const label=ok?'صح! '+current.answer:'سمعت «'+spoken+'» · الصح '+current.answer+' · هنجرّبها تاني'
    status.textContent=label;btn.textContent='إنهاء'
-   const audio=player=new Audio(castURL(clip));audio.volume=volume
+   const audio=player=new Audio(castURL(clip,i));audio.volume=volume
    audio.onplaying=()=>{if(player===audio){motion(audio,'.speaker',clip);dialog.classList.add('talking')}}
    const advance=()=>{
     if(player!==audio||!dialog.open||!drill)return
@@ -161,7 +161,7 @@ export function companion(i,face,grade,cloud,q,volume,session,launch,memory){
      }catch(e){if(seq===turnNo){endCall();status.textContent=e.message||'جرّب الميكروفون تاني.'}}
     }
    })
-  }catch{if(seq===turnNo){disconnect();browserListen()}}
+  }catch{if(seq===turnNo){disconnect();serverFailed=true;if(!browserFailed)browserListen();else{endCall();status.textContent='تعذّر تشغيل الميكروفون. جرّب التلميح النصي.'}}}
  }
  function listen(){
   if(!dialog.open||!live)return
