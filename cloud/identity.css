@@ -35,12 +35,12 @@ html body #app .top .crumb {display:none}
 html body #app .main>.inside {flex:1;min-height:0;padding:24px 0 28px;overflow:auto;scrollbar-width:none;overscroll-behavior-y:contain;display:block}
 html body #app .main>.inside.map-frame {display:flex;flex-direction:column;padding:20px 0 0;overflow:auto}
 html body #app .inside>.page-bar,html body main.feature-page>.page-bar {
-  display:flex;align-items:center;gap:10px;min-height:44px;width:100%;max-width:var(--rail);
-  margin:0 auto 24px;padding:0;border:0;background:transparent;box-shadow:none;
+  display:flex;align-items:center;gap:8px;min-height:44px;width:100%;max-width:var(--rail);
+  margin:0 auto 20px;padding:0;border:0;background:transparent;box-shadow:none;
 }
-html body #app .inside>.page-bar h1,html body main.feature-page>.page-bar h1 {font-size:clamp(20px,4.5vw,26px);line-height:1.55;font-weight:800;color:var(--app-ink);margin:0;flex:1;min-width:0}
+html body #app .inside>.page-bar h1,html body main.feature-page>.page-bar h1 {font-size:clamp(20px,4.8vw,25px);line-height:1.45;font-weight:800;color:var(--app-ink);margin:0;flex:1;min-width:0}
 html body #app .page-bar .dock-mark,html body main.feature-page .page-bar .dock-mark {width:24px;height:24px;padding:0;color:var(--app-link);background:transparent;flex:none}
-html body #app .page-bar .page-back,html body main.feature-page .page-bar .page-back {margin-inline-start:auto;padding:6px 0 6px 4px;background:transparent;color:var(--app-link);box-shadow:none;border:0;min-height:44px;white-space:nowrap;font-size:13px}
+html body #app .page-bar .page-back,html body main.feature-page .page-bar .page-back {margin-inline-start:auto;padding:6px 0 6px 4px;background:transparent;color:var(--app-link);box-shadow:none;border:0;min-height:44px;white-space:nowrap;font-size:13px;font-weight:650}
 html body #app .inside > :is(.page-note,.privacy-link) {width:100%;max-width:var(--rail);margin:0 0 16px;text-align:start;overflow-wrap:anywhere}
 html body #app .inside :is(.stack,.growth,.training-list,.profile-overview,.go-world,.storybook,.community,.den,.playfield),html body #app .inside>.page-bar+section {
   width:100%;max-width:var(--rail);min-width:0;margin-inline:auto;box-sizing:border-box;
@@ -308,10 +308,8 @@ html body #app .admin-layout>.muted {background:var(--app-tint);color:var(--app-
 html body #app .admin-layout .tile-grid {margin:0}
 html body #app .admin-layout .tile-grid>.panel {border-top:0}
 @media(max-width:760px) {
-  :root {--gutter:20px;--space:16px;--control:48px}
   html body #app .main>.top {min-height:54px;padding-block:8px}
   html body #app .main>.inside {padding:18px 0 24px}
-  html body #app .inside>.page-bar,html body main.feature-page>.page-bar {margin-bottom:18px}
   html body #app .main>.inside.map-frame {padding-top:16px}
   html body #app .inside .mentor-plan,html body #app .inside .growth .progress-banner {padding:14px;gap:12px}
   html body #app .inside :is(.mentor-plan,.progress-banner) img {width:100px}
@@ -326,7 +324,6 @@ html body #app .admin-layout .tile-grid>.panel {border-top:0}
 @media(max-height:720px) {
   :root {--space:12px}
   html body #app .main>.inside {padding-block:12px 16px}
-  html body #app .inside>.page-bar,html body main.feature-page>.page-bar {margin-bottom:12px}
   html body #app .exercise-body .choices {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   html body #app .exercise-body .choices .choice {min-height:50px;font-size:14px;padding:10px}
   html body #app .exercise-body .lesson-lead {gap:10px}
@@ -337,7 +334,6 @@ html body #app .admin-layout .tile-grid>.panel {border-top:0}
   html body #app .playfield>button[data-fun=game] :is(img,.buddy) {width:64px;height:64px}
 }
 @media(max-width:365px) {
-  :root {--gutter:16px}
   html body #app .map-rail .waypoint {grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);gap:8px}
   html body #app .map-rail .waypoint .way-face {width:56px;height:56px}
   html body #app .inside .practice-picks button {flex-wrap:wrap}
@@ -482,10 +478,7 @@ html body #app .community-privacy {display:none}
 /* Calm surfaces: one bounded column, consistent rhythm, no accidental nested rails.
    Let unusually long or enlarged content scroll instead of cropping controls. */
 html body #app .main>.inside,html body main.feature-page {min-width:0;max-width:min(100%,var(--rail));overflow-wrap:anywhere}
-html body #app .inside>.page-bar,html body main.feature-page>.page-bar {gap:8px;margin-bottom:20px}
-html body #app .inside>.page-bar h1,html body main.feature-page>.page-bar h1 {font-size:clamp(20px,4.8vw,25px);line-height:1.45}
 html body #app .inside>.page-bar .dock-mark,html body main.feature-page>.page-bar .dock-mark {color:var(--app-secondary);width:21px;height:21px}
-html body #app .page-bar .page-back,html body main.feature-page .page-bar .page-back {font-weight:650}
 html body #app .inside :is(.community,.profile-overview,.training-list,.growth,.go-world,.storybook,.playfield) {max-width:100%}
 html body #app .inside :is(.community,.profile-overview,.training-list,.growth,.go-world,.storybook,.playfield) :is(h1,h2,h3,p,button,a,span,small) {min-width:0;overflow-wrap:anywhere}
 html body #app .inside .training-list .unit-sheet[open] {border:0;box-shadow:none;padding:0}
@@ -568,6 +561,11 @@ html body main.feature-page .dictionary-meaning {margin:4px 0}
   html body #app .inside .chapter-count {margin:6px 0}
   html body.page-chapter #app .inside .island .chapters button {min-height:46px;padding:6px 0}
   html body #app .inside .chapter-source {font-size:11px}
+}
+@media(max-width:365px) {
+  :root {--gutter:16px}
+  html body #app .shell .mobile-nav a .dock-mark {padding-inline:7px}
+  html body #app .shell .mobile-nav a span {white-space:normal;text-align:center;overflow-wrap:anywhere}
 }
 /* The arcade has one page title and a compact, optional voice sampler. */
 html body main.feature-page .arcade .arc-head {position:static;min-height:44px;padding:0;gap:8px;background:none;border-radius:0;margin:0;justify-content:flex-end}

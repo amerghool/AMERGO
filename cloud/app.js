@@ -227,8 +227,8 @@ function challengeButton(track,unit,s){
 function rankMarkup(){
  let rows=rankData?.leaders||[];return '<div class="stack"><section class="panel"><p class="page-note">نقاط تدريب هذا الأسبوع · أسماء عشوائية فقط</p><p class="small muted">تحديات اختيارية؛ الإجابة الصحيحة لأول مرة في اليوم تمنح نقاط ترتيب. النقاط الشخصية تستمر بدون حد. ليست درجات امتحان.</p>'+(rankLoading?'<p>جارٍ التحميل…</p>':!rankData?'<p>تعذر تحميل اللوحة أو أنها غير متاحة.</p>':'<p>'+ (rankData.enabled?'اسمك المستعار: '+esc(rankData.alias):'أنت غير مشترك في المنافسة')+'</p><button class="secondary" data-rank="'+(rankData.enabled?'off':'on')+'">'+(rankData.enabled?'الانسحاب وإخفاء ترتيبي':'الاشتراك باسم مستعار')+'</button>')+'<button aria-label="الترتيب" class="plain" data-rank="open">تحديث الترتيب</button></section><section class="panel"><h2>المتصدرون</h2>'+(rows.length?rows.map((r,i)=>'<div class="rank-row"><b>'+ (i+1)+'</b><span>'+esc(r.alias)+'</span><strong>'+Number(r.points)+' XP</strong></div>').join(''):'<p class="muted">لا توجد نتائج معروضة الآن.</p>')+'</section></div>'
 }
-async function rankAction(action,navigate=true){
- if(navigate)go('rank');rankLoading=true;render();
+async function rankAction(action){
+ if(rankLoading){if(route!=='rank')go('rank');return}rankLoading=true;if(route==='rank')render();else go('rank');
  try{if(!cloud?.rank)throw Error('no cloud');if(action==='on'&&!confirm('الاشتراك اختياري. لو كنت قاصرًا، اطلب إذن ولي أمرك أولًا. سيظهر اسم مستعار عشوائي ونقاط تدريب فقط.'))return;if(action==='on'||action==='off')await cloud.setRank(action==='on');rankData=await cloud.rank()}catch{rankData=null}finally{rankLoading=false;if(route==='rank')render()}
 }
 function myPlan(unit=0){
@@ -621,8 +621,7 @@ if(window.history?.pushState){
  })
 }
 
-render(); 
-if(route==='rank')rankAction('open',false)
+if(route==='rank')rankAction('open');else render()
 if(entry){
  if(entry==='dictionary')openDictionary({grade:data.profile.grade,term:data.profile.term,token:cloud?.getToken,volume:data.prefs.voiceVolume??.85})
  else if(entry==='arcade')arcade(data.profile.grade,activeUnit(store()),data.prefs)

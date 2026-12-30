@@ -100,7 +100,7 @@ export function openChess(online,prefs={}){
    comment=game.isCheckmate()?(human?'كش مات! علّمني الحركة دي بقى!':'الجولة دي ليا، نعيدها؟'):game.isDraw()?'تعادل! ولا واحد فينا سهل.':game.inCheck()?(human?'يا ساتر، ملكي في خطر!':'كش! هتحمي ملكك إزاي؟'):played.captured?(human?'خدت مني '+types[played.captured]+'! طب استنى…':'شوفت النقلة دي جاية؟'):human?'هممم… أنت ناوي على إيه؟':['دورك يا بطل!','بص على الرقعة كلها…','إيه خطتك دلوقتي؟'][Math.floor(Math.random()*3)]
   }
   draw()
-  if(cpu&&prefs.coachVoice!==false&&human&&(game.inCheck()||played.captured))playSystemVoice(castLine(5,game.isCheckmate()?'done':'correct'),'ar',{volume:prefs.voiceVolume??.85})
+  if(cpu&&prefs.coachVoice!==false&&human&&(game.inCheck()||played.captured))playSystemVoice(castLine(5,game.isCheckmate()?'done':'correct'),'ar',{pal:5,volume:prefs.voiceVolume??.85})
   if(thinking())think()
  }
  dialog.onclose=()=>{cancel();if(cpu)stopSystemVoice();dialog.remove()}
