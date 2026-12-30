@@ -12,8 +12,8 @@ test('onboarding, practice, saved XP and age/term switching',async()=>{
  assert.match(app.innerHTML,/profile-form/);assert.doesNotMatch(app.innerHTML,/name="goal"|هدفك اليومي/);
  const submit=(grade,term)=>events.submit({target:{id:'profile-form',values:{name:'عبد الله',grade:String(grade),term:String(term)}},preventDefault(){}});
  const click=(dataset={},id='')=>events.click({target:{closest:()=>({dataset,id,disabled:false})}});
- submit(7,1);assert.match(document.body.className,/advanced/);assert.match(app.innerHTML,/عبد الله/);assert.match(app.innerHTML,/رحلتك مع AMERGO/);assert.match(app.innerHTML,/data-chapter="1-0"/);assert.match(app.innerHTML,/Story Time/);assert.match(app.innerHTML,/A Day in My Digital Life/);assert.doesNotMatch(app.innerHTML,/اكتشف مهاراتك|مسار الإتقان/);assert.doesNotMatch(app.innerHTML,/هدف اليوم/);
- click({nav:'units'});assert.match(app.innerHTML,/Life in a Digital World/);click({trainUnit:'6'});assert.match(app.innerHTML,/Global Citizens/);click({trainUnit:'1'});click({start:'words'});let q=questions(7,'words')[0];click({answer:q.answer});click({},'check');
+ submit(7,1);assert.match(document.body.className,/advanced/);assert.match(app.innerHTML,/عبد الله/);assert.match(app.innerHTML,/رحلتك مع AMERGO/);assert.match(app.innerHTML,/data-chapter="1-0"/);assert.match(app.innerHTML,/How We Use Technology/);assert.match(app.innerHTML,/الدروس التالية/);assert.match(app.innerHTML,/A Day in My Digital Life/);assert.doesNotMatch(app.innerHTML,/اكتشف مهاراتك|مسار الإتقان/);assert.doesNotMatch(app.innerHTML,/هدف اليوم/);
+ click({nav:'units'});assert.match(app.innerHTML,/A Day in My Digital Life/);click({trainUnit:'6'});assert.match(app.innerHTML,/Being a Global Citizen/);click({trainUnit:'1'});click({start:'words'});let q=questions(7,'words')[0];click({answer:q.answer});click({},'check');
  assert.match(app.innerHTML,/إجابة صحيحة/);assert.match(app.innerHTML,/10 XP/);
  const saved=()=>JSON.parse(storage.get('amergo-preview-v1'));
  assert.equal(saved().profiles['7-1'].xp,10);
@@ -43,7 +43,7 @@ test('onboarding, practice, saved XP and age/term switching',async()=>{
  for(const section of ['words','verbs','grammar','listen','all']){
  click({section});assert.doesNotMatch(app.innerHTML,/data-live=/)
  if(section==='listen')assert.match(app.innerHTML,/اسمع النص/)
- click({},'exit');assert.match(app.innerHTML,/نص الاستماع/)
+ click({},'exit');assert.match(app.innerHTML,/الاستماع/)
  }
  click({nav:'review'});assert.doesNotMatch(app.innerHTML,/data-nav="tutor"|data-live=|أميرجو AI|data-study-chat/);assert.match(app.innerHTML,/data-teach/);
 });

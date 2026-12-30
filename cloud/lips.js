@@ -104,7 +104,7 @@ export function motion(source,selector='.coach',text=''){
  const clean=()=>{if(done)return;done=true;cancelAnimationFrame(raf);release();if(current===clean)current=null}
  current=clean
  for(const e of ['ended','error','pause'])source.addEventListener?.(e,clean,{once:true})
- const local=source.src?.startsWith(location.origin+'/cast/')||source.src?.startsWith(location.origin+'/listening/')||source.src?.startsWith(location.origin+'/tales/')
+ const local=source.src?.startsWith(location.origin)&&/\.(mp3|ogg)(\?|$)/.test(source.src)
  if((local||source.src?.startsWith('data:audio/')||source.src?.startsWith('blob:'))&&window.OfflineAudioContext){
   const decoder=new OfflineAudioContext(1,1,22050)
   const data=source.src.startsWith('data:')?Promise.resolve(Uint8Array.from(atob(source.src.split(',')[1]),c=>c.charCodeAt(0)).buffer):fetch(source.src,{cache:'force-cache'}).then(r=>r.arrayBuffer())

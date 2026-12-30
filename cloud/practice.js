@@ -1,5 +1,8 @@
 import {unitQuestions,unitsFor} from './units.js';
 import {additionalTerms} from './lexicon.js';
+import {moreTerms,moreGrammar} from './more-content.js';
+import {bigTerms} from './big-vocab.js';
+import {generatedGrammar} from './grammar-bank.js';
 import {tracks,questions as demo} from './engine.js';
 export const levels=['سهل','متوسط','صعب'];
 export const todayKey=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());
@@ -22,25 +25,47 @@ function basePracticeBank(grade,term,unit,track){
   });
  }
  const original=unitQuestions(grade,track,unit);
- if(track==='grammar')return original.flatMap(q=>[
+ if(track==='grammar'){
+  // One copy of each grammar sentence per unit, whichever source it
+  // came from, so the same question never returns with another answer.
+  const seenGrammar=new Set();
+  const grammarBase=[...original,...moreGrammar(grade,unit),...generatedGrammar(grade,unit)].filter(q=>{
+   const k=q.word.toLowerCase();
+   if(seenGrammar.has(k))return false;
+   seenGrammar.add(k);return true;
+  });
+  return grammarBase.flatMap(q=>[
   {...q,unit,level:0},
   {...q,id:q.id+'-recall',unit,level:1,type:'typing',options:null,prompt:'اكتب الجزء الناقص بالإنجليزية'},
   {...q,id:q.id+'-master',unit,level:2,type:'typing',options:null,prompt:'أكمل الجملة من غير اختيارات (تثبيت)'}
  ]);
- const base=original.filter(q=>q.id.endsWith('-meaning')).map(q=>({en:q.word,ar:q.answer,id:q.id.slice(0,-8)}));
+ }
+ const base=original.filter(q=>q.id.endsWith('-meaning')).map(q=>({en:q.word,ar:q.answer,id:q.id.slice(0,-8),example:(()=>{const e=original.find(x=>x.id===q.id.slice(0,-8)+'-recall')?.explanation||'';return /[=ء-ي]/.test(e)?'':e})()}));
  const seen=new Set(base.map(x=>x.en.toLowerCase()));
- const extra=additionalTerms(grade,unit,track).filter(([en])=>{const k=en.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).map(([en,ar],i)=>({en,ar,id:'g'+grade+'-t1-u'+unit+'-'+track+'-x'+i}));
+ const extra=[...additionalTerms(grade,unit,track).map(([en,ar])=>({en,ar,example:'',pos:track==='verbs'?'فعل':'اسم'})),
+  ...moreTerms(grade,unit,track).map(([en,ar,example])=>({en,ar,example:example||'',pos:track==='verbs'?'فعل':'اسم'})),
+  ...bigTerms(grade,unit,track).map(([en,ar,example,pos])=>({en,ar,example:example||'',pos}))]
+  .filter(({en})=>{const k=en.toLowerCase();if(seen.has(k))return false;seen.add(k);return true})
+  .map((item,i)=>({...item,id:'g'+grade+'-t1-u'+unit+'-'+track+'-x'+i}));
  const items=[...base,...extra];
- return items.flatMap(({en,ar,id})=>{
+ return items.flatMap(({en,ar,id,example,pos})=>{
   const e=items.filter(x=>x.en!==en&&x.ar!==ar);
-  const meaning={id:id+'-meaning',unit,track,level:0,type:'choice',prompt:'ما المعنى الصحيح؟',word:en,answer:ar,options:mixOptions(ar,e.map(x=>x.ar)),audio:en,explanation:en+' = '+ar};
+  const meaning={id:id+'-meaning',unit,track,level:0,type:'choice',prompt:'ما المعنى الصحيح؟',word:en,answer:ar,options:mixOptions(ar,e.map(x=>x.ar)),audio:en,example:example||'',pos:pos||(track==='verbs'?'فعل':'اسم'),explanation:en+' = '+ar+(example?' · '+example:'')};
   const reverse={...meaning,id:id+'-reverse',level:1,prompt:'اختر الكلمة بالإنجليزية',word:ar,answer:en,options:mixOptions(en,e.map(x=>x.en)),audio:null};
   const recall={...meaning,id:id+'-recall',level:2,type:'typing',prompt:'اكتب بالإنجليزية من ذاكرتك',word:ar,answer:en,options:null,audio:null};
   return [meaning,reverse,recall];
  });
 }
 // Additional original retrieval exercises; existing IDs and mastery remain unchanged.
+const practiceCache=new Map();
 export function practiceBank(grade,term,unit,track){
+ const cacheKey=grade+'-'+term+'-'+unit+'-'+track;
+ if(practiceCache.has(cacheKey))return practiceCache.get(cacheKey);
+ const result=buildPracticeBank(grade,term,unit,track);
+ practiceCache.set(cacheKey,result);
+ return result;
+}
+function buildPracticeBank(grade,term,unit,track){
  const base=basePracticeBank(grade,term,unit,track);
  if(term!==1||track==='grammar')return base;
  const meanings=base.filter(q=>q.id.endsWith('-meaning'));
@@ -48,8 +73,29 @@ export function practiceBank(grade,term,unit,track){
   const distractors=meanings.filter(x=>x.id!==q.id&&x.answer!==q.answer);
   const options=mixOptions(q.answer,distractors.map(x=>x.answer));
   if(options.length<3)return [];
-  return [{...q,id:q.id+'-listen',level:1,word:'استمع ثم اختر المعنى',prompt:'استمع إلى الكلمة واختر معناها',options,audio:q.word},
+  const out=[{...q,id:q.id+'-listen',level:1,word:'استمع ثم اختر المعنى',prompt:'استمع إلى الكلمة واختر معناها',options,audio:q.word},
   {...q,id:q.id+'-spell',level:2,type:'typing',word:'استمع ثم اكتب',prompt:'استمع واكتب الكلمة بالإنجليزية',answer:q.word,options:null,audio:q.word}];
+  // Added solvable exercise types from each word's example sentence:
+  // completion (cloze), sentence ordering (typing), and listening to a
+  // full sentence. All use the original lesson screen, immediate
+  // correction, explanation, XP, and mastery flow.
+  const example=q.example||'';
+  if(example){
+   const escaped=q.word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+   const blanked=example.replace(new RegExp('\\b'+escaped+'\\b','i'),'___');
+   if(blanked!==example){
+    const wordOptions=mixOptions(q.word,distractors.map(x=>x.word));
+    if(wordOptions.length>=3)out.push({...q,id:q.id+'-cloze',level:1,prompt:'أكمل الجملة بالكلمة الصحيحة',word:blanked,answer:q.word,options:wordOptions,audio:null,explanation:example+' · '+q.word+' = '+q.answer});
+   }
+   const words=example.replace(/[.?!]+$/,'').split(/\s+/).filter(Boolean);
+   if(words.length>=3){
+    const shuffledWords=[...words.slice(1),words[0]].join(' / ');
+    out.push({...q,id:q.id+'-order',level:2,type:'typing',prompt:'رتّب الكلمات واكتب الجملة كاملة بالإنجليزية',word:shuffledWords,answer:words.join(' '),options:null,audio:null,explanation:example});
+    const sentenceOptions=mixOptions(example,distractors.map(x=>x.example).filter(Boolean));
+    if(sentenceOptions.length>=3)out.push({...q,id:q.id+'-listen-sentence',level:1,prompt:'استمع إلى الجملة واختر الجملة التي سمعتها',word:'استمع ثم اختر الجملة',answer:example,options:sentenceOptions,audio:example,explanation:example+' · '+q.word+' = '+q.answer});
+   }
+  }
+  return out;
  });
  return [...base,...extra];
 }
