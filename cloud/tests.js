@@ -1,301 +1,76 @@
-// Unit tests, a full-curriculum test, and admin-created tests.
-// Objective questions are corrected locally; free-written answers
-// (translation, rewriting, short paragraph) are graded by AI with a
-// score and simple Arabic feedback, Nagwa-Class style. If AI grading
-// is unavailable, free answers are marked pending — never given an
-// invented score. A finished test cannot be reopened in place; its
-// content can only be practised again in the training section.
-import { openPage } from './pages.js';
-import { lessons } from './lessons.js';
-import { unitsFor } from './units.js';
-import { lessonContent } from './lesson-content.js';
+import {openPage} from './pages.js';
 
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const ADMIN_KEY = 'amergo-admin-tests-v1';
-const DONE_KEY = 'amergo-finished-tests-v1';
-const GRADES = ['الأول الابتدائي', 'الثاني الابتدائي', 'الثالث الابتدائي', 'الرابع الابتدائي', 'الخامس الابتدائي', 'السادس الابتدائي', 'الأول الإعدادي', 'الثاني الإعدادي', 'الثالث الإعدادي'];
-
-function load(key, fallback) {
-  try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; }
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GRADES=['الأول الابتدائي','الثاني الابتدائي','الثالث الابتدائي','الرابع الابتدائي','الخامس الابتدائي','السادس الابتدائي','الأول الإعدادي','الثاني الإعدادي','الثالث الإعدادي'];
+const button=(label,attr,style='primary')=>'<button type="button" class="'+style+'" '+attr+'>'+label+'</button>';
+export async function examRequest(token,p){
+ const auth=await token?.();if(!auth)throw Error('سجل الدخول أولًا.');
+ const r=await fetch('/api/exams',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth},body:JSON.stringify(p),signal:AbortSignal.timeout(45000)});
+ const b=await r.json();if(!r.ok)throw Error(b.error||'تعذر الاتصال.');return b;
 }
-function save(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+export function openTests({grade=9,term=1,token}={}){
+ if(document.querySelector('.tests-dialog'))return;
+ const d=document.createElement('section');d.className='tests-dialog dictionary-dialog exam-page';document.body.append(d);d.onclose=()=>d.remove();
+ let active=true,attempt=null,answers=[],i=0;
+ const request=p=>examRequest(token,p);
+ const status=msg=>{const el=d.querySelector('[role=status]');if(el)el.textContent=msg};
+ const render=html=>{if(active)d.innerHTML=html};
+ const bind=(selector,fn)=>d.querySelector(selector)?.addEventListener('click',fn);
+ const close=d.onclose;d.onclose=()=>{active=false;close()};
+ async function list(){
+  render('<section class="panel"><p role="status">جارٍ تحميل الاختبارات…</p>'+button('رجوع','data-exit','secondary')+'</section>');bind('[data-exit]',()=>d.close());
+  try{
+   const data=await request({action:'list',grade,term});if(!active)return;
+   const tests=data.definitions,done=new Map(data.attempts.map(a=>[a.id,a]));
+   render('<p class="muted">اختبارات تدريبية أصلية · '+esc(GRADES[grade-1])+' · الترم '+(term===1?'الأول':'الثاني')+'</p><p role="status"></p>'+(!tests.length?'<section class="panel">لم يُعتمد محتوى اختبارات هذا الترم بعد.</section>':tests.map(t=>{const a=done.get(t.id);return '<section class="panel exam-row"><h3>'+esc(t.title)+'</h3><p class="muted">'+t.count+' سؤالًا'+(a?.pending?' · تصحيح مؤجل':'')+'</p>'+button(a?.submitted?'عرض النتيجة':a?'استكمال الاختبار':'ابدأ الاختبار','data-exam="'+esc(t.id)+'"')+'</section>'}).join('')));
+   d.querySelectorAll('[data-exam]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await request({action:'start',id:b.dataset.exam,grade,term});if(!active)return;attempt=r.attempt;answers=attempt.answers||loadDraft(attempt.id,attempt.questions.length);i=0;attempt.answers?result():question()}catch(e){status(e.message);b.disabled=false}});
+  }catch(e){if(active){status(e.message);d.insertAdjacentHTML('beforeend',button('إعادة المحاولة','data-reload'));bind('[data-reload]',list)}}
+ }
+ const draftKey=id=>'amergo.exam.draft.'+(globalThis.window?.AMERGO_CLOUD?.userId||'guest')+'.'+id;
+ // The account-scoped session key is provided by account.js; never store answers in shared persistent storage.
+ function loadDraft(id,n){try{const x=JSON.parse(sessionStorage.getItem(draftKey(id))||'null');if(Array.isArray(x)&&x.length===n)return x}catch{}return Array(n).fill('')}
+ function keep(){try{sessionStorage.setItem(draftKey(attempt.id),JSON.stringify(answers))}catch{}}
+ function question(){
+  const q=attempt.questions[i];
+  render('<section class="panel"><p class="muted">سؤال '+(i+1)+' من '+attempt.questions.length+' · '+q.marks+' درجة</p><progress max="'+attempt.questions.length+'" value="'+(i+1)+'"></progress><h3>'+esc(q.prompt)+'</h3><p class="word" dir="auto">'+esc(q.word)+'</p>'+
+   (q.type==='choice'?'<div class="choices">'+(q.options||[]).map(o=>button(esc(o),'data-option="'+esc(o)+'" aria-pressed="'+(answers[i]===o)+'"','choice'+(answers[i]===o?' selected':''))).join('')+'</div>':'<label>إجابتك '+(q.type==='free'?'<textarea dir="auto" maxlength="800" rows="4" data-input>'+esc(answers[i])+'</textarea>':'<input dir="auto" maxlength="800" autocomplete="off" data-input value="'+esc(answers[i])+'">')+'</label>')+
+   '<p role="status"></p><div class="pair">'+(i>0?button('السابق','data-prev','secondary'):'')+button(i===attempt.questions.length-1?'مراجعة وتسليم':'التالي','data-next')+'</div></section>');
+  d.querySelectorAll('[data-option]').forEach(b=>b.onclick=()=>{answers[i]=b.dataset.option;keep();d.querySelectorAll('[data-option]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))})});
+  d.querySelector('[data-input]')?.addEventListener('input',e=>{answers[i]=e.target.value;keep()});
+  bind('[data-prev]',()=>{i--;question()});bind('[data-next]',()=>{if(i+1<attempt.questions.length){i++;question()}else confirmSubmit()});
+ }
+ function confirmSubmit(){
+  const blank=answers.filter(x=>!x.trim()).length;
+  render('<section class="panel"><h3>تسليم الاختبار</h3><p>'+(blank?'باقي '+blank+' سؤال بدون إجابة.':'أجبت عن كل الأسئلة.')+' بعد التسليم لا يمكن تغيير الإجابات.</p><p class="muted">لا تكتب بيانات شخصية. قد يراجع Groq الإجابات المقالية بعد موافقتك.</p><label class="consent"><input type="checkbox" data-consent> أوافق على التصحيح الذكي للإجابات المقالية بإذن ولي الأمر.</label><p role="status"></p><div class="pair">'+button('العودة للأسئلة','data-review','secondary')+button('سلّم','data-submit')+'</div></section>');
+  bind('[data-review]',()=>{i=0;question()});
+  bind('[data-submit]',async e=>{
+   if(attempt.questions.some((q,k)=>q.type==='free'&&answers[k].trim())&&!d.querySelector('[data-consent]').checked){status('وافق على التصحيح الذكي أولًا أو اترك الإجابات المقالية فارغة.');return}
+   e.target.disabled=true;status('جارٍ حفظ الإجابات…');
+   try{const r=await request({action:'submit',id:attempt.id,answers,consent:d.querySelector('[data-consent]').checked});if(!active)return;attempt=r.attempt;try{sessionStorage.removeItem(draftKey(attempt.id))}catch{}result()}catch(err){status(err.message);e.target.disabled=false}
+  });
+ }
+ function result(){
+  const total=attempt.questions.reduce((n,q)=>n+q.marks,0);
+  const score=attempt.results.reduce((n,r)=>n+(r?.score||0),0);
+  const pending=attempt.results.reduce((n,r,k)=>n+(r===null?attempt.questions[k].marks:0),0);
+  render('<section class="panel"><h3>'+esc(attempt.title)+'</h3><p class="word">'+(total>pending?score+' / '+(total-pending):'بانتظار التصحيح')+'</p><p>'+(pending?'درجة جزئية؛ '+pending+' درجة بانتظار التصحيح.':'تم التصحيح.')+'</p><p role="status"></p>'+(pending?button('استكمل التصحيح الذكي','data-grade'):'')+button('كل الاختبارات','data-list','secondary')+'</section>'+attempt.questions.map((q,k)=>'<section class="panel"><h3>'+esc(q.prompt)+'</h3><p dir="auto">'+esc(q.word)+'</p><p>إجابتك: <bdi>'+esc(attempt.answers[k])+'</bdi></p><p>'+esc(attempt.results[k]?.feedback||'بانتظار التصحيح')+'</p>'+(attempt.results[k]?.corrected?'<p dir="auto">'+esc(attempt.results[k].corrected)+'</p>':'')+'</section>').join(''));
+  bind('[data-list]',list);
+  bind('[data-grade]',async e=>{
+   e.target.disabled=true;d.querySelector('[data-list]').disabled=true;
+   for(let k=0;k<attempt.questions.length&&active;k++){
+    if(attempt.results[k]!==null)continue;
+    status('جارٍ تصحيح السؤال '+(k+1)+'…');
+    try{const r=await request({action:'grade',id:attempt.id,index:k});if(!active)return;attempt=r.attempt}catch(err){status(err.message+' الإجابات محفوظة، ويمكن استكمال التصحيح لاحقًا.');e.target.disabled=false;d.querySelector('[data-list]').disabled=false;return}
+   }
+   if(active)result();
+  });
+ }
+ openPage(d,'tests','الاختبارات');list();
 }
-
-function seededShuffle(items, seedText) {
-  let seed = 0;
-  for (const ch of seedText) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
-  const arr = [...items];
-  for (let i = arr.length - 1; i > 0; i--) {
-    seed = (seed * 1103515245 + 12345) >>> 0;
-    const j = seed % (i + 1);
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
-function scopeLessons(grade, scope) {
-  const out = [];
-  const units = scope.kind === 'full' ? [1, 2, 3, 4, 5, 6] : [scope.unit];
-  for (const unit of units) {
-    for (const lesson of lessons(grade, unit)) {
-      if (scope.kind === 'lesson' && lesson.n !== scope.from) continue;
-      if (scope.kind === 'range' && (lesson.n < scope.from || lesson.n > scope.to)) continue;
-      out.push({ unit, n: lesson.n, title: lesson.title });
-    }
-  }
-  return out;
-}
-
-function buildQuestions(grade, scope, count, types, marksEach, seedText) {
-  const pool = [];
-  const freePool = [];
-  for (const { unit, n } of scopeLessons(grade, scope)) {
-    const content = lessonContent(grade, unit, n);
-    for (const q of content.exercises) {
-      if (q.type === 'choice' && types.includes('choice')) pool.push({ ...q, marks: marksEach });
-      if (q.type === 'typing' && types.includes('completion')) pool.push({ ...q, marks: marksEach });
-    }
-    if (types.includes('free')) {
-      const term = content.words[0] || content.verbs[0];
-      if (term?.example) {
-        freePool.push({
-          id: `free-translate-g${grade}-u${unit}-l${n}`, type: 'free', marks: marksEach * 2,
-          prompt: 'ترجم الجملة إلى الإنجليزية', word: term.example, promptEn: term.example,
-          expectedAr: `ترجمة صحيحة تستخدم كلمة ${term.en} بمعنى ${term.ar}`,
-        });
-        freePool.push({
-          id: `free-paragraph-g${grade}-u${unit}-l${n}`, type: 'free', marks: marksEach * 2,
-          prompt: 'اكتب فقرة قصيرة بالإنجليزية (٣ جمل) مستخدمًا الكلمة', word: term.en + ' = ' + term.ar,
-          promptEn: term.en, expectedAr: `فقرة قصيرة صحيحة تستخدم ${term.en} في سياق مناسب لمستوى الصف`,
-        });
-      }
-    }
-  }
-  const objective = seededShuffle(pool, seedText);
-  const free = seededShuffle(freePool, seedText + '-free');
-  const freeCount = types.includes('free') ? Math.min(free.length, Math.max(1, Math.round(count / 5))) : 0;
-  const questions = [...objective.slice(0, Math.max(0, count - freeCount)), ...free.slice(0, freeCount)];
-  return seededShuffle(questions, seedText + '-order');
-}
-
-export function openTests({ grade = 9, token } = {}) {
-  if (document.querySelector('.tests-dialog')) return;
-  const d = document.createElement('section');
-  d.className = 'tests-dialog dictionary-dialog';
-  document.body.append(d);
-  d.onclose = () => d.remove();
-
-  const finished = () => load(DONE_KEY, {});
-  const adminTests = () => load(ADMIN_KEY, []);
-
-  function testRow(test) {
-    const done = finished()[test.id];
-    return '<section class="panel"><h3>' + esc(test.title) + '</h3>' +
-      '<p class="small muted">' + esc(test.detail) + (done ? ' · نتيجتك: ' + done.score + ' من ' + done.total : '') + '</p>' +
-      (done
-        ? '<button type="button" class="secondary" disabled>منتهٍ · تمرّن عليه في التدريب</button>'
-        : '<button type="button" class="primary" data-start-test="' + esc(test.id) + '">ابدأ الاختبار</button>') +
-      '</section>';
-  }
-
-  function allTests() {
-    const units = unitsFor(grade, 1);
-    const list = units.map((u) => ({
-      id: `unit-g${grade}-u${u.number}`,
-      title: 'اختبار الوحدة ' + u.number + ': ' + u.title,
-      detail: '15 سؤالًا · تصحيح ذكاء اصطناعي للإجابات الحرة',
-      scope: { kind: 'unit', unit: u.number }, count: 15,
-      types: ['choice', 'completion', 'free'], marksEach: 1,
-    }));
-    list.push({
-      id: `full-g${grade}`, title: 'اختبار شامل على المنهج كله',
-      detail: '30 سؤالًا · الوحدات الست',
-      scope: { kind: 'full' }, count: 30,
-      types: ['choice', 'completion', 'free'], marksEach: 1,
-    });
-    for (const t of adminTests().filter((x) => x.grade === grade)) {
-      list.push({ ...t, detail: 'اختبار أنشأه مدير المنصة لصفك · ' + t.count + ' سؤالًا' });
-    }
-    return list;
-  }
-
-  function list() {
-    const tests = allTests();
-    d.innerHTML =
-      '<button type="button" class="secondary" data-close-tests>رجوع</button>' +
-      tests.map(testRow).join('') +
-      adminForm();
-    d.querySelector('[data-close-tests]').addEventListener('click', () => d.remove());
-    d.querySelectorAll('[data-start-test]').forEach((b) => b.addEventListener('click', () => {
-      const test = tests.find((t) => t.id === b.dataset.startTest);
-      if (test) runTest(test);
-    }));
-    bindAdmin();
-  }
-
-  function adminForm() {
-    return '<details class="panel"><summary><strong>مدير المنصة: إنشاء اختبار</strong></summary>' +
-      '<label>عنوان الاختبار<input data-admin-title maxlength="80" placeholder="مثال: اختبار منتصف الترم" style="display:block;width:100%;margin:6px 0;padding:12px;border-radius:12px" /></label>' +
-      '<label>الصف<select data-admin-grade style="display:block;width:100%;margin:6px 0;padding:12px;border-radius:12px">' +
-      GRADES.map((g, i) => '<option value="' + (i + 1) + '"' + (grade === i + 1 ? ' selected' : '') + '>' + g + '</option>').join('') + '</select></label>' +
-      '<label>نطاق المحتوى<select data-admin-scope style="display:block;width:100%;margin:6px 0;padding:12px;border-radius:12px">' +
-      '<option value="unit">وحدة كاملة</option><option value="lesson">درس واحد</option><option value="range">من درس إلى درس</option><option value="full">المنهج كله</option></select></label>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-      '<label>الوحدة<input data-admin-unit type="number" min="1" max="6" value="1" style="display:block;padding:12px;border-radius:12px" /></label>' +
-      '<label>من درس<input data-admin-from type="number" min="1" max="9" value="1" style="display:block;padding:12px;border-radius:12px" /></label>' +
-      '<label>إلى درس<input data-admin-to type="number" min="1" max="9" value="2" style="display:block;padding:12px;border-radius:12px" /></label>' +
-      '<label>عدد الأسئلة<input data-admin-count type="number" min="3" max="60" value="15" style="display:block;padding:12px;border-radius:12px" /></label>' +
-      '<label>درجة كل سؤال<input data-admin-marks type="number" min="1" max="10" value="1" style="display:block;padding:12px;border-radius:12px" /></label></div>' +
-      '<p class="small">أنواع الأسئلة:</p>' +
-      '<label><input type="checkbox" data-admin-type value="choice" checked /> اختيار من متعدد</label> ' +
-      '<label><input type="checkbox" data-admin-type value="completion" checked /> إكمال وكتابة</label> ' +
-      '<label><input type="checkbox" data-admin-type value="free" checked /> إجابة حرة يصححها الذكاء الاصطناعي</label>' +
-      '<p class="small muted" data-admin-state role="status"></p>' +
-      '<button type="button" class="primary" data-admin-create>أنشئ الاختبار</button></details>';
-  }
-
-  function bindAdmin() {
-    d.querySelector('[data-admin-create]')?.addEventListener('click', () => {
-      const val = (sel) => d.querySelector(sel)?.value;
-      const title = (val('[data-admin-title]') || '').trim();
-      const state = d.querySelector('[data-admin-state]');
-      const types = [...d.querySelectorAll('[data-admin-type]:checked')].map((x) => x.value);
-      if (!title) { state.textContent = 'اكتب عنوان الاختبار أولًا.'; return; }
-      if (!types.length) { state.textContent = 'اختر نوع أسئلة واحدًا على الأقل.'; return; }
-      const scopeKind = val('[data-admin-scope]');
-      const test = {
-        id: 'admin-' + Date.now(),
-        title,
-        grade: Number(val('[data-admin-grade]')),
-        scope: {
-          kind: scopeKind,
-          unit: Math.min(6, Math.max(1, Number(val('[data-admin-unit]')) || 1)),
-          from: Math.max(1, Number(val('[data-admin-from]')) || 1),
-          to: Math.max(1, Number(val('[data-admin-to]')) || 1),
-        },
-        count: Math.min(60, Math.max(3, Number(val('[data-admin-count]')) || 15)),
-        marksEach: Math.min(10, Math.max(1, Number(val('[data-admin-marks]')) || 1)),
-        types,
-      };
-      const all = adminTests();
-      all.push(test);
-      save(ADMIN_KEY, all);
-      list();
-    });
-  }
-
-  function runTest(test) {
-    const questions = buildQuestions(test.grade || grade, test.scope, test.count, test.types, test.marksEach, test.id);
-    const answers = new Array(questions.length).fill('');
-    let i = 0;
-    function renderQuestion() {
-      const q = questions[i];
-      d.innerHTML =
-        '<section class="panel"><p class="small muted">' + esc(test.title) + ' · سؤال ' + (i + 1) + ' من ' + questions.length + ' · ' + q.marks + ' درجة</p>' +
-        '<div style="height:8px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden"><div style="height:100%;width:' + Math.round((i / questions.length) * 100) + '%;background:currentColor;opacity:.55"></div></div>' +
-        '<h3>' + esc(q.prompt) + '</h3><p dir="auto" style="font-size:20px">' + esc(q.word) + '</p>' +
-        (q.type === 'choice'
-          ? '<div class="choices">' + q.options.map((o) => '<button type="button" class="choice" data-option="' + esc(o) + '" dir="auto">' + esc(o) + '</button>').join('') + '</div>'
-          : q.type === 'free'
-            ? '<label>اكتب إجابتك بالإنجليزية<textarea data-answer rows="4" maxlength="800" dir="ltr" style="display:block;width:100%;margin-top:6px;padding:12px;border-radius:12px">' + esc(answers[i]) + '</textarea></label>'
-            : '<label>اكتب الإجابة<input data-answer dir="ltr" autocomplete="off" value="' + esc(answers[i]) + '" style="display:block;width:100%;margin-top:6px;padding:12px;border-radius:12px" /></label>') +
-        '<p class="small muted" data-test-error></p>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
-        (i > 0 ? '<button type="button" class="secondary" data-prev>السابق</button>' : '') +
-        '<button type="button" class="primary" data-next>' + (i + 1 < questions.length ? 'التالي' : 'سلّم الاختبار للتصحيح') + '</button></div></section>';
-      d.querySelectorAll('[data-option]').forEach((b) => b.addEventListener('click', () => {
-        answers[i] = b.dataset.option;
-        d.querySelectorAll('[data-option]').forEach((x) => x.classList.toggle('selected', x === b));
-      }));
-      const capture = () => {
-        const input = d.querySelector('[data-answer]');
-        if (input) answers[i] = input.value.trim();
-      };
-      d.querySelector('[data-prev]')?.addEventListener('click', () => { capture(); i--; renderQuestion(); });
-      d.querySelector('[data-next]').addEventListener('click', () => {
-        capture();
-        if (!answers[i]) {
-          d.querySelector('[data-test-error]').textContent = 'أجب عن هذا السؤال أولًا، أو اكتب محاولتك حتى لو لم تكن متأكدًا.';
-          return;
-        }
-        if (i + 1 < questions.length) { i++; renderQuestion(); } else gradeTest();
-      });
-    }
-
-    async function gradeTest() {
-      d.innerHTML = '<section class="panel"><h3>جارٍ تصحيح الاختبار…</h3><p class="muted">نصحح الأسئلة الموضوعية، ويقيّم الذكاء الاصطناعي إجاباتك الحرة بدرجة وملاحظات.</p></section>';
-      const results = [];
-      let score = 0, total = 0, pending = 0;
-      for (let k = 0; k < questions.length; k++) {
-        const q = questions[k];
-        total += q.marks;
-        if (q.type === 'free') {
-          let graded = null;
-          try {
-            const auth = typeof token === 'function' ? await token() : token;
-            const resp = await fetch('/api/grade-answer', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: 'Bearer ' + auth } : {}) },
-              body: JSON.stringify({
-                grade: test.grade || grade,
-                questionAr: q.prompt,
-                promptEn: q.promptEn || '',
-                expectedAr: q.expectedAr || '',
-                studentAnswer: answers[k],
-                maxMarks: q.marks,
-              }),
-              signal: AbortSignal.timeout(55000),
-            });
-            const body = await resp.json().catch(() => null);
-            if (resp.ok && body?.ok) graded = body;
-          } catch {}
-          if (graded) {
-            score += graded.score;
-            results.push({ q, given: answers[k], score: graded.score, feedback: graded.feedbackAr, corrected: graded.correctedEn });
-          } else {
-            pending += q.marks;
-            results.push({ q, given: answers[k], score: null, feedback: 'بانتظار تصحيح الذكاء الاصطناعي: تعذر الاتصال وقت التصحيح، فلم نخترع درجة لهذه الإجابة.', corrected: '' });
-          }
-        } else {
-          const ok = answers[k].toLowerCase().replace(/[.?!]+$/, '') === String(q.answer).toLowerCase();
-          if (ok) score += q.marks;
-          results.push({
-            q, given: answers[k], score: ok ? q.marks : 0,
-            feedback: (ok ? 'إجابة صحيحة. ' : 'الإجابة الصحيحة: ' + q.answer + '. ') + (q.explanation || ''),
-            corrected: '',
-          });
-        }
-      }
-      const done = finished();
-      done[test.id] = { score, total, pending };
-      save(DONE_KEY, done);
-      d.innerHTML =
-        '<section class="panel"><h3>نتيجة «' + esc(test.title) + '»</h3>' +
-        '<p style="font-size:28px"><strong>' + score + ' من ' + total + '</strong></p>' +
-        (pending ? '<p class="muted">منها ' + pending + ' درجة بانتظار تصحيح الذكاء الاصطناعي للإجابات الحرة.</p>' : '') +
-        '</section>' +
-        results.map((r, k) => (k>=5?'<div data-more-result hidden>':'') +
-          '<section class="panel"><p class="small muted">سؤال ' + (k + 1) + ' · ' + (r.score === null ? 'بانتظار التصحيح' : r.score + ' من ' + r.q.marks) + '</p>' +
-          '<p><strong>' + esc(r.q.prompt) + '</strong><br><span dir="auto">' + esc(r.q.word) + '</span></p>' +
-          '<p>إجابتك: <span dir="auto">' + esc(r.given) + '</span></p>' +
-          '<p>' + esc(r.feedback) + '</p>' +
-          (r.corrected ? '<p dir="ltr">' + esc(r.corrected) + '</p>' : '') + '</section>' + (k>=5?'</div>':''),
-        ).join('') +
-        (results.length>5?'<button type="button" class="secondary" data-show-results>اعرض كل التصحيح</button>':'') +
-        '<button type="button" class="primary" data-back-tests>كل الاختبارات</button>';
-      d.querySelector('[data-back-tests]').addEventListener('click', list);
-      d.querySelector('[data-show-results]')?.addEventListener('click', (e)=>{d.querySelectorAll('[data-more-result]').forEach(x=>x.hidden=false);e.target.remove()});
-    }
-
-    if (!questions.length) {
-      d.innerHTML = '<section class="panel"><p>لا توجد أسئلة متاحة لهذا النطاق بعد.</p><button type="button" class="primary" data-back-tests>كل الاختبارات</button></section>';
-      d.querySelector('[data-back-tests]').addEventListener('click', list);
-      return;
-    }
-    renderQuestion();
-  }
-
-  openPage(d, 'tests', 'الاختبارات');
-  list();
+export function adminExamForm(mount,token){
+ mount.innerHTML='<h3>إنشاء اختبار تدريبي</h3><form class="form" data-exam-form><label>العنوان<input name="title" required maxlength="80"></label><label>الصف<select name="grade">'+GRADES.map((g,i)=>'<option value="'+(i+1)+'">'+g+'</option>').join('')+'</select></label><label>النطاق<select name="kind"><option value="full">الترم الأول بالكامل</option><option value="unit">وحدة</option><option value="lesson">درس</option><option value="range">مجموعة دروس</option></select></label><div class="pair"><label>الوحدة<input name="unit" type="number" min="1" max="6" value="1"></label><label>من درس<input name="from" type="number" min="1" max="9" value="1"></label><label>إلى درس<input name="to" type="number" min="1" max="9" value="1"></label></div><div class="pair"><label>عدد الأسئلة<input name="count" type="number" min="1" max="60" value="15" required></label><label>درجة السؤال<input name="marks" type="number" min="1" max="10" value="1" required></label></div><label><input name="types" type="checkbox" value="choice" checked> اختيار من متعدد</label><label><input name="types" type="checkbox" value="completion" checked> إكمال</label><label><input name="types" type="checkbox" value="free" checked> مقالي</label><button class="primary" type="submit">نشر الاختبار</button><p role="status"></p></form>';
+ mount.querySelector('form').onsubmit=async e=>{
+  e.preventDefault();const f=new FormData(e.target),b=e.target.querySelector('button'),s=e.target.querySelector('[role=status]');b.disabled=true;s.textContent='جارٍ النشر…';
+  try{await examRequest(token,{action:'publish',definition:{title:f.get('title').trim(),grade:+f.get('grade'),term:1,scope:{kind:f.get('kind'),unit:+f.get('unit'),from:+f.get('from'),to:+f.get('to')},count:+f.get('count'),marksEach:+f.get('marks'),types:f.getAll('types')}});s.textContent='تم نشر الاختبار للصف المحدد.';e.target.reset()}catch(err){s.textContent=err.message}finally{b.disabled=false}
+ };
 }

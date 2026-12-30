@@ -8,7 +8,7 @@ test('games are reachable and complete',async()=>{
  const app=await readFile(new URL('./app.js',import.meta.url),'utf8');
  const playground=await readFile(new URL('./playground.js',import.meta.url),'utf8');
  const arcade=await readFile(new URL('./arcade.js',import.meta.url),'utf8');
- assert.match(app,/mobileOrder=\['home','units','amergo-ai','play','profile'\]/);
+ assert.match(app,/mobileOrder=\['home','units','review','play','profile'\]/);
  assert.match(app,/aria-label="الألعاب" data-nav="play"/);
  for(const game of ['سباق البوابات','دافع عن القلعة','سهم الكلمات','ابحث عن الكلمة','بطاقات الذاكرة'])
   assert.ok(playground.includes(game),game);

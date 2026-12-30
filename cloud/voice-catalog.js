@@ -1,3 +1,5 @@
+import {TEXTS} from './reading-content.js';
+import {phrases} from './server/phrases.js';
 import {passage} from './passages.js'
 import {castURL} from './cast.js'
 import {prompts} from './coach.js';
@@ -13,6 +15,7 @@ export function approvedSpeech(input){
  if(language!=='en')return null;
  if(en.has(text))return {text,language};
  if(!Number.isInteger(grade)||grade<1||grade>9||![1,2].includes(term))return null;
+ if(term===1&&(TEXTS[grade]||[]).some(row=>phrases(row[2]).includes(text)))return {text,language};
  if(term===1&&text.length>50){
   for(let unit=1;unit<=6;unit++)for(let n=1;n<=6;n++){
    if(passage(grade,{unit,n})[0].script===text)return {text,language}

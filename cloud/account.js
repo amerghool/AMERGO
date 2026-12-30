@@ -1,4 +1,5 @@
 
+import {adminExamForm} from './tests.js';
 import {pageBar} from './frame.js'
 import {trial} from './voice-trial.js'
 import {community} from './community.js'
@@ -28,7 +29,8 @@ async function rpc(cmd,p={}){
  return r.data
 }
 function adminView(stats){
- status.hidden=true;mount.innerHTML='<main class="admin-layout panel">'+logo+pageBar('admin',false)+'<p class="muted">أهلًا مستر عامر · نظرة عامة على المنصة</p><div class="tile-grid"><div class="panel"><h3>ملفات الطلاب</h3><div class="word">'+Number(stats.students)+'</div></div><div class="panel"><h3>مشتركو المنافسة</h3><div class="word">'+Number(stats.participants)+'</div></div><div class="panel"><h3>أسئلة الترتيب</h3><div class="word">'+Number(stats.questions)+'</div></div></div><p class="muted">54 وحدة للترم الأول · لا تُعرض أسماء أو عناوين بريد الطلاب. محتوى أصلي إضافي، وقيد المراجعة النهائية.</p> <div class="pair"><button class="secondary" id="voice-trial">جرّب صوت الرفاق</button><button class="secondary" id="admin-refresh">تحديث الإحصاءات</button><button class="secondary" id="logout-error">تسجيل الخروج</button></div><section class="community" id="manage"></section></main>';
+ status.hidden=true;mount.innerHTML='<main class="admin-layout panel">'+logo+pageBar('admin',false)+'<p class="muted">أهلًا مستر عامر · نظرة عامة على المنصة</p><div class="tile-grid"><div class="panel"><h3>ملفات الطلاب</h3><div class="word">'+Number(stats.students)+'</div></div><div class="panel"><h3>مشتركو المنافسة</h3><div class="word">'+Number(stats.participants)+'</div></div><div class="panel"><h3>أسئلة الترتيب</h3><div class="word">'+Number(stats.questions)+'</div></div></div><p class="muted">54 وحدة للترم الأول · لا تُعرض أسماء أو عناوين بريد الطلاب. محتوى أصلي إضافي، وقيد المراجعة النهائية.</p> <div class="pair"><button class="secondary" id="voice-trial">جرّب صوت الرفاق</button><button class="secondary" id="admin-refresh">تحديث الإحصاءات</button><button class="secondary" id="logout-error">تسجيل الخروج</button></div><section class="panel" id="admin-exams"></section><section class="community" id="manage"></section></main>';
+ adminExamForm(mount.querySelector('#admin-exams'),window.AMERGO_CLOUD.getToken);
  community(mount.querySelector('#manage'),'manage',rpc)
 }
 async function open(user){
@@ -64,7 +66,7 @@ async function open(user){
    return result.data?.revision??null;
   },onStatus:syncStatus});
   student=user.id;
-  window.AMERGO_CLOUD={rpc,initial:data.state,save:s=>{latest=s;remember(s,rev,true);return sync.save(s)},rank:async()=>{const r=await client.rpc('amergo_rank_summary');if(r.error)throw r.error;return r.data},setRank:async(enabled)=>{const r=await client.rpc('amergo_rank_preference',{enabled});if(r.error)throw r.error;return r.data},submitRank:async(qid,answer)=>{const r=await client.rpc('amergo_rank_answer',{qid,answer});if(r.error)throw r.error;return r.data},getToken:async()=>{const r=await client.auth.getSession();return r.data.session?.access_token??null},logout:async()=>{
+  window.AMERGO_CLOUD={userId:user.id,rpc,initial:data.state,save:s=>{latest=s;remember(s,rev,true);return sync.save(s)},rank:async()=>{const r=await client.rpc('amergo_rank_summary');if(r.error)throw r.error;return r.data},setRank:async(enabled)=>{const r=await client.rpc('amergo_rank_preference',{enabled});if(r.error)throw r.error;return r.data},submitRank:async(qid,answer)=>{const r=await client.rpc('amergo_rank_answer',{qid,answer});if(r.error)throw r.error;return r.data},getToken:async()=>{const r=await client.auth.getSession();return r.data.session?.access_token??null},logout:async()=>{
    if(!await sync.flush()){alert('لم يتم حفظ التغييرات. حاول المزامنة قبل الخروج.');return}
    const {error}=await client.auth.signOut();if(!error)location.reload();else alert('تعذر تسجيل الخروج.');
   }};

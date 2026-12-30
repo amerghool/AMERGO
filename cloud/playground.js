@@ -46,7 +46,7 @@ export function playground(node,grade,prefs,faces){
   source.classList.add(ok?'hit':'oops')
   node.querySelector('[role=status]').textContent=ok?'عاش!':'جرّب تاني'
   if(prefs.sound)effect(ok?'correct':'wrong')
-  if(prefs.coachVoice!==false)playSystemVoice(castLine(guides[g],ok?(index+1===deck.length?'done':'correct'):'wrong'),'ar',{volume:prefs.voiceVolume??.85})
+  if(prefs.coachVoice!==false)playSystemVoice(castLine(guides[g],ok?(index+1===deck.length?'done':'correct'):'wrong'),'ar',{pal:guides[g],volume:prefs.voiceVolume??.85})
   setTimeout(()=>{
    if(!node.isConnected||!source.isConnected)return
    if(ok){if(g===4)solved.push(steps[picked[0]].i);index++;makeGrid()}

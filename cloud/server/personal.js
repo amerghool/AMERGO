@@ -1,0 +1,1 @@
+export const personal = /(?:[\w.+-]+@[\w.-]+\.[a-z]{2,}|https?:\/\/|www\.|(?:\+?[0-9٠-٩۰-۹][\s().-]*){7,}|(?:كلمة المرور|الباسوورد|password|my address|عنواني|رقم تليفوني|رقم هاتفي|my phone number|my full name|my name is|اسمي بالكامل|اسمي الحقيقي)\s*(?:is|هو|هي|:|=)?\s*\S+)/iu;

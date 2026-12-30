@@ -1,12 +1,4 @@
-// Lesson-organised content layer, expandable lesson by lesson.
-// Coverage is aligned with El-Moasser (المعاصر) unit/lesson topics,
-// vocabulary, and question level for Egyptian primary and preparatory
-// English, written originally for AMERGO — not copied from the book.
-// Each lesson gets: its share of the unit's words and verbs (with Arabic
-// meanings, examples, and verb conjugations), the unit grammar focus
-// with a simple Arabic explanation, and a large solvable exercise pool
-// (meaning, reverse, typing recall, completion, sentence ordering,
-// listening, verb forms, and grammar) with immediate correction.
+// Original supplementary practice distributed across term-one lesson headings; exact lesson coverage requires teacher review.
 import { lessons } from './lessons.js';
 import { scopeBank } from './practice.js';
 import { verbForms } from './verb-forms.js';

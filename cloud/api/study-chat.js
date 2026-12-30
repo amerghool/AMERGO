@@ -6,7 +6,7 @@ import {issue,valid} from '../server/retry.js'
 import {createClient} from '@supabase/supabase-js';
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from '../config.js';
 const json=(status,data)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
-const personal=/(?:[\w.+-]+@[\w.-]+\.[a-z]{2,}|https?:\/\/|www\.|(?:\+?[0-9٠-٩۰-۹][\s().-]*){7,}|(?:كلمة المرور|الباسوورد|password|my address|عنواني|رقم تليفوني|رقم هاتفي|my phone number|my full name|my name is|اسمي بالكامل|اسمي الحقيقي)\s*(?:is|هو|هي|:|=)?\s*\S+)/iu;
+import {personal} from '../server/personal.js';
 export function studyInput(body){
  if(!body||body.consent!==true||!Number.isInteger(body.grade)||body.grade<1||body.grade>9||!Array.isArray(body.messages)||body.messages.length<1||body.messages.length>8)return null;
  const messages=body.messages.map(m=>({role:m?.role,content:typeof m?.content==='string'?m.content.trim():''}));

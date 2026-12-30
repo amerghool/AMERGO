@@ -1,3 +1,4 @@
+import {personal} from './personal.js';
 import {createClient} from '@supabase/supabase-js';
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from '../config.js';
 
@@ -16,11 +17,12 @@ export function gradeInput(body){
  const promptEn=body.promptEn==null?'':text(body.promptEn,400);
  const expectedAr=body.expectedAr==null?'':text(body.expectedAr,400);
  const maxMarks=Number(body.maxMarks);
- if(!questionAr||!studentAnswer||promptEn===null||expectedAr===null||!(maxMarks>=1&&maxMarks<=20))return null;
+ if(!questionAr||!studentAnswer||promptEn===null||expectedAr===null||!Number.isFinite(maxMarks)||!(maxMarks>=1&&maxMarks<=20)||personal.test(studentAnswer))return null;
  return {grade:body.grade,questionAr,promptEn,expectedAr,studentAnswer,maxMarks};
 }
 
-export async function handler(request,{env=process.env,fetcher=fetch,clientFactory=createClient}={}){
+export async function handler(request,{env=process.env,fetcher=fetch,clientFactory=createClient,internal=false}={}){
+ if(!internal)return json(403,{ok:false,error:'التصحيح من خلال الاختبار فقط.'});
  if(request.method!=='POST')return json(405,{ok:false,error:'طلب غير مدعوم.'});
  const token=request.headers.get('authorization')?.match(/^Bearer ([^\s]+)$/i)?.[1];
  if(!token)return json(401,{ok:false,error:'سجل الدخول أولًا.'});
@@ -49,7 +51,7 @@ export async function handler(request,{env=process.env,fetcher=fetch,clientFacto
   if(!upstream.ok)return json(upstream.status===429?429:502,{ok:false,error:'تصحيح الذكاء الاصطناعي غير متاح مؤقتًا.'});
   const d=await upstream.json();
   let parsed;try{parsed=JSON.parse(d.choices?.[0]?.message?.content||'')}catch{parsed=null}
-  if(!parsed||typeof parsed.score!=='number'||typeof parsed.feedbackAr!=='string'||!parsed.feedbackAr.trim())
+  if(!parsed||!Number.isFinite(parsed.score)||typeof parsed.feedbackAr!=='string'||!parsed.feedbackAr.trim())
    return json(502,{ok:false,error:'لم يصل تصحيح واضح.'});
   const score=Math.max(0,Math.min(input.maxMarks,Math.round(parsed.score*2)/2));
   return json(200,{ok:true,score,maxMarks:input.maxMarks,

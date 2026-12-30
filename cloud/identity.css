@@ -666,3 +666,14 @@ html body #app .grammar-sheet p:last-child {margin-bottom:0}
 
 html body #app .map-rail .waypoint {flex-basis:clamp(92px,13.5dvh,112px)}
 html body #app .map-pager {padding:2px 0 10px}
+
+/* Compact, accessible exam controls without fixed-width overflow. */
+.exam-page progress {width:100%;accent-color:var(--app-link)}
+.exam-page .word {font-size:clamp(20px,5vw,28px);overflow-wrap:anywhere}
+.exam-page :is(textarea,input:not([type=checkbox])) {display:block;width:100%;min-width:0;max-width:100%;padding:12px;box-sizing:border-box;border:1px solid var(--app-edge);border-radius:12px;background:var(--app-card);color:var(--app-ink);font:inherit}
+.exam-page textarea {resize:vertical;min-height:110px}
+.exam-page .panel {min-width:0;overflow-wrap:anywhere}
+.exam-page .pair {display:flex;flex-wrap:wrap;gap:8px}
+.exam-page .pair>button {flex:1;min-width:105px}
+#admin-exams .form {max-width:100%}
+#admin-exams :is(input,select) {max-width:100%;min-width:0}
