@@ -1,6 +1,6 @@
 export const GRADES=['الأول الابتدائي','الثاني الابتدائي','الثالث الابتدائي','الرابع الابتدائي','الخامس الابتدائي','السادس الابتدائي','الأول الإعدادي','الثاني الإعدادي','الثالث الإعدادي'];
 export const tier=g=>g<=3?'little':g<=6?'junior':'advanced';
-export const normalize=s=>String(s??'').trim().toLowerCase().replace(/\s+/g,' ');
+export const normalize=s=>String(s??'').trim().toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').replace(/[.?!]+$/,'');
 export const correct=(q,a)=>(Array.isArray(q.answer)?q.answer:[q.answer]).some(v=>normalize(v)===normalize(a));
 export function mastery(attempts,track,total){let a=attempts.filter(x=>x.track===track);if(!a.length)return 0;let latest=new Map();for(let x of a)latest.set(x.id,x.ok);return Math.min(100,Math.round(100*[...latest.values()].filter(Boolean).length/Math.max(total||latest.size,1)))}
 export function applyAttempt(state,question,ok,now=Date.now()){

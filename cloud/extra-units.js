@@ -1,24 +1,55 @@
 // Original supplementary drills, not copied Ministry exercises.
 // Each row: vocabulary, verbs, and three context-based grammar questions.
+// Correction explanation: name the rule behind the answer, then show
+// the completed sentence. Never just repeat the answer.
+function explain(word,answer){
+ const done=word.replace('___',answer);
+ const w=word.toLowerCase(),a=String(answer).toLowerCase();
+ let rule='';
+ if(/\bdoes not\b/.test(a))rule='مع he/she/it في النفي نستخدم does not وبعدها الفعل الأساسي.';
+ else if(/\bdid not\b/.test(a))rule='نفي الماضي: did not وبعدها الفعل الأساسي.';
+ else if(/\bmust not\b/.test(a))rule='must not للمنع ويليها الفعل الأساسي.';
+ else if(/\bshould not\b/.test(a))rule='should not للنصيحة بعدم الفعل ويليها الفعل الأساسي.';
+ else if(/\bwill\b/.test(a))rule='will + فعل أساسي للمستقبل.';
+ else if(/\bwould\b/.test(a))rule='في الشرط الثاني أو الكلام المنقول نستخدم would + فعل أساسي.';
+ else if(/\b(am|is|are) \w+ing\b/.test(a))rule='المضارع المستمر: am/is/are + فعل + ing لحدث يحدث الآن.';
+ else if(/\b(was|were) \w+ing\b/.test(a))rule='الماضي المستمر: was/were + فعل + ing.';
+ else if(/\b(is|are|was|were) \w+(ed|en)\b/.test(a))rule='المبني للمجهول: verb to be + التصريف الثالث.';
+ else if(a==='am')rule='مع I نستخدم am.';
+ else if(a==='is')rule='مع المفرد نستخدم is.';
+ else if(a==='are')rule='مع الجمع أو you نستخدم are.';
+ else if(['my','your','his','her','our','their','its'].includes(a))rule='قبل الاسم نستخدم صفة الملكية '+answer+'.';
+ else if(a==='a')rule='قبل صوت ساكن نستخدم a.';
+ else if(a==='an')rule='قبل صوت متحرك نستخدم an.';
+ else if(/than/.test(w))rule='المقارنة بين اثنين: صفة + er + than.';
+ else if(/\bthe ___/.test(w)&&/(est|most)/.test(a))rule='المقارنة مع الكل: the + صفة + est.';
+ else if(/yesterday|last |ago/.test(w))rule='كلمة تدل على الماضي، فنستخدم التصريف الثاني للفعل.';
+ else if(/___/.test(word)&&word.trim().startsWith('___')&&/^[A-Z]/.test(answer)&&!['This','That','Who','What','How','First','Next','Although','Identify','Raise','Do'].includes(answer))rule='الأمر يبدأ بالفعل الأساسي.';
+ else if(/\b(can|could|should|must|will) ___/.test(w))rule='بعد can/should/must/will يأتي الفعل الأساسي بدون إضافات.';
+ else if(/\bto ___/.test(w))rule='بعد to يأتي الفعل الأساسي.';
+ else if(/(every day|every morning|every week|on fridays|usually)/.test(w))rule='عادة متكررة بالمضارع البسيط، ونضيف s مع المفرد.';
+ else if(/\bthere ___/.test(w))rule='there is للمفرد وthere are للجمع.';
+ return (rule?rule+' ':'')+'الجملة الصحيحة: '+done;
+}
 const row=(words,verbs,grammar)=>({
  words:words.split('|').map(x=>x.split('~')),
  verbs:verbs.split('|').map(x=>x.split('~')),
- grammar:grammar.map(([word,answer,...wrong])=>[word,answer,[answer,...wrong],'الإجابة المناسبة: '+answer])
+ grammar:grammar.map(([word,answer,...wrong])=>[word,answer,[answer,...wrong],explain(word,answer)])
 });
 export const extraPacks=[
  // Grade 1
  [
  row('red~أحمر|circle~دائرة|green~أخضر','draw~يرسم|color~يلوّن|count~يعدّ',[['It ___ red.','is','am','are'],['This is ___ circle.','a','an','two'],['Two ___.','circles','circle','red']]),
  row('mother~أم|father~أب|sister~أخت','love~يحب|hug~يعانق|help~يساعد',[['This is ___ mother.','my','I','me'],['I ___ my family.','love','loves','loving'],['He ___ my brother.','is','am','are']]),
- row('eye~عين|ear~أذن|hand~يد','see~يرى|hear~يسمع|touch~يلمس',[['I see with my ___.','eyes','ears','hands'],['I ___ two hands.','have','has','am'],['I hear with my ___.','ears','eyes','feet']]),
- row('cow~بقرة|duck~بطة|goat~ماعز','feed~يطعم|run~يجري|swim~يسبح',[['A duck can ___.','swim','swims','swimming'],['I see ___ cow.','a','an','two'],['Two ___.','goats','goat','a goat']]),
- row('cat~قطة|bird~طائر|rabbit~أرنب','jump~يقفز|fly~يطير|eat~يأكل',[['A bird can ___.','fly','flies','flying'],['It ___ a rabbit.','is','am','are'],['I ___ a cat.','see','sees','seeing']])
+ row('eye~عين|ear~أذن|hand~يد','see~يرى|hear~يسمع|touch~يلمس',[['I can ___ with my eyes.','see','sees','seeing'],['I ___ two hands.','have','has','am'],['She ___ two hands.','has','have','am']]),
+ row('cow~بقرة|duck~بطة|goat~ماعز','feed~يطعم|run~يجري|swim~يسبح',[['The duck ___ in the pond.','swims','swim','swimming'],['Cows ___ grass.','eat','eats','eating'],['The goat ___ grass every day.','eats','eat','eating']]),
+ row('cat~قطة|bird~طائر|rabbit~أرنب','jump~يقفز|fly~يطير|eat~يأكل',[['A bird can ___.','fly','flies','flying'],['A fish cannot ___.','fly','flies','flying'],['A cat can ___.','jump','jumps','jumping']])
  ],
  // Grade 2
  [
- row('square~مربع|yellow~أصفر|triangle~مثلث','count~يعدّ|draw~يرسم|choose~يختار',[['How many ___?','pencils','pencil','a pencil'],['This is ___ yellow square.','a','an','two'],['What ___ is this?','color','many','are']]),
+ row('square~مربع|yellow~أصفر|triangle~مثلث','count~يعدّ|draw~يرسم|choose~يختار',[['How many ___?','pencils','pencil','a pencil'],['This is ___ yellow square.','a','an','two'],['There are two ___.','pencils','pencil','a pencil']]),
  row('book~كتاب|classroom~فصل دراسي|board~سبورة','read~يقرأ|write~يكتب|raise~يرفع',[['___ your hand, please.','Raise','Raises','Raising'],['I ___ a book.','read','reads','reading'],['Please ___ the board.','clean','cleans','cleaning']]),
- row('grandmother~جدة|brother~أخ|sister~أخت','help~يساعد|visit~يزور|play~يلعب',[['This is ___ sister.','my','I','me'],['___ is this? — My father.','Who','Where','How many'],['This is ___ brother, Ali. (possessive of you)','your','you','I']]),
+ row('grandmother~جدة|brother~أخ|sister~أخت','help~يساعد|visit~يزور|play~يلعب',[['I get up ___ seven every day.','at','in','on'],['She ___ breakfast at home.','eats','eat','eating'],['We ___ to school in the morning.','go','goes','going']]),
  row('lamp~مصباح|plate~طبق|table~طاولة','cook~يطهو|clean~ينظف|brush~يفرش',[['The cup is ___ the table.','on','at','to'],['I ___ my mother.','help','helps','helping'],['The lamp ___ on the desk.','is','are','am']]),
  row('kitchen~مطبخ|bedroom~غرفة نوم|balcony~شرفة','sleep~ينام|wash~يغسل|eat~يأكل',[['There ___ a bed in my room.','is','are','am'],['There ___ two rooms.','are','is','am'],['There is ___ kitchen.','a','an','two']])
  ],
@@ -36,7 +67,7 @@ export const extraPacks=[
  row('forest~غابة|leopard~نمر|endangered~مهدد بالانقراض','hunt~يصطاد|protect~يحمي|pretend~يتظاهر',[['A giraffe is ___ than a goat.','taller','tall','tallest'],['A cheetah is ___ than a turtle.','faster','fast','fastest'],['This elephant is ___ than that zebra.','heavier','heavy','heaviest']]),
  row('pyramid~هرم|oasis~واحة|tourist~سائح','explore~يستكشف|borrow~يستعير|visit~يزور',[['The museum is ___ the bank and the park.','between','on','under'],['The map is ___ my bag.','in','at','to'],['The poster is ___ the wall.','on','in','between']]),
  row('firefighter~رجل إطفاء|engineer~مهندس|carpenter~نجار','repair~يصلح|design~يصمم|rescue~ينقذ',[['This is the ___ building in town.','tallest','taller','tall'],['Of all the tools, this is the ___.','heaviest','heavier','heavy'],['She is the ___ runner in the team.','fastest','faster','fast']]),
- row('medal~ميدالية|competition~مسابقة|closet~خزانة','apologize~يعتذر|announce~يعلن|notice~يلاحظ',[['A story’s main person is its ___.','character','setting','title'],['The place and time form the ___.','setting','character','dialogue'],['To show the last event, use ___.','finally','first','before everything']])
+ row('medal~ميدالية|competition~مسابقة|closet~خزانة','apologize~يعتذر|announce~يعلن|notice~يلاحظ',[['Share your toys ___ your friend.','with','to with','by'],['Be kind ___ everyone.','to','with to','for to'],['Kind words ___ people happy.','make','makes','making']])
  ],
  // Grade 5
  [

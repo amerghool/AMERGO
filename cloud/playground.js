@@ -12,7 +12,7 @@ export function playground(node,grade,prefs,faces){
  const title=()=>'<header>'+button('menu',0,'رجوع')+'<b>'+games[g]+'</b><span>'+index+' / '+deck.length+'</span></header>'
  function menu(){
   stopSystemVoice();busy=false
-  node.innerHTML='<div class="pair"><button data-chess="yes">شطرنج أميرجو</button><button data-nav="arena">العب مع صاحبك</button></div><label>الترم الأول · <select>'+[1,2,3,4,5,6].map(i=>'<option value="'+i+'" '+(unit===i?'selected':'')+'>الوحدة '+i+'</option>').join('')+'</select></label>'+games.map((t,i)=>button('game',i,faces(guides[i])+t+' <b>‹</b>')).join('')
+  node.innerHTML='<div class="pair"><button data-chess="yes">شطرنج أميرجو</button><button data-nav="arena">العب مع صاحبك</button></div><button data-games="1">ألعاب أميرجو · وصّلها، حروف مبعثرة، برج القواعد</button><button data-maze="1" data-unit="'+unit+'">تحدي المتاهة</button><label>الترم الأول · <select>'+[1,2,3,4,5,6].map(i=>'<option value="'+i+'" '+(unit===i?'selected':'')+'>الوحدة '+i+'</option>').join('')+'</select></label>'+games.map((t,i)=>button('game',i,faces(guides[i])+t+' <b>‹</b>')).join('')
   node.querySelector('select').onchange=e=>unit=+e.target.value
  }
  function begin(){
@@ -46,7 +46,7 @@ export function playground(node,grade,prefs,faces){
   source.classList.add(ok?'hit':'oops')
   node.querySelector('[role=status]').textContent=ok?'عاش!':'جرّب تاني'
   if(prefs.sound)effect(ok?'correct':'wrong')
-  if(prefs.coachVoice!==false)playSystemVoice(castLine(guides[g],ok?(index+1===deck.length?'done':'correct'):'wrong'),'ar',{pal:guides[g],volume:prefs.voiceVolume??.85})
+  if(prefs.coachVoice!==false)playSystemVoice(castLine(guides[g],ok?(index+1===deck.length?'done':'correct'):'wrong'),'ar',{volume:prefs.voiceVolume??.85})
   setTimeout(()=>{
    if(!node.isConnected||!source.isConnected)return
    if(ok){if(g===4)solved.push(steps[picked[0]].i);index++;makeGrid()}

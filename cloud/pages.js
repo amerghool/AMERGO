@@ -17,7 +17,7 @@ export function openPage(node,slug,title){
  document.title=title+' · amergo'
  node.setAttribute('open','')
  const state={...window.history.state,feature:slug}
- window.history.pushState(state,'','#/'+slug)
+ try{window.history.pushState(state,'','#/'+slug)}catch{}
  let exit=null
  function finish(){
   if(!node.open)return
@@ -38,8 +38,8 @@ export function openPage(node,slug,title){
  node.close=after=>{
   if(!node.open)return
   if(typeof after==='function')exit=after
-  if(window.history.state?.feature===slug)window.history.back()
-  else finish()
+  try{if(window.history.state?.feature===slug){window.history.back();return}}catch{}
+  finish()
  }
  active=node
  shell.querySelector('button').onclick=()=>node.close()

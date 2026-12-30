@@ -35,12 +35,12 @@ html body #app .top .crumb {display:none}
 html body #app .main>.inside {flex:1;min-height:0;padding:24px 0 28px;overflow:auto;scrollbar-width:none;overscroll-behavior-y:contain;display:block}
 html body #app .main>.inside.map-frame {display:flex;flex-direction:column;padding:20px 0 0;overflow:auto}
 html body #app .inside>.page-bar,html body main.feature-page>.page-bar {
-  display:flex;align-items:center;gap:8px;min-height:44px;width:100%;max-width:var(--rail);
-  margin:0 auto 20px;padding:0;border:0;background:transparent;box-shadow:none;
+  display:flex;align-items:center;gap:10px;min-height:44px;width:100%;max-width:var(--rail);
+  margin:0 auto 24px;padding:0;border:0;background:transparent;box-shadow:none;
 }
-html body #app .inside>.page-bar h1,html body main.feature-page>.page-bar h1 {font-size:clamp(20px,4.8vw,25px);line-height:1.45;font-weight:800;color:var(--app-ink);margin:0;flex:1;min-width:0}
+html body #app .inside>.page-bar h1,html body main.feature-page>.page-bar h1 {font-size:clamp(20px,4.5vw,26px);line-height:1.55;font-weight:800;color:var(--app-ink);margin:0;flex:1;min-width:0}
 html body #app .page-bar .dock-mark,html body main.feature-page .page-bar .dock-mark {width:24px;height:24px;padding:0;color:var(--app-link);background:transparent;flex:none}
-html body #app .page-bar .page-back,html body main.feature-page .page-bar .page-back {margin-inline-start:auto;padding:6px 0 6px 4px;background:transparent;color:var(--app-link);box-shadow:none;border:0;min-height:44px;white-space:nowrap;font-size:13px;font-weight:650}
+html body #app .page-bar .page-back,html body main.feature-page .page-bar .page-back {margin-inline-start:auto;padding:6px 0 6px 4px;background:transparent;color:var(--app-link);box-shadow:none;border:0;min-height:44px;white-space:nowrap;font-size:13px}
 html body #app .inside > :is(.page-note,.privacy-link) {width:100%;max-width:var(--rail);margin:0 0 16px;text-align:start;overflow-wrap:anywhere}
 html body #app .inside :is(.stack,.growth,.training-list,.profile-overview,.go-world,.storybook,.community,.den,.playfield),html body #app .inside>.page-bar+section {
   width:100%;max-width:var(--rail);min-width:0;margin-inline:auto;box-sizing:border-box;
@@ -253,7 +253,7 @@ html body #app .screen .go-result .go-confetti i:nth-child(odd) {background:var(
 html body #app .screen .go-result .go-confetti i:nth-child(even) {background:var(--violet)}
 /* Games, stories, dictionary and community. */
 html body #app .inside .playfield:has([data-fun=game]) {grid-template-columns:repeat(2,minmax(0,1fr));padding:0;gap:12px}
-html body #app .playfield :is([data-chess],[data-nav]) {background:var(--app-tint);color:var(--app-ink);min-height:48px;border:0;box-shadow:none;border-radius:14px;font-weight:700}
+html body #app .playfield :is([data-chess],[data-nav],[data-games],[data-maze]) {background:var(--app-tint);color:var(--app-ink);min-height:48px;border:0;box-shadow:none;border-radius:14px;font-weight:700}
 html body #app .playfield>button[data-fun=game] {display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:126px;padding:12px 8px;background:var(--app-tint);color:var(--app-ink);border:0;box-shadow:none;border-radius:16px;font-size:14px}
 html body #app .playfield>button[data-fun=game] :is(img,.buddy) {width:82px;height:82px;object-fit:contain}
 html body #app .playfield>button[data-fun=game]:last-child:nth-of-type(odd) {grid-column:1/-1;width:100%;flex-direction:row;min-height:100px;justify-content:center}
@@ -308,8 +308,10 @@ html body #app .admin-layout>.muted {background:var(--app-tint);color:var(--app-
 html body #app .admin-layout .tile-grid {margin:0}
 html body #app .admin-layout .tile-grid>.panel {border-top:0}
 @media(max-width:760px) {
+  :root {--gutter:20px;--space:16px;--control:48px}
   html body #app .main>.top {min-height:54px;padding-block:8px}
   html body #app .main>.inside {padding:18px 0 24px}
+  html body #app .inside>.page-bar,html body main.feature-page>.page-bar {margin-bottom:18px}
   html body #app .main>.inside.map-frame {padding-top:16px}
   html body #app .inside .mentor-plan,html body #app .inside .growth .progress-banner {padding:14px;gap:12px}
   html body #app .inside :is(.mentor-plan,.progress-banner) img {width:100px}
@@ -324,6 +326,7 @@ html body #app .admin-layout .tile-grid>.panel {border-top:0}
 @media(max-height:720px) {
   :root {--space:12px}
   html body #app .main>.inside {padding-block:12px 16px}
+  html body #app .inside>.page-bar,html body main.feature-page>.page-bar {margin-bottom:12px}
   html body #app .exercise-body .choices {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   html body #app .exercise-body .choices .choice {min-height:50px;font-size:14px;padding:10px}
   html body #app .exercise-body .lesson-lead {gap:10px}
@@ -334,6 +337,7 @@ html body #app .admin-layout .tile-grid>.panel {border-top:0}
   html body #app .playfield>button[data-fun=game] :is(img,.buddy) {width:64px;height:64px}
 }
 @media(max-width:365px) {
+  :root {--gutter:16px}
   html body #app .map-rail .waypoint {grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);gap:8px}
   html body #app .map-rail .waypoint .way-face {width:56px;height:56px}
   html body #app .inside .practice-picks button {flex-wrap:wrap}
@@ -478,7 +482,10 @@ html body #app .community-privacy {display:none}
 /* Calm surfaces: one bounded column, consistent rhythm, no accidental nested rails.
    Let unusually long or enlarged content scroll instead of cropping controls. */
 html body #app .main>.inside,html body main.feature-page {min-width:0;max-width:min(100%,var(--rail));overflow-wrap:anywhere}
+html body #app .inside>.page-bar,html body main.feature-page>.page-bar {gap:8px;margin-bottom:20px}
+html body #app .inside>.page-bar h1,html body main.feature-page>.page-bar h1 {font-size:clamp(20px,4.8vw,25px);line-height:1.45}
 html body #app .inside>.page-bar .dock-mark,html body main.feature-page>.page-bar .dock-mark {color:var(--app-secondary);width:21px;height:21px}
+html body #app .page-bar .page-back,html body main.feature-page .page-bar .page-back {font-weight:650}
 html body #app .inside :is(.community,.profile-overview,.training-list,.growth,.go-world,.storybook,.playfield) {max-width:100%}
 html body #app .inside :is(.community,.profile-overview,.training-list,.growth,.go-world,.storybook,.playfield) :is(h1,h2,h3,p,button,a,span,small) {min-width:0;overflow-wrap:anywhere}
 html body #app .inside .training-list .unit-sheet[open] {border:0;box-shadow:none;padding:0}
@@ -562,11 +569,6 @@ html body main.feature-page .dictionary-meaning {margin:4px 0}
   html body.page-chapter #app .inside .island .chapters button {min-height:46px;padding:6px 0}
   html body #app .inside .chapter-source {font-size:11px}
 }
-@media(max-width:365px) {
-  :root {--gutter:16px}
-  html body #app .shell .mobile-nav a .dock-mark {padding-inline:7px}
-  html body #app .shell .mobile-nav a span {white-space:normal;text-align:center;overflow-wrap:anywhere}
-}
 /* The arcade has one page title and a compact, optional voice sampler. */
 html body main.feature-page .arcade .arc-head {position:static;min-height:44px;padding:0;gap:8px;background:none;border-radius:0;margin:0;justify-content:flex-end}
 html body main.feature-page .arcade .arc-head button {min-height:44px;min-width:100px}
@@ -585,3 +587,82 @@ html body main.feature-page .arcade .arc-voices[open] summary:after {transform:r
  html body main.feature-page .chess-room .rival {margin:6px 0;padding:5px 10px}
  html body main.feature-page .chess-room .rival img {width:50px;height:50px}
 }
+
+/* Simple direct sections + training search (same identity tokens) */
+html body #app .launches {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+html body #app .launches button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:64px;padding:10px 4px;border:0;border-radius:16px;background:var(--app-tint);color:var(--app-ink);font-weight:700;font-size:14px;cursor:pointer}
+html body #app .training-search {display:grid;gap:6px;font-weight:700}
+html body #app .training-search input {min-height:48px;padding:10px 14px;border:1px solid var(--app-edge);border-radius:14px;background:var(--app-card);color:var(--app-ink);font-size:16px;width:100%;box-sizing:border-box}
+html body #app .training-row {padding:10px 0;border-bottom:1px solid var(--app-edge)}
+html body #app .training-row .primary {min-height:48px;padding-inline:22px}
+
+/* Calm, balanced layout (2026-12-30): same AMERGO identity, colours
+   and logo; quieter spacing, type, shadows and bottom tabs. One main
+   element per screen, consistent 16px rhythm, light unified edges. */
+:root {--space:16px;--curve:16px;--control:48px}
+html body #app .main>.top {min-height:56px;padding-block:10px}
+html body #app .top .brand {font-size:21px}
+html body #app .top .brand img {width:25px;height:25px}
+html body #app .top .stat {font-size:13px;font-weight:700;color:var(--app-secondary)}
+html body #app .top .stat svg {width:17px;height:17px}
+html body #app .inside>.page-bar h1,html body main.feature-page>.page-bar h1 {font-size:clamp(20px,4.5vw,24px);font-weight:800;line-height:1.45}
+html body #app .inside .learn-map {gap:14px}
+html body #app .inside .map-heading h1 {font-size:clamp(21px,5vw,25px);font-weight:800;line-height:1.35;margin:2px 0}
+html body #app .inside .map-heading small {font-size:12.5px;font-weight:700;color:var(--app-secondary)}
+html body #app .shortcuts>summary {min-height:44px;padding:8px 14px;border:1px solid var(--app-edge);border-radius:12px;background:var(--app-card);color:var(--app-ink);font-size:13.5px;font-weight:700;box-shadow:none}
+html body #app .unit-pills {gap:4px;padding:4px;border-radius:14px;background:var(--app-tint)}
+html body #app .unit-pills button {height:42px;border-radius:11px;font-size:15px;font-weight:700;box-shadow:none}
+html body #app .inside .unit-blue {min-height:66px;padding:13px 16px;border-radius:16px;background:var(--app-tint);box-shadow:none}
+html body #app .inside .unit-blue h2 {font-size:17px;font-weight:800;line-height:1.35}
+html body #app .inside .unit-blue small {font-size:12.5px;font-weight:700;color:var(--app-secondary)}
+html body #app .inside .unit-blue button {min-height:44px;padding:8px 16px;border-radius:12px;font-size:13.5px;font-weight:800;box-shadow:none}
+html body #app .map-rail .waypoint {flex:0 0 clamp(104px,16dvh,136px)}
+html body #app .map-rail .waypoint .way-face {width:60px;height:60px;box-shadow:0 2px var(--app-edge);border:2px solid var(--app-card)}
+html body #app .map-rail .waypoint.highlight .way-face {box-shadow:0 3px #3925ac,0 0 0 4px #efecff}
+html body #app .map-rail .waypoint .way-label {font-size:14.5px;line-height:1.4}
+html body #app .map-rail .waypoint .way-label strong {font-weight:800}
+html body #app .map-rail .waypoint .trail-pal {width:min(26%,132px)}
+html body #app .next-flag {font-size:12px;font-weight:800;border:1px solid var(--app-edge);box-shadow:none}
+html body #app :is(.primary,.secondary),html body main.feature-page :is(.primary,.secondary) {min-height:48px;border-radius:14px;font-weight:750;box-shadow:none}
+html body #app .inside :is(.panel,.unit-sheet,.island) {border-radius:16px;box-shadow:none}
+html body.page-chapter #app .inside .island header {padding:15px 18px;border-radius:16px}
+html body.page-chapter #app .inside .island header h2 {font-size:20px;line-height:1.35}
+html body.page-chapter #app .inside .island .chapters {gap:9px;padding:4px 0 6px}
+html body.page-chapter #app .inside .chapters button {min-height:62px;padding:9px 14px;border:1px solid var(--app-edge);border-radius:14px;background:var(--app-card);box-shadow:none}
+html body.page-chapter #app .inside .chapters button:disabled {color:var(--app-secondary);background:var(--app-tint)}
+html body #app .inside .chapter-count {font-size:13px;font-weight:700;padding:5px 14px;border-radius:999px}
+html body #app .no-grammar {margin:0;padding:14px 4px;text-align:center;color:var(--app-secondary);font-weight:700;font-size:15px}
+html body #app .exercise-body .choice {min-height:52px;border:1px solid var(--app-edge);border-radius:14px;box-shadow:none;font-size:16px}
+html body #app .exercise-body .choice.sel {border-color:var(--app-link);background:#efecff;box-shadow:none}
+html body #app .exercise-body .feedback {border-radius:14px;box-shadow:none}
+html body #app .shell .mobile-nav {min-height:64px;padding:6px 10px max(6px,env(safe-area-inset-bottom));border-top:1px solid var(--app-edge);box-shadow:none;gap:2px}
+html body #app .shell .mobile-nav a {font-size:11px;font-weight:700;gap:2px;min-height:52px}
+html body #app .shell .mobile-nav a .dock-mark {width:23px;height:23px;padding:4px 11px;border-radius:14px}
+html body #app .shell .mobile-nav a.active {color:var(--app-ink);background:transparent}
+@media(max-width:760px) {
+  :root {--gutter:20px;--space:14px}
+  html body #app .main>.inside {padding:16px 0 20px}
+  html body #app .main>.inside.map-frame {padding-top:14px}
+  html body #app .inside .learn-map {gap:12px}
+  html body #app .map-rail .waypoint {grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);gap:8px}
+  html body #app .map-rail .waypoint .way-face {width:56px;height:56px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  body:not(.reduce) #app .waypoint:hover .way-face {transform:translateX(24px)}
+  body:not(.reduce) #app .waypoint:nth-of-type(even):hover .way-face {transform:translateX(-24px)}
+}
+
+/* Review fixes: limited lesson path with pager (no inner scroll),
+   lesson grammar shown open, calm consistent controls. */
+html body #app .inside.map-frame .map-rail {flex:none;overflow:visible;min-height:0;padding-bottom:2px}
+html body #app .map-pager {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 14px}
+html body #app .map-pager button {min-height:44px;padding:8px 14px;border:1px solid var(--app-edge);border-radius:12px;background:var(--app-card);color:var(--app-ink);font-size:13.5px;font-weight:750;box-shadow:none}
+html body #app .map-pager button:disabled {color:var(--app-secondary);background:var(--app-tint)}
+html body #app .map-pager span {font-size:13px;font-weight:700;color:var(--app-secondary);text-align:center}
+html body #app .grammar-sheet {padding:14px 16px}
+html body #app .grammar-sheet h3 {margin:0 0 8px;font-size:15px;font-weight:800;color:var(--app-ink)}
+html body #app .grammar-sheet p {margin:0 0 8px;line-height:1.75;color:var(--app-ink)}
+html body #app .grammar-sheet p:last-child {margin-bottom:0}
+
+html body #app .map-rail .waypoint {flex-basis:clamp(92px,13.5dvh,112px)}
+html body #app .map-pager {padding:2px 0 10px}
