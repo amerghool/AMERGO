@@ -815,3 +815,19 @@ html body main.feature-page[data-feature=arcade] .arcade button.picked{backgroun
  html body #app .unit-pills{grid-template-columns:repeat(3,minmax(0,1fr))}
  html body #app .unit-mascot{display:none}
 }
+
+html body #app .learn-map .unit-blue{position:relative;isolation:isolate;overflow:hidden;flex-wrap:wrap;background:var(--brand-ink);color:white;border-radius:24px;padding:clamp(18px,4vw,32px)}
+.learn-map .unit-blue::before{content:"";position:absolute;z-index:-1;inset:0;background:repeating-radial-gradient(ellipse at 0% 110%,transparent 0 22px,#c8f93a28 23px 24px,transparent 25px 40px);pointer-events:none}
+html body #app .learn-map .unit-blue :is(h2,small){color:white}
+.map-resume{font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 18px;background:var(--lime);color:var(--ink);cursor:pointer}
+html body #app .map-rail .waypoint.highlight{border-radius:18px;background:var(--wash);outline:1px solid var(--app-edge)}
+html body #app .learn-map .unit-blue .progress i{background:var(--lime)}
+@media(max-width:540px){.map-resume{flex-basis:100%}}
+
+.study-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-block:18px}
+.study-actions button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}
+html body #app .learn-map .map-rail{max-width:640px;margin-inline:auto;width:100%;box-sizing:border-box}
+html body #app .map-rail .waypoint:nth-of-type(even){width:91%;margin-inline-start:auto}
+.feature-page .live-study{max-width:700px;margin:16px auto;padding:clamp(12px,3vw,28px)}
+@media(min-width:1050px){html body #app .learn-map{display:grid;max-width:940px;grid-template-columns:minmax(0,1fr) 225px;align-items:start;gap:18px}
+.learn-map>:not(.study-actions){grid-column:1}.learn-map .study-actions{grid-column:2;grid-row:3 / span 2;position:sticky;top:16px;grid-template-columns:1fr;margin:0}}
