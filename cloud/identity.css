@@ -862,3 +862,21 @@ html body #app .inside .chapter-count .progress{min-width:48px;height:7px;backgr
 html.night body #app .exercise-body .inline-help{color:var(--app-ink)}
 html.night body #app .exercise-body .inline-help :is(summary,.plain){color:var(--app-link)}
 html.night body main.feature-page[data-feature] :is(.reading-dialog,.exam-page)>.panel{background:var(--app-card);color:var(--app-ink)}
+/* Arcade games do not share the maze's square 3D tiles. */
+html body main.feature-page[data-feature=arcade] .arcade .tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px auto 0;width:100%;max-width:100%;background:transparent;border:0;box-shadow:none;transform:none;overflow:visible}
+html body main.feature-page[data-feature=arcade] .arcade .tiles>button{width:auto;aspect-ratio:auto;min-height:48px;min-width:44px;max-width:100%;padding:10px 12px;border:1px solid var(--app-edge);border-radius:12px;box-shadow:none;color:var(--app-ink);background:var(--app-card);font:700 16px/1.45 'Amergo English','Amergo Arabic',sans-serif;white-space:normal}
+html body main.feature-page[data-feature=arcade] .arcade .tiles>button[data-act=letter]{flex:0 0 auto;min-width:44px}
+html body main.feature-page[data-feature=arcade] .arcade .tiles>button[data-act=option]{flex:1 1 42%;min-width:0;overflow-wrap:anywhere}
+html body main.feature-page[data-feature=arcade] .arcade .arc-guide{width:100%;margin:0;padding:14px;border-radius:16px;background:var(--wash)}
+html body main.feature-page[data-feature=arcade] .arcade .arc-guide :is(img,.buddy){width:76px;height:76px}
+html body main.feature-page[data-feature=arcade] .arcade .arc-built{color:var(--app-link)}
+html body main.feature-page[data-feature=arcade] .arcade button.picked{background:var(--violet);color:white;border-color:var(--violet)}
+html body #app .playfield[data-game] .scene{display:grid;grid-template-columns: minmax(56px,1fr) minmax(0,3fr) minmax(56px,1fr);gap:12px;align-items:center;justify-items:center}
+html body #app .playfield[data-game] .scene .actor,html body #app .playfield[data-game] .scene .props{position:static;inset:auto;min-width:0;max-width:100%;width:auto}
+html body #app .playfield[data-game] .scene strong{min-width:0;max-width:100%;overflow-wrap:anywhere;text-align:center}
+@media(max-width:760px){
+ html body #app .playfield[data-game] .scene{grid-template-columns:1fr 1fr;min-height:150px;gap:8px}
+ html body #app .playfield[data-game] .scene strong{grid-row:1;grid-column:1/-1;font-size:18px}
+ html body #app .playfield[data-game] .scene .actor{grid-row:2;grid-column:1}
+ html body #app .playfield[data-game] .scene .props{grid-row:2;grid-column:2}
+}
