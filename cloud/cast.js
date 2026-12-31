@@ -16,22 +16,14 @@ const pools=[
  [[1,2],[3,4,5,6,11],[7,8,9,10],[12,13],[2,10]]
 ]
 const last=new Map()
-const remaining=new Map()
 const castRole=i=>[0,0,5,3,3,5][i]??5
 export function castLine(i,event){
  i=castRole(i)
  if(event==='intro')return lines[i][1]
  const ids=pools[i][['start','correct','wrong','done','next'].indexOf(event)]
  const key=i+event
- let pool=remaining.get(key)
- if(!pool?.length){
-  pool=ids.filter(n=>n>1&&lines[i][n-1])
-  if(!pool.length)pool=[2]
-  remaining.set(key,pool)
- }
- const options=pool.length>1?pool.filter(n=>n!==last.get(key)):pool
+ const safe=ids.filter(n=>n>1&&lines[i][n-1]);const pool=safe.length?safe:[2];const options=pool.length>1?pool.filter(n=>n!==last.get(key)):pool
  const pick=options[Math.floor(Math.random()*options.length)]
- pool.splice(pool.indexOf(pick),1)
  last.set(key,pick)
  return lines[i][pick-1]
 }
