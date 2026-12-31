@@ -1,100 +1,113 @@
 import {openPage} from './pages.js'
 import {practiceBank} from './practice.js'
+import {unitsFor} from './units.js'
 import {shuffled,GRADES} from './engine.js'
 import {castLine} from './cast.js'
 import {playSystemVoice,stopSystemVoice} from './system-voice.js'
 import {effect} from './sfx.js'
-import sprites from './friends.js'
-import {pals} from './companion.js'
-const modes=['وصّلها','حروف مبعثرة','برج القواعد']
-const tips=['اختار كلمة وبعدين معناها','رتّب الحروف عشان تكوّن الكلمة','كمّل الجملة واطلع دور']
-const guides=[0,4,2]
-const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const face=i=>i<4?'<img class="buddy buddy-'+i+'" src="/people/'+['guide','focus','mark','sound'][i]+'.svg" alt="'+['عبد الله','عبد الله','عامر','أحمد'][i]+'">':'<img alt="" src="'+window.AMERGO_ASSETS[i===4?'gogo':'amero']+'">'
+import {dockIcon} from './nav-art.js'
+
+export const gameModes=[
+ {id:0,title:'وصّلها',tip:'اربط الكلمة بالمعنى الصحيح',icon:'match',guide:0},
+ {id:1,title:'حروف مبعثرة',tip:'رتّب حروف الكلمة',icon:'letters',guide:4},
+ {id:3,title:'بطاقات الذاكرة',tip:'اكتشف الأزواج المتطابقة',icon:'memory',guide:3}
+]
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 export function challenge(value){
- const m=/^([1-9])-([1-6])-([0-2])-([0-9]{1,9})$/.exec(value||'')
- return m&&m.slice(1).map(Number)
+ const modern=/^([1-9])-([12])-([0-6])-([013])-([0-9]{1,9})$/.exec(value||'')
+ if(modern){
+  const [g,t,u,m,s]=modern.slice(1).map(Number)
+  return (t===1?u>=1:u===0)?[g,u,m,s,t]:null
+ }
+ const legacy=/^([1-9])-([1-6])-([01])-([0-9]{1,9})$/.exec(value||'')
+ return legacy?legacy.slice(1).map(Number):null
 }
-export function cards(g,u,mode,seed){
- const bank=practiceBank(g,1,u,mode===2?'grammar':'words').filter(q=>q.type==='choice'&&q.level===0&&(mode===2||/^[a-z]+(?: [a-z]+)*$/i.test(q.word)))
+export function cards(g,u,mode,seed,term=1){
+ if(!gameModes.some(x=>x.id===mode)||!Number.isInteger(g)||g<1||g>9||![1,2].includes(term)||!Number.isInteger(u)||(term===1?u<1||u>6:u!==0))return []
+ const bank=practiceBank(g,term,u,'words').filter(q=>q.type==='choice'&&q.level===0&&/^[a-z]+(?: [a-z]+)*$/i.test(q.word))
  const picked=[]
  for(const q of shuffled(bank,seed)){
-  if(!picked.some(p=>p.word===q.word||mode===0&&p.answer===q.answer))picked.push(q)
+  if(!picked.some(p=>p.word===q.word||p.answer===q.answer))picked.push(q)
   if(picked.length===4)break
  }
  return picked
 }
-export function arcade(grade,unit,prefs={},shared=null){
+export function arcade(grade,unit,prefs={},shared=null,term=1,initialMode=null){
  const dlg=document.createElement('section')
  dlg.className='arcade';dlg.dir='rtl';dlg.setAttribute('aria-label','ألعاب أميرجو')
- dlg.style.setProperty('--friends','url('+sprites+')')
  document.body.append(dlg)
  let mode,seed,deck,order,selected=[],done=[],miss=0,index=0,note='',locked=false,timer,muted=prefs.coachVoice===false
- if(shared)[grade,unit,mode,seed]=shared
- if(!Number.isInteger(unit)||unit<1||unit>6)unit=1
- function close(){clearTimeout(timer);stopSystemVoice();dlg.remove();if(shared)location.replace(location.pathname)}
- dlg.onclose=close
- function voice(i,event){
-  if(!muted||event==='intro')playSystemVoice(castLine(i,event),'ar',{volume:prefs.voiceVolume??.85,pal:i})
+ if(shared)[grade,unit,mode,seed,term=1]=shared
+ const units=unitsFor(grade,term)
+ unit=units.some(u=>u.number===unit)?unit:units[0]?.number??0
+ const game=()=>gameModes.find(g=>g.id===mode)
+ dlg.onclose=()=>{clearTimeout(timer);stopSystemVoice();dlg.remove();if(shared)location.replace(location.pathname)}
+ function voice(event){
+  if(!muted)playSystemVoice(castLine(game().guide,event),'ar',{volume:prefs.voiceVolume??.85,pal:game().guide,grade,term})
  }
  function frame(body){
-  dlg.innerHTML='<div class="arc-head">'+(mode==null?'':'<button data-act="back">الألعاب</button>')+'<button data-act="mute">'+(muted?'شغّل الصوت':'اكتم الصوت')+'</button></div>'+body
+  dlg.innerHTML='<div class="arc-head">'+(mode==null?'':'<button data-act="back">'+dockIcon('chev',18)+' الألعاب</button>')+'<button data-act="mute" aria-pressed="'+muted+'">'+dockIcon(muted?'mute':'volume',18)+(muted?'شغّل الصوت':'اكتم الصوت')+'</button></div>'+body
  }
  function lobby(){
   mode=null;stopSystemVoice()
-  frame('<label>'+esc(GRADES[grade-1])+' · الترم الأول <select aria-label="الوحدة">'+Array.from({length:6},(_,i)=>'<option '+(i+1===unit?'selected':'')+' value="'+(i+1)+'">الوحدة '+(i+1)+'</option>').join('')+'</select></label>'+
-  modes.map((m,i)=>'<button class="game-tile tile-'+i+'" data-act="play" data-n="'+i+'">'+face(guides[i])+'<span><b>'+m+'</b><small>'+tips[i]+'</small></span>‹</button>').join('')+
-  '<details class="arc-voices"><summary>أصوات الرفاق</summary><div class="arc-cast">'+pals.map((name,i)=>'<button data-act="hear" data-n="'+i+'">'+face(i)+name+'</button>').join('')+'</div></details>')
-  dlg.querySelector('select').onchange=e=>unit=Number(e.target.value)
-  dlg.scrollTop=0
+  frame('<label class="game-unit">'+esc(GRADES[grade-1])+' · '+(term===1?'الترم الأول <select aria-label="الوحدة">'+units.map(u=>'<option '+(u.number===unit?'selected':'')+' value="'+u.number+'">الوحدة '+u.number+'</option>').join('')+'</select>':'تدريب عام غير مرتبط بالمنهج الرسمي')+'</label><div class="game-list">'+
+   gameModes.map(g=>'<button class="game-option" data-act="play" data-n="'+g.id+'"><span class="game-symbol">'+dockIcon(g.icon,30)+'</span><span><b>'+g.title+'</b><small>'+g.tip+'</small></span>'+dockIcon('chev',20)+'</button>').join('')+'</div>')
+  const picker=dlg.querySelector('select')
+  if(picker)picker.onchange=e=>unit=Number(e.target.value)
  }
  function begin(m,s){
-  stopSystemVoice();mode=m;seed=s;deck=cards(grade,unit,m,s)
+  if(!gameModes.some(g=>g.id===m))return
+  stopSystemVoice();mode=m;seed=s;deck=cards(grade,unit,m,s,term)
   order=shuffled(deck.map((_,i)=>i),seed+65)
+  if(m===3)order=shuffled(deck.flatMap((_,i)=>[i,i+10]),seed+65)
   done=[];selected=[];miss=index=0;note='';locked=false
-  draw();dlg.scrollTop=0;if(!shared)voice(guides[mode],'start')
+  draw();if(!shared&&deck.length)voice('start')
  }
  const button=(a,n,t,cls='',off=false)=>'<button dir="auto" data-act="'+a+'" data-n="'+n+'" class="'+cls+'" '+(off?'disabled':'')+'>'+esc(t)+'</button>'
  function draw(){
-  const i=guides[mode],q=deck[index],finished=index===deck.length
+  const q=deck[index],finished=index===deck.length,g=game()
   let body=''
-  if(finished)body='<h2>وصلت للقمة!</h2><p>أتقنت '+index+' من '+deck.length+' · محاولات إضافية '+miss+'</p>'+button('play',mode,'جولة جديدة','arc-next')
+  if(!deck.length)body='<p role="status">لا توجد كلمات كافية لهذه الجولة.</p>'
+  else if(finished)body='<h2>أتممت الجولة!</h2><p>أتقنت '+index+' من '+deck.length+' · محاولات إضافية '+miss+'</p>'+button('play',mode,'جولة جديدة','arc-next')
   else if(mode===0)body='<div class="pairs">'+deck.map((x,j)=>button('pair',j,x.word,selected[0]===j?'picked':'',done.includes(j))+button('pair',order[j]+10,deck[order[j]].answer,selected[0]===order[j]+10?'picked':'',done.includes(order[j]))).join('')+'</div>'
   else if(mode===1){
    const letters=shuffled([...q.word.replaceAll(' ','')],seed+index)
    const built=selected.map(k=>letters[k]).join('')
    body='<h2>'+esc(q.answer)+'</h2><div dir="ltr" class="arc-built">'+esc(built||'…')+'</div><div class="tiles" dir="ltr">'+letters.map((v,j)=>button('letter',j,v,'',selected.includes(j))).join('')+'</div>'+button('undo',0,'تراجع','',!selected.length)
-  }else body='<h2 dir="ltr">'+esc(q.word)+'</h2><div class="tiles">'+shuffled(q.options,seed+index).map(v=>button('option',q.options.indexOf(v),v)).join('')+'</div>'
-  frame('<div class="arc-guide '+(finished?'won':'')+'">'+face(i)+'<div><b>'+modes[mode]+' مع '+pals[i]+'</b><small>'+tips[mode]+'</small><progress value="'+index+'" max="'+deck.length+'"></progress></div></div><div class="arc-board">'+body+'</div><div role="status">'+esc(note)+'</div>'+button('share',0,'شارك التحدي','arc-share')+'<div class="share-result"></div>')
+  }else{
+   body='<div class="arc-memory">'+order.map((n,j)=>{
+    const complete=done.includes(n%10),revealed=complete||selected.includes(j)
+    return '<button data-act="flip" data-n="'+j+'" aria-label="'+(complete?'تم التطابق':revealed?esc(n<10?deck[n].word:deck[n%10].answer):'بطاقة '+(j+1))+'" '+(complete?'disabled':'')+' class="'+(complete?'matched':revealed?'revealed':'')+'">'+(revealed?esc(n<10?deck[n].word:deck[n%10].answer):dockIcon('memory',24))+'</button>'
+   }).join('')+'</div>'
+  }
+  frame('<div class="arc-guide"><span class="game-symbol">'+dockIcon(g.icon,32)+'</span><div><b>'+g.title+'</b><small>'+g.tip+'</small><progress aria-label="التقدم" value="'+index+'" max="'+Math.max(1,deck.length)+'"></progress></div></div><div class="arc-board">'+body+'</div><div role="status">'+esc(note)+'</div>'+(deck.length?button('share',0,'شارك التحدي','arc-share')+'<div class="share-result"></div>':''))
  }
  function check(ok){
-  locked=true
-  note=ok?'عاش!':'جرّب تاني'+(mode===2?' · '+deck[index].explanation:mode===1?' · '+deck[index].word:'')
-  if(!ok)miss++
+  locked=true;note=ok?'أحسنت!':'جرّب مرة أخرى';if(!ok)miss++
   if(prefs.sound!==false)effect(ok?'correct':'wrong')
   draw();dlg.querySelector('.arc-board').classList.add(ok?'hit':'oops')
-  voice(guides[mode],ok?(index+1===deck.length?'done':'correct'):'wrong')
+  voice(ok?(index+1===deck.length?'done':'correct'):'wrong')
   timer=setTimeout(()=>{
-   if(ok){if(mode===0)done.push(selected[0]%10);index++}
+   if(ok){if(mode===0)done.push(selected[0]%10);if(mode===3)done.push(order[selected[0]]%10);index++}
    selected=[];locked=false;note='';draw()
-  },ok?720:1650)
+  },ok?720:1200)
  }
  dlg.onclick=async e=>{
   const b=e.target.closest('[data-act]');if(!b)return
   const a=b.dataset.act,n=Number(b.dataset.n)
-  if(a==='back'){clearTimeout(timer);if(mode==null||shared)dlg.close();else lobby();return}
-  if(a==='mute'){muted=!muted;if(muted)stopSystemVoice();b.textContent=muted?'شغّل الصوت':'اكتم الصوت';return}
+  if(a==='back'){clearTimeout(timer);if(shared||initialMode!==null)dlg.close();else lobby();return}
+  if(a==='mute'){muted=!muted;if(muted)stopSystemVoice();b.setAttribute('aria-pressed',muted);b.innerHTML=dockIcon(muted?'mute':'volume',18)+(muted?'شغّل الصوت':'اكتم الصوت');return}
   if(a==='share'){
-   const url=location.origin+location.pathname+'?game='+[grade,unit,mode,seed].join('-')
-   try{if(navigator.share)return await navigator.share({title:'أميرجو',text:'جرّب '+modes[mode]+' معايا!',url})
-    await navigator.clipboard.writeText(url);b.textContent='اتنسخ الرابط ✓'
+   const url=location.origin+location.pathname+'?game='+[grade,term,unit,mode,seed].join('-')
+   try{if(navigator.share)return await navigator.share({title:'أميرجو',text:'جرّب '+game().title+' معايا!',url})
+    await navigator.clipboard.writeText(url);b.textContent='تم نسخ الرابط'
    }catch(err){if(err.name==='AbortError')return;const input=document.createElement('input');input.value=url;input.readOnly=true;dlg.querySelector('.share-result')?.replaceChildren(input);input.select()}
    return
   }
   if(locked)return
   if(a==='play')begin(n,Math.floor(Math.random()*1e9))
-  if(a==='hear'){dlg.querySelector('.arc-cast .coach')?.classList.remove('coach');b.classList.add('coach');voice(n,'intro')}
   if(a==='pair'){
+   if(done.includes(n%10))return
    if(!selected.length||Math.floor(n/10)===Math.floor(selected[0]/10)){selected=[n];draw()}
    else check(n%10===selected[0]%10)
   }
@@ -106,8 +119,11 @@ export function arcade(grade,unit,prefs={},shared=null){
    if(selected.length===word.length)check(selected.map(k=>letters[k]).join('')===word)
    else draw()
   }
-  if(a==='option')check(deck[index].options[n]===deck[index].answer)
+  if(a==='flip'&&!selected.includes(n)&&!done.includes(order[n]%10)){
+   selected.push(n);draw()
+   if(selected.length===2)check(order[selected[0]]%10===order[selected[1]]%10)
+  }
  }
- if(shared)begin(mode,seed);else lobby()
+ if(shared)begin(mode,seed);else if(initialMode!==null)begin(initialMode,Math.floor(Math.random()*1e9));else lobby()
  openPage(dlg,'arcade','ألعاب أميرجو')
 }

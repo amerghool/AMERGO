@@ -147,26 +147,22 @@ function buildLessonContent(grade, unit, lessonNumber) {
     const base = q.id.replace(/-(meaning|reverse|recall|listen|spell|cloze|order|listen-sentence)$/, '');
     return termIds.has(base);
   });
-  // Verb conjugation exercises for this lesson's verbs.
-  const verbExercises = myVerbs.flatMap((q) => {
-    const forms = verbForms(q.word);
-    const others = verbs.map((v) => verbForms(v.word));
-    return [
-      {
-        id: q.id + '-past', unit, track: 'verbs', level: 1, type: 'choice',
-        prompt: 'اختر التصريف الثاني (Past Simple)', word: q.word, answer: forms.past,
-        options: mix(forms.past, others.map((f) => f.past)),
-        explanation: `${forms.present} → ${forms.past} → ${forms.participle} · ${q.answer}`,
-        audio: null,
-      },
-      {
-        id: q.id + '-participle', unit, track: 'verbs', level: 2, type: 'typing',
-        prompt: 'اكتب التصريف الثالث (Past Participle)', word: q.word, answer: forms.participle,
-        options: null,
-        explanation: `${forms.present} → ${forms.past} → ${forms.participle} · ${q.answer}`,
-        audio: null,
-      },
-    ];
+  const focusTitle=grammarFocus(grade,unit)?.title||'';
+  const usePast=grade>=3&&/past|reported speech|second conditional|third conditional|perfect|passive|made in/i.test(focusTitle);
+  const useParticiple=grade>=6&&/perfect|passive|third conditional|made in/i.test(focusTitle);
+  const verbExercises=myVerbs.flatMap(q=>{
+    const forms=verbForms(q.word),others=verbs.map(v=>verbForms(v.word)),out=[];
+    if(usePast)out.push({
+      id:q.id+'-past',unit,track:'verbs',level:1,type:'choice',
+      prompt:'اختر التصريف الثاني (Past Simple)',word:q.word,answer:forms.past,
+      options:mix(forms.past,others.map(f=>f.past)),explanation:forms.present+' → '+forms.past+' · '+q.answer,audio:null
+    });
+    if(useParticiple)out.push({
+      id:q.id+'-participle',unit,track:'verbs',level:2,type:'typing',
+      prompt:'اكتب التصريف الثالث (Past Participle)',word:q.word,answer:forms.participle,
+      options:null,explanation:forms.present+' → '+forms.participle+' · '+q.answer,audio:null
+    });
+    return out;
   });
   // Grammar belongs to the lesson, not the whole unit: the unit's
   // grammar sentences are partitioned, without overlap, among only the
@@ -239,11 +235,7 @@ function buildLessonContent(grade, unit, lessonNumber) {
     });
     return out;
   });
-  // Training-section questions are deliberately harder than the lesson's
-  // own questions, because the learner has already finished the lesson:
-  // application and synthesis, links to previous lessons, longer
-  // sentences, close distractors, rewriting, translation, and writing,
-  // in an advanced El-Moasser exam style.
+  // Supplementary synthesis is reserved for older learners.
   const previousTerms = [];
   for (let u = 1; u <= unit; u++) {
     const maxLesson = u === unit ? index : lessons(grade, u).length;
@@ -253,7 +245,7 @@ function buildLessonContent(grade, unit, lessonNumber) {
       previousTerms.push(...prevWords);
     }
   }
-  const hardExercises = myTerms.flatMap((q, i) => {
+  const hardExercises = grade<=2?[]:myTerms.flatMap((q, i) => {
     const out = [];
     const example = (q.example || '').replace(/[.?!]+$/, '');
     const other = myTerms[(i + 1) % Math.max(1, myTerms.length)];
@@ -279,7 +271,7 @@ function buildLessonContent(grade, unit, lessonNumber) {
         });
       }
     }
-    if (q.track === 'verbs') {
+    if (q.track === 'verbs' && usePast) {
       const forms = verbForms(q.word);
       out.push({
         id: q.id + '-hard-verb-context', unit, track: 'verbs', level: 3, type: 'typing',
@@ -309,6 +301,7 @@ function buildLessonContent(grade, unit, lessonNumber) {
   });
   const exercises = [...hardExercises, ...pool, ...verbExercises, ...extraExercises, ...grammarSlice];
   return {
+    verbFormLevel:useParticiple?3:usePast?2:1,
     lesson: unitLessons[index] || { n: lessonNumber, title: 'Lesson ' + lessonNumber, unit },
     words: myWords.map((q) => ({ en: q.word, ar: q.answer, example: q.example || '', pos: q.pos || 'اسم' })),
     verbs: myVerbs.map((q) => ({ en: q.word, ar: q.answer, example: q.example || '', pos: 'فعل', forms: verbForms(q.word) })),

@@ -1,16 +1,19 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {cards,challenge} from './arcade.js'
-test('shared games validate every parameter and contain no student data',()=>{
- assert.deepEqual(challenge('9-6-2-9876'),[9,6,2,9876])
- for(const v of ['0-1-1-42','9-7-1-0','1-1-3-0','1-1-1-1234567890','1-1-1-2#name'])assert.equal(challenge(v),null)
+import {cards,challenge,gameModes} from './arcade.js'
+import {practiceBank} from './practice.js'
+test('shared games keep old supported links; new links validate grade, term, unit and game',()=>{
+ assert.deepEqual(challenge('9-6-1-9876'),[9,6,1,9876])
+ assert.deepEqual(challenge('9-1-6-3-9876'),[9,6,3,9876,1])
+ assert.deepEqual(challenge('1-2-0-0-42'),[1,0,0,42,2])
+ for(const v of ['0-1-1-42','9-7-1-0','1-1-2-0','1-2-1-1-42','1-1-0-3-42','1-1-1-2-42','1-1-1-1234567890','1-1-1-2#name'])assert.equal(challenge(v),null)
 })
-test('all grade and unit game rounds are repeatable and have valid answers',()=>{
- for(let g=1;g<=9;g++)for(let u=1;u<=6;u++)for(let m=0;m<3;m++){
-  const deck=cards(g,u,m,9876)
-  assert.ok(deck.length>=3)
-  assert.deepEqual(deck,cards(g,u,m,9876))
-  assert.ok(deck.every(q=>q.options.includes(q.answer)))
-  if(!m)assert.equal(new Set(deck.map(q=>q.answer)).size,deck.length)
+test('all nine grades and active unit/term game rounds use the corresponding word bank',()=>{
+ for(let g=1;g<=9;g++)for(const t of [1,2])for(let u=t===1?1:0;u<=(t===1?6:0);u++)for(const {id:m} of gameModes){
+  const deck=cards(g,u,m,9876,t),bank=practiceBank(g,t,u,'words')
+  assert.ok(deck.length>=3,[g,t,u,m])
+  assert.deepEqual(deck,cards(g,u,m,9876,t))
+  assert.ok(deck.every(q=>bank.includes(q)&&q.options.includes(q.answer)))
+  assert.equal(new Set(deck.map(q=>q.answer)).size,deck.length)
  }
 })

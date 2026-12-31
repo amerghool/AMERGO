@@ -1,12 +1,11 @@
-/* AMERGO — shared app layout. Learning pages use the same content rail, spacing
-   and controls; the map alone has a dedicated scrolling trail. */
+/* AMERGO app surfaces, shared controls, and responsive layout. */
 :root {
   --ink:#0f1015; --brand-ink:#0f1015; --lime:#c8f93a; --mist:#f2f4f2; --violet:#5639f5;
   --edge:#e2e5e3; --muted:#64666d; --line:var(--edge); --page:#fff; --surface:#fff;
   --accent:var(--violet); --blue:var(--violet); --deep:#3925ac;
   --studio-muted:var(--muted); --studio-blue:var(--violet); --studio-ink:var(--ink);
   --app-ink:var(--ink); --app-link:var(--violet); --app-bg:var(--page-bg); --app-card:#fff; --app-tint:var(--mist); --app-edge:var(--edge); --app-secondary:var(--muted);
-  --rail:810px; --gutter:28px; --space:18px; --control:48px; --curve:18px; --wash:#eeebff; --soft-lime:#eaf8cc; --page-bg:#f6f7f2;
+  --rail:760px; --gutter:32px; --space:24px; --control:48px; --curve:16px; --wash:#eeebff; --soft-lime:#eaf8cc; --page-bg:#fafbf8;
 }
 html:not(.night) body #app,html:not(.night) body main.feature-page {
   --app-ink:var(--ink); --app-card:#fff; --app-tint:var(--mist);
@@ -33,7 +32,7 @@ html body #app .top .stat {color:var(--app-ink);padding:0;font-size:13px;gap:4px
 html body #app .top .stat svg {color:var(--app-link);width:19px;height:19px}
 html body #app .top .crumb {display:none}
 html body #app .main>.inside {flex:1;min-height:0;padding:24px 0 28px;overflow:auto;scrollbar-width:none;overscroll-behavior-y:contain;display:block}
-html body #app .main>.inside.map-frame {display:block;padding:24px 0 20px;overflow:auto}
+html body #app .main>.inside.map-frame {display:block;padding:24px 4px 32px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--app-edge) transparent;touch-action:pan-y;overscroll-behavior-y:contain;scroll-padding-block:16px}
 html body #app .inside>.page-bar,html body main.feature-page>.page-bar {
   display:flex;align-items:center;gap:10px;min-height:44px;width:100%;max-width:var(--rail);
   margin:0 auto 24px;padding:0;border:0;background:transparent;box-shadow:none;
@@ -87,40 +86,48 @@ html body #app .shell .mobile-nav a.active:before {display:none}
 html body #app .shell .mobile-nav a.active {background:transparent;color:var(--app-ink);font-weight:800;animation:none}
 html body #app .shell .mobile-nav a .dock-mark {box-sizing:content-box;width:24px;height:24px;padding:5px 11px;border-radius:16px}
 html body #app .shell .mobile-nav a.active .dock-mark {background:var(--lime);color:var(--ink);stroke-width:2.6}
-/* Curriculum */
-html body #app .learn-map {max-width:var(--rail);min-height:340px;gap:var(--space);width:100%}
-html body #app .map-heading {padding:0;gap:12px}
-html body #app .map-heading h1 {font-size:clamp(20px,4.5vw,26px);margin:4px 0}
-html body #app .map-heading small {color:var(--app-secondary);font-size:12px}
-html body #app .shortcuts {position:relative;z-index:15;flex:none}
-html body #app .shortcuts summary {display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;background:var(--app-tint);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--app-ink)}
-html body #app .shortcuts summary::-webkit-details-marker {display:none}
-html body #app .shortcuts .action-dock {position:absolute;left:0;top:calc(100% + 8px);width:min(300px,85vw);grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:6px;background:var(--app-card);border:1px solid var(--app-edge);border-radius:16px;box-shadow:0 10px 28px #0001}
-html body #app .shortcuts .action-dock button {display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:44px;padding:8px;font-size:12px;border-radius:10px}
-
-html body #app .unit-pills {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:var(--app-tint);padding:4px;border-radius:14px}
-html body #app .unit-pills button {height:44px;color:var(--app-ink);border:0;box-shadow:none;background:transparent;border-radius:10px}
-html body #app .unit-pills button[aria-pressed=true] {background:var(--ink);color:#fff;box-shadow:none}
-html body #app .learn-map .unit-blue {background:var(--app-tint);color:var(--app-ink);padding:14px 16px;border-radius:16px;min-height:70px;gap:12px}
-html body #app .learn-map .unit-blue>div {min-width:0}
-html body #app .learn-map .unit-blue :is(h2,small) {color:var(--app-ink);text-align:start;overflow-wrap:anywhere}
-html body #app .learn-map .unit-blue button {width:auto;height:auto;min-height:44px;padding:8px 12px;border:0;box-shadow:none;background:var(--lime);color:var(--ink);font-size:12px;font-weight:800}
-html body #app .map-rail {overflow:visible;min-height:0;padding-bottom:10px;flex:none}
-html body #app .map-rail .lesson-trail {height:auto;justify-content:start;padding:14px 0;gap:0}
-html body #app .map-rail .waypoint {flex:0 0 clamp(110px,17dvh,148px);grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);gap:12px;isolation:auto;max-height:none;padding:0;direction:rtl}
-html body #app .map-rail .waypoint .bend {position:absolute;top:50%;left:calc(50% - 54px);width:108px;height:100%;display:block;stroke:#d5d3df;stroke-width:3;stroke-dasharray:5 6;stroke-linecap:round;fill:none;pointer-events:none}
-html body #app .map-rail .waypoint:nth-of-type(even) .bend {transform:scaleX(-1)}
-html body #app .map-rail .waypoint:last-child .bend,html body #app .map-rail .waypoint:after {display:none}
-html body #app .map-rail .waypoint .way-face {z-index:2;width:64px;height:64px;transform:translateX(24px);background:var(--app-tint);color:var(--app-secondary);border:2px solid var(--app-card);box-shadow:0 3px var(--app-edge)}
-html body #app .map-rail .waypoint:nth-of-type(even) .way-face {transform:translateX(-24px)}
-html body #app .map-rail .waypoint:has(.stage-complete) .way-face {background:#edf7d2;color:#3b5615;box-shadow:0 3px #d6e4bb}
-html body #app .map-rail .waypoint.highlight .way-face {background:var(--violet);color:#fff;box-shadow:0 4px #3925ac,0 0 0 5px #eae6ff;animation:none}
-html body #app .map-rail .way-face .next-flag {top:auto;bottom:-12px;color:var(--ink);background:var(--lime);border:0;font-size:11px}
-html body #app .map-rail .waypoint .way-label {color:var(--app-ink);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
-html body #app .map-rail .waypoint .trail-pal {position:absolute;right:0;top:50%;transform:translateY(-50%);width:min(30%,160px);pointer-events:none}
-html body #app .map-rail .waypoint:nth-of-type(even) .trail-pal {right:auto;left:0}
-html body #app .map-rail .trail-pal img {width:100%;height:auto;display:block}
-html body #app .stage-complete,html body #app .finished-level {background:#edf7d2;color:#3b5615;border:0;border-radius:8px;padding:3px 7px;font-size:11px;line-height:1.5;white-space:normal;animation:none}
+/* Curriculum: one scrolling content rail; stations flow in document order. */
+html body #app .learn-map{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;width:100%;height:auto;min-height:0;min-width:0;align-content:start;max-width:640px;margin-inline:auto}
+html body #app .map-heading{display:flex;align-items:center;justify-content:space-between;padding:0;gap:16px}
+html body #app .map-heading h1{font-size:clamp(22px,4.5vw,30px);line-height:1.4;margin:4px 0;color:var(--app-ink)}
+html body #app .map-heading small{color:var(--app-secondary);font-size:12px}
+html body #app .shortcuts{position:relative;z-index:15;flex:none}
+html body #app .shortcuts summary{display:flex;align-items:center;gap:7px;min-height:44px;cursor:pointer;list-style:none;background:transparent;border:1px solid var(--app-edge);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--app-ink)}
+html body #app .shortcuts summary::-webkit-details-marker{display:none}
+html body #app .shortcuts .action-dock{position:absolute;left:0;top:calc(100% + 8px);width:min(300px,calc(100vw - 2 * var(--gutter)));grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:8px;background:var(--app-card);border:1px solid var(--app-edge);border-radius:16px;box-shadow:0 10px 28px #0001}
+html body #app .shortcuts .action-dock button{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:48px;padding:8px;font-size:12px;border-radius:10px;background:var(--app-tint);white-space:normal}
+html body #app .unit-pills{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;background:transparent;border:0;padding:0;border-radius:0}
+html body #app .unit-pills button{height:44px;min-width:0;color:var(--app-secondary);border:1px solid var(--app-edge);box-shadow:none;background:var(--app-card);border-radius:10px;font:800 16px 'Amergo English',sans-serif}
+html body #app .unit-pills button[aria-pressed=true]{background:var(--wash);border-color:var(--app-link);color:var(--app-link);box-shadow:none}
+html body #app .learn-map .unit-blue{display:flex;align-items:center;gap:16px;background:var(--wash);color:var(--app-ink);padding:20px 24px;border:0;border-radius:16px;min-height:0;box-shadow:none}
+html body #app .learn-map .unit-blue>div{display:grid;gap:8px;flex:1;min-width:0}
+html body #app .learn-map .unit-blue h2{color:var(--app-ink);font-size:clamp(19px,3.6vw,26px);line-height:1.4;margin:0;overflow-wrap:anywhere;text-align:left}
+html body #app .learn-map .unit-blue small{color:var(--app-secondary);font-size:12px}
+html body #app .learn-map .unit-blue .progress{height:6px;background:var(--app-edge);margin-top:4px}
+html body #app .learn-map .unit-blue .progress i{background:var(--app-link)}
+html body #app .unit-mascot{width:88px;flex:none;display:grid;place-items:center}
+html body #app .unit-mascot img{width:100%;height:auto;object-fit:contain}
+html body #app .inside.map-frame .map-rail{display:block;overflow:visible;flex:none;min-height:0;height:auto;padding:0}
+html body #app .map-rail .lesson-trail{position:relative;display:grid;gap:0;max-width:100%;height:auto;margin:0;padding:0;isolation:isolate}
+html body #app .map-rail .lesson-trail:before{content:"";position:absolute;inset-inline-start:28px;top:38px;bottom:38px;border-inline-start:2px dashed var(--app-edge);z-index:-1}
+html body #app .map-rail .waypoint,html body #app .map-rail .waypoint:nth-of-type(even){position:relative;display:grid;grid-template-columns:58px minmax(0,1fr) 22px;align-items:center;gap:16px;min-height:96px;height:auto;max-height:none;width:100%;padding:12px 0;margin:0;opacity:1;background:transparent;border:none;box-shadow:none;color:var(--app-ink);text-align:start;direction:rtl}
+html body #app .map-rail .waypoint:after{display:none}
+html body #app .map-rail .waypoint .way-face,html body #app .map-rail .waypoint:nth-of-type(even) .way-face{position:relative;grid-column:1;grid-row:1;inset:auto;transform:none;display:grid;place-items:center;width:56px;height:56px;border:2px solid var(--app-edge);border-radius:18px;background:var(--app-card);color:var(--app-secondary);box-shadow:none;z-index:1}
+html body #app .map-rail .waypoint .way-face svg{width:27px;height:27px}
+html body #app .map-rail .waypoint.highlight .way-face{background:var(--violet);border-color:var(--violet);color:white;box-shadow:0 0 0 5px var(--wash);animation:none}
+html body #app .map-rail .waypoint.is-done .way-face{background:var(--soft-lime);border-color:var(--soft-lime);color:#375314}
+html body #app .map-rail .waypoint .way-label,html body #app .map-rail .waypoint:nth-of-type(even) .way-label{position:static;grid-column:2;grid-row:1;display:grid;justify-items:start;gap:5px;min-width:0;width:100%;max-width:none;transform:none;padding:0;border:0;border-radius:0;background:none;color:var(--app-ink);text-align:start;font-size:16px;line-height:1.5}
+html body #app .map-rail .way-label strong{font:750 18px/1.45 'Amergo English','Amergo Arabic',sans-serif;text-align:left;overflow-wrap:anywhere}
+html body #app .map-rail .way-label small{color:var(--app-secondary);font-size:12px}
+html body #app .map-rail .waypoint.highlight .way-state{color:var(--app-link);font-weight:800}
+html body #app .map-rail .way-arrow{grid-column:3;grid-row:1;color:var(--app-secondary)}
+html body #app .map-rail .waypoint.highlight .way-arrow{color:var(--app-link)}
+html body #app .map-rail .waypoint:hover .way-label strong{color:var(--app-link)}
+html body #app .unit-finish{display:grid;justify-items:center;gap:10px;padding:20px 0 8px;border-top:1px solid var(--app-edge)}
+html body #app .unit-finish button{display:flex;align-items:center;gap:8px;justify-content:center;width:100%;max-width:330px}
+html body #app .unit-finish small{color:var(--app-secondary);font-size:12px;text-align:center}
+html body #app .stage-complete,html body #app .finished-level{background:var(--soft-lime);color:#375314;border:0;border-radius:8px;padding:3px 7px;font-size:11px;line-height:1.5;white-space:normal;animation:none}
+html.night body #app .map-rail .waypoint.is-done .way-face,html.night body #app .stage-complete,html.night body #app .finished-level{color:#d2e9ae}
 html body #app .inside .training-list .unit-sheet {padding:0;overflow:visible}
 html body #app .inside .unit-sheet>summary {display:flex;align-items:center;gap:10px;padding:8px 0;min-height:48px;overflow-wrap:anywhere}
 html body #app .inside .unit-sheet>summary b {background:var(--app-tint);color:var(--app-ink);border-radius:12px}
@@ -253,11 +260,7 @@ html body #app .screen .go-result .go-confetti i:nth-child(odd) {background:var(
 html body #app .screen .go-result .go-confetti i:nth-child(even) {background:var(--violet)}
 /* Games, stories, dictionary and community. */
 html body #app .inside .playfield:has([data-fun=game]) {grid-template-columns:repeat(2,minmax(0,1fr));padding:0;gap:12px}
-html body #app .playfield :is([data-chess],[data-nav],[data-games],[data-maze]) {background:var(--app-tint);color:var(--app-ink);min-height:48px;border:0;box-shadow:none;border-radius:14px;font-weight:700}
-html body #app .playfield>button[data-fun=game] {display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:126px;padding:12px 8px;background:var(--app-tint);color:var(--app-ink);border:0;box-shadow:none;border-radius:16px;font-size:14px}
-html body #app .playfield>button[data-fun=game] :is(img,.buddy) {width:82px;height:82px;object-fit:contain}
 
-html body #app .playfield select {min-height:44px;background:var(--app-tint);color:var(--app-ink);padding:6px 16px;border:0;box-shadow:none;border-radius:12px}
 html body #app .inside .storybook {display:grid;gap:16px}
 html body #app .inside .tale {background:var(--app-tint);color:var(--app-ink);padding:24px 18px;gap:12px;border-radius:18px}
 html body #app .inside .tale :is(h2,p,small) {color:var(--app-ink);opacity:1}
@@ -333,13 +336,9 @@ html body #app .admin-layout .tile-grid>.panel {border-top:0}
   html body #app .inside .profile-links button {min-height:48px}
   html body #app .inside .growth .progress-banner img {width:80px}
   html body #app .inside .growth .progress-skill {padding:8px 0}
-  html body #app .playfield>button[data-fun=game] {min-height:100px;padding:8px}
-  html body #app .playfield>button[data-fun=game] :is(img,.buddy) {width:64px;height:64px}
 }
 @media(max-width:365px) {
   :root {--gutter:16px}
-  html body #app .map-rail .waypoint {grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);gap:8px}
-  html body #app .map-rail .waypoint .way-face {width:56px;height:56px}
   html body #app .inside .practice-picks button {flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce) {
@@ -352,7 +351,7 @@ html body #app :is(.inside,.account-card,.admin-layout,.onboard) .secondary:not(
 html body main.feature-page .secondary:not(:disabled) {background:var(--app-card);color:var(--app-ink);border:1px solid var(--app-edge);box-shadow:none}
 html body #app .inside :is(#logout,#reset) {color:#b01c30;border-color:#e5c4c9;background:transparent;border-radius:12px}
 html body #app .inside .page-bar .dock-mark {width:24px;height:24px;padding:0;background:transparent}
-html:not(.night) body #app .unit-pills button[aria-pressed=true] {background:var(--ink);color:white;border:0;box-shadow:none}
+
 html body #app .inside .portrait-card .secondary {background:transparent;color:var(--app-link)}
 html body #app .inside .mentor-plan .primary:not(:disabled) {box-shadow:none}
 html body main.feature-page [data-dict-result] {padding:0}
@@ -376,13 +375,6 @@ html body #app>.admin-layout {border:0;box-shadow:none}
 html body #app .admin-layout>.page-bar {padding:0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;min-height:44px}
 html body #app .admin-layout>.page-bar .dock-mark {background:none;padding:0;width:24px;height:24px;color:var(--app-link)}
 html body #app .admin-layout>.community {border:0;box-shadow:none}
-html body #app .playfield:not(:has([data-fun=game])) button {background:var(--app-tint);color:var(--app-ink);border:1px solid var(--app-edge);box-shadow:none;border-radius:12px}
-html body #app .playfield:not(:has([data-fun=game])) .scene {background:linear-gradient(var(--app-tint) 70%,var(--app-edge) 70%);color:var(--app-ink)}
-html body #app .playfield .scene .props {color:var(--app-link)}
-html body #app .playfield .scene .actor {width:108px}
-html body #app .playfield .memory button {background:var(--app-tint);color:var(--app-ink)}
-html body #app .playfield .t2 button {border-radius:12px;min-height:54px}
-html body #app .playfield button.hit {background:var(--lime);color:var(--ink);border-color:var(--lime)}
 html body main.feature-page .chess-room .ch-tools {gap:6px}
 html body main.feature-page .chess-room .ch-tools button {background:var(--app-tint);color:var(--app-ink);border:0;box-shadow:none}
 html body main.feature-page .chess-room .ch-tools button[aria-pressed=true] {background:var(--lime);color:var(--ink)}
@@ -438,10 +430,10 @@ html body #app .inside,html body main.feature-page{overflow-wrap:anywhere}
 html body #app .main>.top{min-height:62px;justify-content:space-between;gap:12px}
 html body #app .top .crumb{display:block;flex:1;font-size:12px;min-width:0;color:var(--app-secondary)}
 html body #app .top .stats{display:flex;gap:8px}
-html body #app .top .stat{border:1px solid var(--app-edge);background:var(--app-card);border-radius:10px;padding:6px 9px;direction:ltr;font-variant-numeric:tabular-nums}
-html body #app .inside>.page-bar,html body main.feature-page>.page-bar{min-height:52px;gap:12px;margin-bottom:22px}
+html body #app .top .stat{border:0;background:transparent;border-radius:10px;padding:6px 9px;direction:ltr;font-variant-numeric:tabular-nums}
+html body #app .inside>.page-bar,html body main.feature-page>.page-bar{min-height:52px;gap:12px;margin-bottom:28px}
 html body #app .inside>.page-bar h1,html body main.feature-page>.page-bar h1{font-size:clamp(22px,4.6vw,28px);line-height:1.5}
-html body #app .inside>.page-bar .dock-mark,html body main.feature-page>.page-bar .dock-mark{width:40px;height:40px;padding:9px;border-radius:12px;background:var(--wash);color:var(--app-link)}
+html body #app .inside>.page-bar>.dock-mark,html body main.feature-page>.page-bar>.dock-mark{width:32px;height:32px;padding:4px;border-radius:8px;background:transparent;color:var(--app-link)}
 html body #app .page-bar .page-back,html body main.feature-page .page-bar .page-back{background:var(--app-card);border:1px solid var(--app-edge);padding:7px 12px;border-radius:12px}
 html body #app .sidebar{flex-basis:228px;padding:28px 18px;border-inline-end:1px solid var(--app-edge)}
 html body #app .sidebar .nav{gap:6px;margin-top:26px}
@@ -458,38 +450,6 @@ html body #app .muted,html body main.feature-page .muted{color:var(--app-seconda
 html body #app :is(.form,.community,.training-search) input:not([type=checkbox]),html body #app :is(.form,.community) select,html body main.feature-page :is(input:not([type=checkbox]),textarea,select){background:var(--app-card);color:var(--app-ink);font-size:16px;min-width:0;max-width:100%}
 
 /* Map: title, unit selection, progress and a visible staggered route. */
-html body #app .inside .learn-map{height:auto;min-height:0;max-width:100%;overflow:visible;gap:16px}
-html body #app .map-heading h1{font-size:clamp(24px,5vw,30px);margin:2px 0}
-html body #app .shortcuts summary{background:var(--app-card);border:1px solid var(--app-edge)}
-html body #app .shortcuts .action-dock{width:min(310px,calc(100vw - 2 * var(--gutter)));padding:10px;gap:8px}
-html body #app .shortcuts .action-dock button{min-height:50px;background:var(--app-tint);white-space:normal}
-html body #app .unit-pills{background:var(--app-card);border:1px solid var(--app-edge);padding:5px}
-html body #app .unit-pills button{height:44px;min-width:0;font:800 16px 'Amergo English',sans-serif}
-html.night body #app .unit-pills button[aria-pressed=true]{background:var(--lime);color:var(--ink)}
-html body #app .learn-map .unit-blue{background:var(--ink);color:white;border-radius:20px;min-height:108px;padding:20px;gap:14px}
-html body #app .learn-map .unit-blue>div{display:grid;gap:6px;flex:1;min-width:0}
-html body #app .learn-map .unit-blue h2{color:#fff;font-size:clamp(19px,4vw,26px);line-height:1.35;margin:0;text-align:start}
-html body #app .learn-map .unit-blue small{color:#ceced8;font-size:12px}
-html body #app .learn-map .unit-blue .progress{height:6px;background:#ffffff27;margin-top:4px}
-html body #app .learn-map .unit-blue .progress i{background:var(--lime)}
-html body #app .learn-map .unit-blue button{flex:none;font-size:12px;min-height:44px}
-html body #app .inside.map-frame .map-rail{overflow:visible;flex:none;min-height:0;padding-bottom:4px}
-html body #app .map-rail .lesson-trail{max-width:680px;height:auto;padding:8px 0;gap:0}
-html body #app .map-rail .waypoint{flex:0 0 132px;min-height:132px;grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);gap:14px;width:100%;padding:0;opacity:1}
-html body #app .map-rail .waypoint .bend{stroke:var(--app-link);opacity:.3;height:100%;width:100px;left:calc(50% - 50px)}
-html body #app .map-rail .waypoint .way-face{width:74px;height:74px;background:var(--wash);color:var(--app-link);border:3px solid var(--app-card);box-shadow:0 3px var(--app-edge)}
-html body #app .map-rail .waypoint .way-face svg{width:30px;height:30px}
-html body #app .map-rail .waypoint.highlight .way-face{background:var(--violet);color:white;box-shadow:0 4px #3925ac,0 0 0 5px var(--wash)}
-html body #app .map-rail .waypoint:has(.stage-complete) .way-face{background:var(--soft-lime);color:#375314}
-html body #app .map-rail .waypoint .way-label,html body #app .map-rail .waypoint:nth-of-type(even) .way-label{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;min-width:0;width:100%;max-width:100%;padding:13px 14px;border:1px solid var(--app-edge);border-radius:16px;background:var(--app-card);font-size:16px}
-html body #app .map-rail .waypoint .way-label small{color:var(--app-secondary);font-size:11px}
-html body #app .map-rail .waypoint.highlight .way-label{border:2px solid var(--app-link);background:var(--wash)}
-html body #app .map-rail .waypoint .trail-pal{width:min(27%,156px);max-width:27%}
-html body #app .map-pager{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0 14px}
-html body #app .map-pager button{min-height:44px;padding:8px 12px;border:1px solid var(--app-edge);border-radius:12px;background:var(--app-card);color:var(--app-ink);font-size:12px;box-shadow:none}
-html body #app .map-pager button:disabled{background:var(--app-tint);color:var(--app-secondary)}
-html body #app .map-pager span{text-align:center;font-size:12px;color:var(--app-secondary)}
-
 /* Training and lesson chapter. */
 html body #app .training-search{display:grid;gap:7px;font-weight:700;font-size:14px}
 html body #app .training-search input{width:100%;min-height:48px;border:1px solid var(--app-edge);border-radius:13px;padding:10px 14px;font-family:inherit}
@@ -504,7 +464,7 @@ html body #app .inside .unit-sheet{background:var(--app-card);border:1px solid v
 html body #app .inside .unit-sheet>summary>span{flex:1;min-width:0}
 html body #app .inside .unit-sheet .pair{display:grid;gap:10px;padding:10px 0;border-top:1px solid var(--app-edge);margin:0}
 html body.page-chapter #app .inside .island{background:transparent;padding:0}
-html body.page-chapter #app .inside .island>header{background:var(--ink);color:white;padding:19px 20px;border-radius:20px}
+html body.page-chapter #app .inside .island>header{background:var(--wash);color:var(--app-ink);padding:20px 24px;border-radius:16px}
 html body.page-chapter #app .inside .island header h2{font-size:clamp(21px,4vw,27px);margin:8px 0 0}
 html body #app .inside .chapter-count{display:flex;align-items:center;gap:10px;background:var(--app-card);border:1px solid var(--app-edge);border-radius:12px;padding:10px 12px;color:var(--app-ink)}
 html body #app .inside .chapter-count .progress{flex:1}
@@ -644,35 +604,30 @@ html body #app .inside .tale-choices>b,html body #app .inside .tale-choices>span
 html body #app .inside .tale-choices button{text-align:start;min-height:56px;padding:12px 14px}
 
 /* The playroom, each game and competitive views. */
-html body #app .inside .playfield{padding:0;background:transparent;border:0;overflow:visible}
-html body #app .inside .playfield[data-game=menu]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-html body #app .playfield .game-launches{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-html body #app .playfield .game-launches .game-launch{display:grid;align-content:center;gap:5px;justify-items:start;text-align:start;background:var(--app-card);color:var(--app-ink);border:1px solid var(--app-edge);border-radius:16px;padding:14px 16px;min-height:88px;width:100%}
-html body #app .playfield .game-launches .chess-launch{background:var(--ink);color:white;grid-template-columns:40px minmax(0,1fr);align-items:center}
-html body #app .playfield .game-launches .chess-launch>span{font-size:36px;line-height:1;color:var(--lime)}
-html body #app .playfield .game-launches small{font-size:11px;color:var(--app-secondary)}
-html body #app .playfield .game-unit{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;background:var(--app-card);border:1px solid var(--app-edge);padding:8px 14px;border-radius:14px}
-html body #app .playfield .game-unit select{max-width:55%;margin:0}
-html body #app .inside .playfield>button[data-fun=game],html body #app .inside .playfield>button[data-fun=game]:last-child{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;justify-items:start;gap:12px;text-align:start;grid-column:auto;min-height:106px;width:100%;padding:12px;background:var(--app-card);border:1px solid var(--app-edge);border-radius:16px}
-html body #app .playfield .game-art{width:76px;height:76px;display:grid;place-items:center;background:var(--wash);border-radius:14px}
-html body #app .playfield .game-art :is(img,.buddy){width:70px;height:70px}
-html body #app .playfield .game-art-1{background:#fce8ca}
-html body #app .playfield .game-art-2{background:#e8f3d0}
-html body #app .playfield .game-art-3{background:#dceef8}
-html body #app .playfield .game-art-4{background:#f3e0ec}
-html body #app .playfield[data-game]:not([data-game=menu]){display:flex;flex-direction:column;gap:15px;max-width:660px;margin-inline:auto}
-html body #app .playfield[data-game]:not([data-game=menu])>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border-radius:14px;background:var(--app-card);border:1px solid var(--app-edge)}
-html body #app .playfield .scene{min-height:180px;display:flex;align-items:center;justify-content:space-around;padding:16px;border-radius:20px}
-html body #app .playfield[data-game="0"] .scene{background:linear-gradient(145deg,#eaf6d3,#dceef8);color:#17283a}
-html body #app .playfield[data-game="1"] .scene{background:linear-gradient(145deg,#fce8ca,#f0e6ff);color:#4f3525}
-html body #app .playfield[data-game="2"] .scene{background:linear-gradient(145deg,#eae5ff,#d7ebf9);color:#32266a}
-html body #app .playfield .scene .actor :is(img,.buddy){width:116px;height:auto;max-width:100%}
-html body #app .playfield .targets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-html body #app .playfield .targets button{min-height:56px;border:1px solid var(--app-edge);background:var(--app-card);border-radius:12px}
-html body #app .playfield .hunt{width:min(100%,440px);margin-inline:auto;gap:6px}
-html body #app .playfield .hunt button{aspect-ratio:1;min-height:0;padding:0;border-radius:8px}
-html body #app .playfield .memory{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-html body #app .playfield .memory button{height:92px;min-width:0;white-space:normal;overflow-wrap:anywhere}
+/* Learning games use the same row pattern as the curriculum. */
+html body :is(#app .game-library,main.feature-page .arcade){display:grid;grid-template-columns:minmax(0,1fr);gap:24px;width:100%;max-width:600px;margin-inline:auto}
+html body .game-list{display:grid;gap:8px}
+html body .game-unit{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--app-secondary);font-size:14px;padding:10px 0}
+html body .game-unit select{max-width:55%;min-height:44px;background:var(--app-card);color:var(--app-ink);border:1px solid var(--app-edge);border-radius:10px;padding:8px;font:inherit}
+html body .game-option{display:grid;grid-template-columns:56px minmax(0,1fr) 22px;gap:16px;align-items:center;text-align:start;min-height:86px;width:100%;padding:14px 0;border:0;border-bottom:1px solid var(--app-edge);border-radius:0;background:transparent;color:var(--app-ink);box-shadow:none}
+html body .game-option>span:nth-child(2){display:grid;gap:5px;min-width:0}
+html body .game-option b{font-size:16px}
+html body .game-option small{font-size:12px;color:var(--app-secondary)}
+html body .game-symbol{width:52px;height:52px;border-radius:16px;background:var(--wash);display:grid;place-items:center;color:var(--app-link)}
+html body .game-list .game-option:nth-child(2) .game-symbol{background:#fff0df;color:#85551d}
+html body .game-list .game-option:nth-child(3) .game-symbol{background:#e4f3e9;color:#276640}
+html.night body .game-list .game-option:nth-child(2) .game-symbol{background:#46351f;color:#ffd59d}
+html.night body .game-list .game-option:nth-child(3) .game-symbol{background:#283e2d;color:#c1e5cb}
+html body .game-break{border-top:1px solid var(--app-edge);padding-top:16px}
+html body .game-break .game-option{border:0}
+html body .game-break .game-symbol{background:var(--app-tint);color:var(--app-ink)}
+html body .term-notice{display:flex;align-items:flex-start;gap:12px;padding:16px;background:var(--wash);color:var(--app-ink);border-radius:14px}
+html body .term-notice svg{flex:none;color:var(--app-link)}
+html body main.feature-page .arc-memory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+html body main.feature-page .arc-memory button{display:grid;place-items:center;min-height:74px;min-width:0;overflow-wrap:anywhere;white-space:normal;padding:10px;border:1px solid var(--app-edge);border-radius:12px;background:var(--wash);color:var(--app-link);box-shadow:none;font-weight:750}
+html body main.feature-page .arc-memory button.revealed{background:var(--app-card);color:var(--app-ink);border-color:var(--app-link)}
+html body main.feature-page .arc-memory button.matched{background:var(--soft-lime);color:var(--app-ink)}
+html body main.feature-page .arc-head button{display:inline-flex;align-items:center;gap:8px;min-height:44px}
 html body #app .inside .community{padding:20px;background:var(--app-card);border:1px solid var(--app-edge);border-radius:19px}
 html body #app .community form{padding:13px;background:var(--app-tint);border:1px solid var(--app-edge);border-radius:14px}
 html body #app .inside .community .pair button{background:var(--wash);color:var(--app-link);border:1px solid var(--app-edge);min-height:62px}
@@ -690,7 +645,7 @@ html body main.feature-page .arcade .arc-head{position:static;background:transpa
 html body main.feature-page .arcade .game-tile{background:var(--app-card);border:1px solid var(--app-edge);min-height:100px;border-radius:16px;margin:0;padding:14px;gap:14px}
 html body main.feature-page .arcade .game-tile :is(img,.buddy){width:80px;height:80px;flex:none}
 html body main.feature-page .arcade .arc-board{background:var(--app-card);border:1px solid var(--app-edge);border-radius:17px;padding:18px}
-html body main.feature-page .arcade .arc-guide{background:var(--wash)}
+html body main.feature-page .arcade .arc-guide{display:flex;align-items:center;gap:16px;background:var(--wash);padding:18px;border-radius:16px}
 html body main.feature-page .arcade .arc-voices{background:var(--app-card);border:1px solid var(--app-edge);border-radius:14px;padding:10px}
 html body main.feature-page .arcade .arc-voices summary{min-height:44px;display:flex;align-items:center;color:var(--app-link);cursor:pointer}
 
@@ -715,7 +670,6 @@ html body main.feature-page .award .primary{display:block;margin:22px auto 0}
 
 /* Age groups and responsive layouts. */
 html body:is(.little,.junior) #app{--curve:22px}
-html body:is(.little,.junior) #app .map-rail .waypoint .way-face{width:80px;height:80px}
 html body.little #app .map-rail .waypoint .trail-pal{width:min(31%,180px);max-width:31%}
 html body.little #app .exercise-body .coach>img{width:clamp(120px,23vw,200px)!important}
 html body:is(.little,.junior) #app .exercise-body .choices .choice{font-size:18px;min-height:60px}
@@ -734,21 +688,7 @@ html body:is(.little,.junior) #app .exercise-body .choices .choice{font-size:18p
  html body #app .shell .mobile-nav a{font-size:10px;white-space:nowrap;min-width:0;min-height:52px}
  html body #app .shell .mobile-nav a .dock-mark{width:22px;height:22px;padding:4px 10px}
  html body #app .inside .panel,html body main.feature-page .panel{padding:15px}
- html body #app .learn-map .unit-blue{padding:15px;min-height:94px;gap:10px}
- html body #app .learn-map .unit-blue button{font-size:11px;padding:8px 9px}
  html body #app .map-rail .lesson-trail{padding:5px 0;gap:6px}
- html body #app .map-rail .waypoint,html body #app .map-rail .waypoint:nth-of-type(even){grid-template-columns:64px minmax(0,1fr);gap:12px;flex:0 0 108px;min-height:108px;width:calc(100% - 19px);margin-inline-end:19px}
- html body #app .map-rail .waypoint:nth-of-type(even){margin-inline-start:19px;margin-inline-end:0}
- html body #app .map-rail .waypoint .way-face,html body #app .map-rail .waypoint:nth-of-type(even) .way-face{grid-column:1;grid-row:1;width:60px;height:60px;transform:none}
- html body #app .map-rail .waypoint .way-label,html body #app .map-rail .waypoint:nth-of-type(even) .way-label{grid-column:2;grid-row:1;font-size:14px;padding:12px}
- html body #app .map-rail .waypoint .bend{right:-2px;left:auto;width:52px;top:50%;height:106%}
- html body #app .map-rail .waypoint:nth-of-type(even) .bend{right:-19px}
- html body #app .map-rail .waypoint .trail-pal{display:none}
- html body.little #app .map-rail .waypoint.highlight .trail-pal{display:block;position:absolute;inset-inline-end:0;inset-inline-start:auto;top:0;transform:translateY(-12%);width:55px;max-width:55px}
- html body.little #app .map-rail .waypoint.highlight .way-label{padding-inline-end:48px}
- html body #app .map-pager{gap:7px}
- html body #app .map-pager button{font-size:11px;padding:8px}
- html body #app .map-pager span{font-size:10px}
  html body #app .inside .training-list>section.panel{padding:0 13px}
  html body #app .inside .training-list .training-row{gap:10px;min-height:82px}
  html body #app .training-row .training-copy strong{font-size:16px}
@@ -786,11 +726,6 @@ html body:is(.little,.junior) #app .exercise-body .choices .choice{font-size:18p
  html body #app .inside .tale h2{font-size:20px}
  html body #app .inside .tale p{font-size:16px}
  html body #app .inside .tale-choices{grid-template-columns:1fr}
- html body #app .inside .playfield>button[data-fun=game],html body #app .inside .playfield>button[data-fun=game]:last-child{grid-template-columns:1fr;justify-items:center;text-align:center;min-height:128px;gap:6px;padding:11px;font-size:13px}
- html body #app .playfield .scene{min-height:150px;padding:12px}
- html body #app .playfield .scene .actor :is(img,.buddy){width:86px}
- html body #app .playfield .scene .props svg{max-width:64px}
- html body #app .playfield .memory button{height:72px;font-size:12px}
  html body #app .inside .community{padding:14px}
  html body main.feature-page{padding:max(14px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom))}
  html body main.feature-page :is(.reading-dialog,.exam-page) :is(.exam-row,.reading-row){gap:10px;padding:13px}
@@ -818,8 +753,6 @@ html body:is(.little,.junior) #app .exercise-body .choices .choice{font-size:18p
  html body #app .top .stat{font-size:10px;padding:5px}
  html body #app .top .stat svg{width:14px;height:14px}
  html body #app .shell .mobile-nav a{font-size:9px}
- html body #app .map-rail .waypoint,html body #app .map-rail .waypoint:nth-of-type(even){grid-template-columns:54px minmax(0,1fr);gap:8px}
- html body #app .map-rail .waypoint .way-face,html body #app .map-rail .waypoint:nth-of-type(even) .way-face{width:52px;height:52px}
  html body #app .exercise-body .lesson-lead{grid-template-columns:80px minmax(0,1fr)}
  html body #app .exercise-body .coach>img{width:80px!important}
  html body #app .inside .settings-view .setting{padding:10px}
@@ -828,7 +761,6 @@ html body:is(.little,.junior) #app .exercise-body .choices .choice{font-size:18p
  html body main.feature-page :is(.reading-row,.exam-row) .primary{justify-self:start;max-width:none}
 }
 @media(max-height:700px) and (min-width:761px){
- html body #app .map-rail .waypoint{min-height:105px;flex-basis:105px}
  html body #app .exercise-body .coach>img{max-height:120px}
 }
 @media print{html body main.feature-page{height:auto;overflow:visible;background:white;padding:0}html body main.feature-page[data-feature=certificate]>.page-bar,html body main.feature-page .award button{display:none!important}html body main.feature-page .award{color:#111;box-shadow:none;max-width:100%}}
@@ -841,20 +773,15 @@ html body #app .inside .tale :is(h2,p){width:100%;min-width:0;max-width:none;jus
 html body #app .admin-layout .tile-grid>.panel{border:1px solid var(--app-edge);box-shadow:none}
 html body #app :is(.inside,.screen,.onboard,.admin-layout,.account-card) .primary:not(:disabled),
 html body main.feature-page .primary:not(:disabled){color:#0f1015}
-html.night body #app .unit-pills button[aria-pressed=true],
-html.night body #app .learn-map .unit-blue button,
-html.night body #app .map-rail .next-flag{color:#0f1015}
+html.night body #app .unit-pills button[aria-pressed=true]{color:var(--app-link)}
 html.night body #app .learn-map .unit-blue,
 html.night body #app .inside .growth .progress-banner,
-html.night body #app .playfield .game-launches .chess-launch{background:#0f1015;border:1px solid var(--app-edge);color:white}
 html.night body #app .inside .settings-view .volume-step output,
 html.night body #app .inside .settings-view .volume-step span{color:var(--app-ink)}
 @media(max-width:760px){
  html body #app .account-layout{display:flex;align-items:stretch;justify-content:flex-start;min-height:100dvh;height:auto;overflow:visible}
  html body #app .account-layout .account-visual{flex:none;height:auto;min-height:0}
  html body #app .account-layout .account-card{flex:none;min-height:0}
- html body.little #app .map-rail .waypoint.highlight .trail-pal{left:7px;right:auto;top:50%;transform:translateY(-50%);width:42px;max-width:42px}
- html body.little #app .map-rail .waypoint.highlight .way-label{padding-left:52px;padding-right:10px}
  html body #app .inside .tale{grid-template-columns:76px minmax(0,1fr);align-items:center}
 }
 html body.page-chapter #app .inside .island .chapter-count{width:100%;margin:12px 0;padding:10px 12px;gap:8px;color:var(--app-ink)}
@@ -871,12 +798,19 @@ html body main.feature-page[data-feature=arcade] .arcade .arc-guide{width:100%;m
 html body main.feature-page[data-feature=arcade] .arcade .arc-guide :is(img,.buddy){width:76px;height:76px}
 html body main.feature-page[data-feature=arcade] .arcade .arc-built{color:var(--app-link)}
 html body main.feature-page[data-feature=arcade] .arcade button.picked{background:var(--violet);color:white;border-color:var(--violet)}
-html body #app .playfield[data-game] .scene{display:grid;grid-template-columns: minmax(56px,1fr) minmax(0,3fr) minmax(56px,1fr);gap:12px;align-items:center;justify-items:center}
-html body #app .playfield[data-game] .scene .actor,html body #app .playfield[data-game] .scene .props{position:static;inset:auto;min-width:0;max-width:100%;width:auto}
-html body #app .playfield[data-game] .scene strong{min-width:0;max-width:100%;overflow-wrap:anywhere;text-align:center}
 @media(max-width:760px){
- html body #app .playfield[data-game] .scene{grid-template-columns:1fr 1fr;min-height:150px;gap:8px}
- html body #app .playfield[data-game] .scene strong{grid-row:1;grid-column:1/-1;font-size:18px}
- html body #app .playfield[data-game] .scene .actor{grid-row:2;grid-column:1}
- html body #app .playfield[data-game] .scene .props{grid-row:2;grid-column:2}
+ html body #app .main>.inside.map-frame{padding:18px 3px 26px;scrollbar-width:thin}
+ html body #app .learn-map{gap:20px}
+ html body #app .learn-map .unit-blue{padding:16px}
+ html body #app .unit-mascot{width:64px}
+ html body #app .map-rail .waypoint,html body #app .map-rail .waypoint:nth-of-type(even){grid-template-columns:52px minmax(0,1fr) 18px;gap:12px;min-height:90px;padding:12px 0}
+ html body #app .map-rail .waypoint .way-face,html body #app .map-rail .waypoint:nth-of-type(even) .way-face{width:50px;height:50px;border-radius:15px}
+ html body #app .map-rail .lesson-trail:before{inset-inline-start:25px}
+ html body #app .map-rail .way-label strong{font-size:16px}
+ html body .game-option{grid-template-columns:50px minmax(0,1fr) 20px;gap:12px}
+ html body .game-symbol{width:48px;height:48px}
+}
+@media(max-width:350px){
+ html body #app .unit-pills{grid-template-columns:repeat(3,minmax(0,1fr))}
+ html body #app .unit-mascot{display:none}
 }
