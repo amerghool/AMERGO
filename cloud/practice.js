@@ -1,6 +1,6 @@
 import {unitQuestions,unitsFor} from './units.js';
 import {additionalTerms} from './lexicon.js';
-import {moreTerms,moreGrammar} from './more-content.js';
+import {moreTerms} from './more-content.js';
 import {bigTerms} from './big-vocab.js';
 import {generatedGrammar} from './grammar-bank.js';
 import {tracks,questions as demo} from './engine.js';
@@ -10,6 +10,7 @@ const uniq=a=>[...new Set(a)];
 const mixOptions=(answer,others)=>[answer,...uniq(others).filter(x=>x!==answer).slice(0,3)];
 function basePracticeBank(grade,term,unit,track){
  if(term!==1){
+  if(track==='grammar')return [];
   const bank=demo(grade,track);
   return bank.flatMap(q=>{
    if(q.type!=='choice')return [{...q,level:2,unit:0,audio:q.audio===q.answer?null:q.audio}];
@@ -24,22 +25,18 @@ function basePracticeBank(grade,term,unit,track){
    return [easy,{...written,id:q.id+'-med',level:1},{...written,id:q.id+'-hard',level:2}];
   });
  }
- const original=unitQuestions(grade,track,unit);
  if(track==='grammar'){
-  // One copy of each grammar sentence per unit, whichever source it
-  // came from, so the same question never returns with another answer.
-  const seenGrammar=new Set();
-  const grammarBase=[...original,...moreGrammar(grade,unit),...generatedGrammar(grade,unit)].filter(q=>{
-   const k=q.word.toLowerCase();
-   if(seenGrammar.has(k))return false;
-   seenGrammar.add(k);return true;
-  });
-  return grammarBase.flatMap(q=>[
-  {...q,unit,level:0},
-  {...q,id:q.id+'-recall',unit,level:1,type:'typing',options:null,prompt:'اكتب الجزء الناقص بالإنجليزية'},
-  {...q,id:q.id+'-master',unit,level:2,type:'typing',options:null,prompt:'أكمل الجملة من غير اختيارات (تثبيت)'}
- ]);
+  // Unit-scoped, original rule exercises from the single source registry.
+  // Hard typing is used only with an explicit base-word cue; otherwise
+  // choices remain available to avoid marking legitimate alternative answers wrong.
+  return generatedGrammar(grade,unit).flatMap(q=>[
+   q,
+   {...q,id:q.id+'-apply',level:1,prompt:'اختر الصيغة المناسبة',options:[...q.options.slice(1),q.options[0]]},
+   q.cue?{...q,id:q.id+'-master',level:2,type:'typing',word:q.word+' ('+q.cue+')',options:null,prompt:'اكتب الصيغة الصحيحة للكلمة بين القوسين'}:
+    {...q,id:q.id+'-master',level:2,prompt:'ثبّت القاعدة: اختر الإجابة الصحيحة',options:[q.options[1],q.options[0],q.options[2]]}
+  ]);
  }
+ const original=unitQuestions(grade,track,unit);
  const base=original.filter(q=>q.id.endsWith('-meaning')).map(q=>({en:q.word,ar:q.answer,id:q.id.slice(0,-8),example:(()=>{const e=original.find(x=>x.id===q.id.slice(0,-8)+'-recall')?.explanation||'';return /[=ء-ي]/.test(e)?'':e})()}));
  const seen=new Set(base.map(x=>x.en.toLowerCase()));
  const extra=[...additionalTerms(grade,unit,track).map(([en,ar])=>({en,ar,example:'',pos:track==='verbs'?'فعل':'اسم'})),
@@ -61,7 +58,7 @@ const practiceCache=new Map();
 export function practiceBank(grade,term,unit,track){
  const cacheKey=grade+'-'+term+'-'+unit+'-'+track;
  if(practiceCache.has(cacheKey))return practiceCache.get(cacheKey);
- const result=buildPracticeBank(grade,term,unit,track);
+ const result=buildPracticeBank(grade,term,unit,track).map(q=>q.track==='grammar'?q:{...q,grade,term,scope:'supplementary',teacherApproved:false});
  practiceCache.set(cacheKey,result);
  return result;
 }

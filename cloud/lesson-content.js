@@ -3,116 +3,16 @@ import { lessons } from './lessons.js';
 import { scopeBank } from './practice.js';
 import { verbForms } from './verb-forms.js';
 
-// [grammar focus title, simple Arabic explanation, example] per grade/unit.
-const GRAMMAR_FOCUS = [
-  [
-    ['verb to be (am / is / are)', 'مع I نستخدم am، ومع he/she/it نستخدم is، ومع you/we/they نستخدم are. ونعرّف بالاسم: My name is…', 'I am a student. She is kind. We are friends.'],
-    ['a + colour + shape / plurals', 'نصف الشكل بلونه قبل الاسم: a red circle. وبعد الأعداد أكبر من واحد نستخدم الجمع: two squares.', 'This is a blue square. Two circles are red.'],
-    ['my / your / his / her', 'قبل الاسم نستخدم صفة الملكية: my خاصتي، your خاصتك، his خاصته، her خاصتها.', 'This is my mother. He is her brother.'],
-    ['can / have-has', 'بعد can يأتي الفعل الأساسي بدون إضافات. ومع I/you/we/they نستخدم have، ومع he/she/it نستخدم has.', 'I can see. She has two hands.'],
-    ['present simple', 'للعادات والحقائق: مع الجمع نستخدم الفعل كما هو، ومع المفرد نضيف s. وبعد can فعل أساسي.', 'Cows eat grass. The duck swims. A duck can swim.'],
-    ['can / cannot', 'can تعني يستطيع وcannot تعني لا يستطيع، وبعدهما فعل أساسي بدون إضافات.', 'Birds can fly. Fish cannot fly.'],
-  ],
-  [
-    ['greetings / this-that', 'نحيي ونعرّف بأنفسنا: My name is… ونسأل What is your name? وthis للمفرد القريب وthat للمفرد البعيد.', 'Good morning. This is my pen. That is the door.'],
-    ['how many / a-an', 'بعد how many نستخدم الجمع. وقبل صوت متحرك نستخدم an، وقبل صوت ساكن نستخدم a.', 'How many pencils? This is an orange.'],
-    ['imperatives', 'الأمر يبدأ بالفعل الأساسي: Stand up. والنفي: Do not run. ومع we نستخدم الفعل الأساسي.', 'Listen and repeat. Please open your book.'],
-    ['daily routines / at + time', 'مع الساعة نستخدم at، ومع he/she نضيف s للفعل في المضارع البسيط.', 'She eats breakfast at seven.'],
-    ['in / on / under', 'in داخل، on فوق سطح، under تحت، behind خلف، next to بجوار.', 'The cat is in the garden. The cup is on the table.'],
-    ['there is / there are', 'there is للمفرد وthere are للجمع.', 'There is a bed. There are two chairs.'],
-  ],
-  [
-    ['present simple / verb to be', 'نصف العادات بالمضارع البسيط ونضيف s مع he/she/it. ومع I نستخدم am ومع we نستخدم are.', 'She shares her ideas. We are friends.'],
-    ['possessive adjectives', 'قبل الاسم نستخدم my/your/his/her/our/their حسب المالك.', 'Ali is with his father. Mona helps her mother.'],
-    ['past simple / prepositions', 'للماضي نضيف ed غالبًا وبعض الأفعال تتغير: find → found. وbetween بين، under تحت، by bus بالحافلة.', 'We visited the museum. We travelled by bus.'],
-    ['past simple / sequence', 'نرتب أحداث القصة بـ first, then, finally، والأحداث المنتهية بالماضي البسيط.', 'First he found a map. Then he followed it. Finally, he found the treasure.'],
-    ['everyone / let us', 'everyone مفرد ويأخذ has/is. وبعد Let us يأتي الفعل الأساسي: Let us share.', 'Everyone has a job. Let us work together.'],
-    ['present continuous / want to', 'لحدث يحدث الآن: am/is/are + فعل + ing. وبعد want to فعل أساسي، وdream about تعني يحلم بـ.', 'She is drawing now. I want to be a doctor.'],
-  ],
-  [
-    ['sense verbs + adjective', 'نستخدم see/hear/smell/taste/feel لوصف الحواس، وبعد smell/taste/look/feel تأتي صفة لا حال.', 'The bread smells nice. We hear with our ears.'],
-    ['present simple questions and negatives', 'سؤال المضارع البسيط مع you/we/they يبدأ بـ Do، ومع he/she/it ننفي بـ does not وبعدها الفعل الأساسي.', 'Do you help your neighbours? He does not collect litter.'],
-    ['comparatives', 'للمقارنة بين اثنين نضيف er + than غالبًا: bigger than. وcannot تعني لا يستطيع.', 'Elephants are bigger than lions. Penguins cannot fly.'],
-    ['superlatives / prepositions', 'للمقارنة مع الكل نستخدم the + est: the longest river. وbetween بين وin داخل وon على.', 'The Nile is the longest river in Egypt.'],
-    ['superlatives / jobs', 'المفرد في المضارع البسيط يضيف s: A baker makes bread. وللمقارنة مع الكل: the tallest.', 'A nurse helps sick people. This is the tallest building.'],
-    ['share with / kind to', 'share with تعني يشارك مع، وkind to تعني طيّب مع. والجمع يأخذ فعلًا أساسيًا: Kind words make people happy.', 'Share your toys with your friend. Be kind to everyone.'],
-  ],
-  [
-    ['frequency adverbs / should', 'ظروف التكرار always/usually/often/sometimes/never تأتي قبل الفعل الرئيسي وبعد verb to be. وshould للنصيحة ويليها فعل أساسي.', 'I always eat breakfast. We should choose healthy food.'],
-    ['some / any / every', 'في الإثبات نستخدم some، وفي السؤال غالبًا any. وevery + اسم مفرد: every morning.', 'There is some water. Do you have any snacks?'],
-    ['first conditional / past simple', 'الشرط الأول: If + مضارع بسيط، ثم will + فعل أساسي. وكلمات مثل last night تدل على الماضي.', 'If it rains, we will stay at home.'],
-    ['at / on / in (time) / past simple', 'at مع الساعة، on مع الأيام، in مع أجزاء اليوم. وlast week تدل على الماضي.', 'We meet on Monday in the afternoon. Volunteers cleaned the park last week.'],
-    ['should / must / comparatives', 'should للنصيحة وmust للضرورة وبعدهما فعل أساسي. والمقارنة: cleaner than.', 'We must save water. Wind energy is cleaner than coal.'],
-    ['keep + object + adjective', 'keep + مفعول + صفة: Trees keep the air clean. والجمع يأخذ keep بدون s.', 'Keep the river clean. Trees keep the air clean.'],
-  ],
-  [
-    ['famous for / passive voice', 'famous for تعني مشهور بـ. والمبني للمجهول في الماضي: was/were + التصريف الثالث + by.', 'Luxor is famous for its temples. The temple was built by ancient Egyptians.'],
-    ['present continuous / protect from', 'لحدث يحدث الآن: am/is/are + فعل + ing. وprotect from تعني يحمي من.', 'The gardener is watering the plants. Protect animals from danger.'],
-    ['present simple facts / can', 'الحقائق العامة بالمضارع البسيط ونضيف s مع المفرد. وبعد can وable to فعل أساسي.', 'The bridge goes over the Nile. A paramedic can help people.'],
-    ['must not / should / so', 'must not للمنع وshould للنصيحة وبعدهما فعل أساسي. وso تعني لذلك، وis used تعني يُستخدم.', 'We must not waste water. Resources are limited, so we must save them.'],
-    ['past simple / made in-of', 'سؤال الماضي يبدأ بـ Did وبعده الفعل الأساسي. وmade in + بلد، وmade of + مادة.', 'Did they visit the museum? This cotton is made in Egypt.'],
-    ['turn off / every', 'turn off تعني يغلق وturn on تعني يشغّل. وevery + اسم مفرد ويأخذ فعلًا مفردًا.', 'Turn off the tap. Every drop is important.'],
-  ],
-  [
-    ['present simple / must not', 'للعادات بالمضارع البسيط ونضيف s مع المفرد، وnever تعني أبدًا. وmust not للمنع ويليها فعل أساسي.', 'He checks his email every morning. You must not share your password.'],
-    ['first conditional / present continuous', 'الشرط الأول: If + مضارع، ثم will + فعل. ولحدث الآن: am/is/are + فعل + ing.', 'If you review daily, you will remember better. They are taking notes now.'],
-    ['past simple / known for', 'سؤال الماضي يبدأ بـ Did وبعده الفعل الأساسي. وknown for تعني معروف بـ.', 'Did they enter the competition? He is known for his courage.'],
-    ['first conditional / before', 'الشرط الأول: If + مضارع، ثم will + فعل. وbefore تعني قبل أن، وask for تعني يطلب.', 'Think before you decide. If we hurry, we will catch the bus.'],
-    ['going to / will', 'لخطة مستقبلية: am/is/are going to + فعل أساسي. وwill + فعل أساسي للمستقبل، وwant to + فعل أساسي.', 'She is going to become a doctor. We will visit the fair tomorrow.'],
-    ['must / other / every', 'must + فعل أساسي للضرورة. وother + جمع، وevery + مفرد.', 'We must respect other cultures. Every country matters.'],
-  ],
-  [
-    ['present simple and continuous / enjoy + -ing', 'every week تدل على عادة بالمضارع البسيط، وnow تدل على حدث الآن بالمضارع المستمر. وبعد enjoy فعل + ing.', 'She takes online lessons every week. Look! They are making a video now.'],
-    ['passive voice / must', 'المبني للمجهول: am/is/are + التصريف الثالث. وmust + فعل أساسي، وthink before you post.', 'Your privacy must be protected. Photos are shared with permission.'],
-    ['past continuous / with + noun', 'الماضي المستمر: was/were + فعل + ing لحدث كان مستمرًا. وwith courage تعني بشجاعة.', 'While they were studying, the phone rang. She faced the challenge with courage.'],
-    ['passive voice / because-so-although', 'المبني للمجهول في الماضي: was + التصريف الثالث + by. وbecause لأن، so لذلك، although بالرغم من.', 'The painting was painted by a young artist. It was late, so we went home.'],
-    ['comparatives and superlatives', 'للمقارنة بين اثنين: er + than، وللمقارنة مع الكل: the + est أو the most + صفة طويلة.', 'Cairo is bigger than Alexandria. That is the most famous landmark.'],
-    ['conditionals / passive voice', 'الشرط الأول: If + مضارع، will + فعل. والشرط الثاني: If + ماضي، would + فعل. والمبني للمجهول: was tested by.', 'If we test the device, we will find problems. The machine was tested by engineers.'],
-  ],
-  [
-    ['present perfect / more + adjective', 'المضارع التام: has/have + التصريف الثالث، وsince + بداية زمنية. والصفات الطويلة تأخذ more: more confident.', 'She has improved her confidence since 2023. She has become more confident.'],
-    ['third conditional / before', 'الشرط الثالث: If + had + التصريف الثالث، ثم would have + التصريف الثالث. وbefore تعني قبل أن.', 'If she had called earlier, we would have talked. Listen before you reply.'],
-    ['future passive / can', 'المبني للمجهول في المستقبل: will be + التصريف الثالث. وبعد can فعل أساسي.', 'The robot will be tested tomorrow. AI can generate pictures.'],
-    ['too much / too many', 'too much + اسم لا يعد، وtoo many + اسم جمع. وshould/must + فعل أساسي.', 'Too much screen time hurts your eyes. Too many games waste time.'],
-    ['imperatives / help + base verb', 'الأمر يبدأ بالفعل الأساسي. وhelp + مفعول + فعل أساسي. وstarts with تعني يبدأ بـ.', 'Identify the problem first. Feedback helps us improve the design.'],
-    ['reported speech', 'في الكلام المنقول: am/is تصبح was، are تصبح were، will تصبح would، can تصبح could، والمضارع يصبح ماضيًا.', 'She said she was tired. He said he would read it.'],
-  ],
-];
+import { unitGrammar } from './grammar-bank.js';
+import { curriculumCoverage } from './curriculum-rules.js';
 
-export function grammarFocus(grade, unit) {
-  const row = GRAMMAR_FOCUS[grade - 1]?.[unit - 1];
-  return row ? { title: row[0], explanation: row[1], example: row[2] } : null;
+// The revision source supports unit-level topics. Do not guess a lesson
+// placement based on its title or distribute a unit's exercises by count.
+export function grammarFocus(grade,unit){
+ const list=unitGrammar(grade,1,unit);
+ return list.length?{title:list.map(r=>r.title).join(' / '),explanation:list.map(r=>r.explanation).join(' '),example:list.map(r=>r.example).join(' ')}:null;
 }
-
-const NO_GRAMMAR_TITLE = [
-  /phonics/i,
-  /story time/i,
-  /team-project/i,
-  /^let[’']s talk$/i,
-  /think and create/i,
-  /^writing/i,
-  /let[’']s write/i,
-  /writing about/i,
-  /read and write/i,
-  /performance review/i,
-  /listen up/i,
-  /goha/i,
-  /old lion/i,
-  /last house/i,
-  /giving tree/i,
-  /two frogs/i,
-  /proud rose/i,
-  /bundle of sticks/i,
-];
-
-export function lessonHasGrammar(grade, unit, lessonNumber) {
-  const unitLessons = lessons(grade, unit);
-  const lesson = unitLessons[lessonNumber - 1];
-  if (!lesson) return false;
-  // A one-lesson unit is a story unit: it carries no grammar point.
-  if (unitLessons.length === 1) return false;
-  return !NO_GRAMMAR_TITLE.some((pattern) => pattern.test(lesson.title));
-}
+export function lessonHasGrammar(){return false;}
 
 function chunk(items, count, index) {
   if (!items.length || count < 1) return [];
@@ -147,9 +47,8 @@ function buildLessonContent(grade, unit, lessonNumber) {
     const base = q.id.replace(/-(meaning|reverse|recall|listen|spell|cloze|order|listen-sentence)$/, '');
     return termIds.has(base);
   });
-  const focusTitle=grammarFocus(grade,unit)?.title||'';
-  const usePast=grade>=3&&/past|reported speech|second conditional|third conditional|perfect|passive|made in/i.test(focusTitle);
-  const useParticiple=grade>=6&&/perfect|passive|third conditional|made in/i.test(focusTitle);
+  // No lesson-specific conjugation target until a full lesson source is reviewed.
+  const usePast=false,useParticiple=false;
   const verbExercises=myVerbs.flatMap(q=>{
     const forms=verbForms(q.word),others=verbs.map(v=>verbForms(v.word)),out=[];
     if(usePast)out.push({
@@ -164,51 +63,7 @@ function buildLessonContent(grade, unit, lessonNumber) {
     });
     return out;
   });
-  // Grammar belongs to the lesson, not the whole unit: the unit's
-  // grammar sentences are partitioned, without overlap, among only the
-  // lessons that carry grammar, and each such lesson shows its own
-  // part of the focus (title part, explanation sentence, and examples
-  // completed from its own questions). Lessons without grammar get no
-  // grammar questions at all.
-  const hasGrammar = lessonHasGrammar(grade, unit, lessonNumber);
-  const grammarLessons = unitLessons.filter((l) => lessonHasGrammar(grade, unit, l.n));
-  const grammarPos = grammarLessons.findIndex((l) => l.n === lessonNumber);
-  const grammarBase = bank.filter((q) => q.track === 'grammar' && q.level === 0);
-  const myGrammarBase = hasGrammar ? chunk(grammarBase, Math.max(1, grammarLessons.length), grammarPos) : [];
-  const myGrammarWords = new Set(myGrammarBase.map((q) => q.word));
-  const grammarSlice = hasGrammar
-    ? bank.filter((q) => q.track === 'grammar' && myGrammarWords.has(q.word))
-    : [];
-  const lessonGrammar = (() => {
-    if (!hasGrammar) return null;
-    const focus = grammarFocus(grade, unit);
-    if (!focus) return null;
-    const titleParts = [];
-    { let depth = 0, cur = '';
-      for (let i = 0; i < focus.title.length; i++) {
-        const ch = focus.title[i];
-        if (ch === '(') depth++;
-        if (ch === ')') depth--;
-        if (depth === 0 && focus.title.startsWith(' / ', i)) { titleParts.push(cur.trim()); cur = ''; i += 2; continue; }
-        cur += ch;
-      }
-      if (cur.trim()) titleParts.push(cur.trim());
-    }
-    const sentences = focus.explanation.split(/(?<=\.)\s+/).map((t) => t.trim()).filter(Boolean);
-    const part = Math.min(grammarPos, titleParts.length - 1);
-    const steps = [
-      'في هذا الدرس تتعرّف على القاعدة وتستخدمها في جمل قصيرة.',
-      'في هذا الدرس تطبّق القاعدة مع فاعل مختلف وتلاحظ ما يتغيّر في الصيغة.',
-      'في هذا الدرس تثبّت القاعدة في جمل جديدة من موضوع الدرس.',
-      'في هذا الدرس تراجع القاعدة بتطبيق أوسع قبل الانتقال لما بعدها.',
-    ];
-    const examples = myGrammarBase.slice(0, 2).map((q) => q.word.replace('___', q.answer));
-    return {
-      title: titleParts[part] + (grammarPos >= titleParts.length ? ' — تطبيق هذا الدرس' : ''),
-      explanation: ((sentences[Math.min(grammarPos, sentences.length - 1)] || focus.explanation).replace(/^و(?=[\u0600-\u06FF])/, '')) + ' ' + steps[Math.min(grammarPos, steps.length - 1)],
-      example: examples.length ? examples.join(' ') : focus.example,
-    };
-  })();
+  const hasGrammar=false,grammarSlice=[],myGrammarBase=[],lessonGrammar=null;
   const extraExercises = myTerms.flatMap((q) => {
     const out = [];
     const example = q.example || '';
@@ -339,7 +194,7 @@ export function coverageCounts() {
     verbEntries: verbTotal,
     uniqueWords: uniqueWords.size,
     uniqueVerbs: uniqueVerbs.size,
-    grammarFocuses: GRAMMAR_FOCUS.flat().length,
+    grammarFocuses: curriculumCoverage().filter(c=>c.ruleIds.length>0).length,
     lessonExercises: exerciseTotal,
     grammarExerciseSlots: grammarTotal,
     lessonsWithGrammar: withGrammar,

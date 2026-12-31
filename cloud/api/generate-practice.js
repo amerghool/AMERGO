@@ -1,4 +1,4 @@
-// Send only reviewed curriculum content to Groq, never student text or identifiers.
+// AI extension is supplementary vocabulary only. Unit grammar is source-bound and not free-generated.
 import {createClient} from '@supabase/supabase-js';
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from '../config.js';
 import {unitsFor} from '../units.js';
@@ -21,15 +21,15 @@ export function validateGenerated(raw,targets){
  if(new Set(options.map(norm)).size!==options.length||!options.some(x=>norm(x)===a)||options.some(x=>!allowed.has(norm(x))))return [];
  const reviewed=options.map(x=>v.options.find(y=>norm(y)===norm(x)));
  seen.add(v.id);sentences.add(norm(sentence));
- return [{id:'ai-'+crypto.randomUUID(),track:v.track,unit:v.unit,level:2,type:'choice',word:sentence,answer:v.answer,options:reviewed,prompt:v.track==='grammar'?'اختر الصيغة الصحيحة في سياق جديد':'اختر الكلمة التي تُكمل المعنى',explanation:v.explanation,generated:true}];
+ return [{id:'ai-'+crypto.randomUUID(),track:v.track,unit:v.unit,level:2,type:'choice',word:sentence,answer:v.answer,options:reviewed,prompt:v.track==='grammar'?'اختر الصيغة الصحيحة في سياق جديد':'اختر الكلمة التي تُكمل المعنى',explanation:v.explanation,generated:true,scope:'supplementary',teacherApproved:false}];
  });
 }
 export function targetsFor(grade,unit,track){
- const bank=scopeBank(grade,1,unit,track),pool=bank.filter(q=>q.type==='choice'&&((q.track==='grammar'&&q.level===0)||(q.track!=='grammar'&&q.level===1))&&q.options?.length>=3&&/^[A-Za-z][A-Za-z '\-]{0,59}$/.test(q.answer));
+ const bank=scopeBank(grade,1,unit,track),pool=bank.filter(q=>q.type==='choice'&&q.track!=='grammar'&&q.level===1&&q.options?.length>=3&&/^[A-Za-z][A-Za-z '\-]{0,59}$/.test(q.answer));
  const unique=[...new Map(pool.map(q=>[q.track+':'+q.answer.toLowerCase(),q])).values()];
  for(let i=unique.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[unique[i],unique[j]]=[unique[j],unique[i]]}
  if(track!=='all')return unique.slice(0,8);
- const out=[];for(const k of ['words','verbs','grammar'])out.push(...unique.filter(q=>q.track===k).slice(0,3));return out.slice(0,9);
+ const out=[];for(const k of ['words','verbs'])out.push(...unique.filter(q=>q.track===k).slice(0,3));return out.slice(0,9);
 }
 export async function handler(request,{env=process.env,fetcher=fetch,clientFactory=createClient}={}){
  if(request.method!=='POST')return reply(405,{error:'Method not allowed'});

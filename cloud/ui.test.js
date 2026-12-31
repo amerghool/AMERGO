@@ -40,10 +40,12 @@ test('onboarding, practice, saved XP and age/term switching',async()=>{
  }
  assert.match(app.innerHTML,/وصلت للكنز/);click({},'continue-practice');assert.match(app.innerHTML,/تحدي المتاهة/)
  click({nav:'home'});click({chapter:'1-0'});assert.match(app.innerHTML,/A Day in My Digital Life/)
- for(const section of ['words','verbs','grammar','listen','all']){
+ assert.doesNotMatch(app.innerHTML,/data-section="grammar"/);assert.match(app.innerHTML,/data-learn="grammar"/);
+ for(const section of ['words','verbs','listen','all']){
  click({section});assert.doesNotMatch(app.innerHTML,/data-live=/)
  if(section==='listen')assert.match(app.innerHTML,/اسمع النص/)
  click({},'exit');assert.match(app.innerHTML,/الاستماع/)
  }
+ click({learn:'grammar',unit:'1'});assert.match(app.innerHTML,/شرح القواعد/);assert.match(app.innerHTML,/Adverbs of frequency/);assert.doesNotMatch(app.innerHTML,/First conditional/);click({start:'grammar',unit:'1'});assert.match(app.innerHTML,/اختر الإجابة الصحيحة/);click({},'exit');
  click({nav:'review'});assert.doesNotMatch(app.innerHTML,/data-nav="tutor"|data-live=|أميرجو AI|data-study-chat/);assert.match(app.innerHTML,/data-teach/);
 });

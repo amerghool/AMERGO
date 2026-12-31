@@ -1,5 +1,6 @@
 import { lessons } from './lessons.js';
 import { lessonContent } from './lesson-content.js';
+import { scopeBank } from './practice.js';
 import { unitsFor } from './units.js';
 function seededShuffle(items, seedText) {
   let seed = 0;
@@ -51,6 +52,14 @@ export function buildQuestions(grade, scope, count, types, marksEach, seedText) 
       }
     }
   }
+  // Unit/term practice may include unit-level reviewed-source topics;
+  // single lessons may not claim those topics.
+  if(scope.kind==='unit'||scope.kind==='full'){
+    const grammar=scopeBank(grade,1,scope.kind==='unit'?scope.unit:0,'grammar');
+    for(const q of grammar){
+      if(q.level===0&&types.includes('choice')||q.type==='typing'&&types.includes('completion'))pool.push({...q,marks:marksEach});
+    }
+  }
   const objective = seededShuffle([...new Map(pool.map(q=>[q.id,q])).values()], seedText);
   const free = seededShuffle(freePool, seedText + '-free');
   const freeCount = types.includes('free') ? Math.min(free.length, (types.length===1 ? count : Math.max(1, Math.round(count / 5)))) : 0;
@@ -62,8 +71,8 @@ export function buildQuestions(grade, scope, count, types, marksEach, seedText) 
 
 export function standardTests(grade,term){
  if(term!==1)return [];
- return [...unitsFor(grade,term).map(u=>({id:`t1-g${grade}-u${u.number}`,grade,term,title:'اختبار الوحدة '+u.number+': '+u.title,scope:{kind:'unit',unit:u.number},count:15,types:['choice','completion','free'],marksEach:1})),
- {id:`t1-g${grade}-full`,grade,term,title:'اختبار الترم الأول الشامل',scope:{kind:'full'},count:30,types:['choice','completion','free'],marksEach:1}];
+ return [...unitsFor(grade,term).map(u=>({id:`t1-g${grade}-u${u.number}`,grade,term,title:'تدريب الوحدة '+u.number+': '+u.title,scope:{kind:'unit',unit:u.number},count:15,types:['choice','completion','free'],marksEach:1})),
+ {id:`t1-g${grade}-full`,grade,term,title:'تدريب الترم الأول الشامل',scope:{kind:'full'},count:30,types:['choice','completion','free'],marksEach:1}];
 }
 export function validateDefinition(t){
  if(!t||!Number.isInteger(t.grade)||t.grade<1||t.grade>9||t.term!==1||typeof t.title!=='string'||!t.title.trim()||t.title.length>80||!Number.isInteger(t.count)||t.count<1||t.count>60||!Number.isInteger(t.marksEach)||t.marksEach<1||t.marksEach>10||!Array.isArray(t.types)||!t.types.length||t.types.some(x=>!['choice','completion','free'].includes(x)))return false;
