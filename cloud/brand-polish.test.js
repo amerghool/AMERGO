@@ -33,3 +33,15 @@ test('deprecated identity colors removed and mobile access to policy preserved',
  assert.match(css,/--app-ink:var\(--ink\)/)
  assert.match(css,/@media\(max-width:760px\)\{html body #app \.community-privacy\{display:block/)
 })
+
+test('interface colors follow the approved mark without the old violet accent',async()=>{
+ const mark=await readFile('icons/mark.svg','utf8')
+ const css=await readFile('identity.css','utf8')
+ assert.match(mark,/fill="#c8f93a"/)
+ assert.match(mark,/fill="#0f1015"/)
+ assert.match(css,/--ink:#0f1015;[^\n]*--lime:#c8f93a/)
+ assert.match(css,/\.waypoint\.highlight \.way-face\{background:var\(--lime\);border-color:var\(--lime\);color:var\(--ink\)/)
+ for(const file of ['identity.css','journey.css','styles.css','friends.css','privacy.html','offline.html']){
+  assert.doesNotMatch(await readFile(file,'utf8'),/#5639f5\b/i)
+ }
+})

@@ -6,7 +6,7 @@
 .den,.quest{text-align:center}.cast-row,.gear,.trail-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
 .gear{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cast-row button,.gear button,.trail-tools button,.quest button{font:inherit;font-weight:800;border-radius:18px;background:#eaf2ff;padding:10px 4px;color:#153f84;box-shadow:0 4px #cadcf7;min-height:48px;cursor:pointer}
-.cast-row button[aria-pressed=true],.quest button{background:#5639f5;color:white}
+.cast-row button[aria-pressed=true],.quest button{background:#0f1015;color:white}
 .cast-row :is(img,.buddy){display:block;width:min(86px,95%);margin:auto}
 .my-pal{position:relative;display:inline-block;width:112px;flex:none;isolation:isolate}
 .my-pal :is(img,.buddy){width:100%;aspect-ratio:1;object-fit:contain}
@@ -569,7 +569,7 @@ html.night #app .instant-tip:has(b){background:var(--app-tint);color:var(--app-i
 #app .lesson .coach .pal-line:not([hidden]){display:block;position:absolute;inset-inline:0;bottom:0;pointer-events:none;color:#1146ae;font-size:15px;font-weight:900;line-height:1.6;text-align:center;text-shadow:0 0 3px white,0 0 6px white,0 0 9px white;background:linear-gradient(transparent,#fffffff5 48%);z-index:1}
 
 /* Shared navigation, surfaces and controls across the student and teacher views. */
-:root{--app-bg:#f2f4f2;--app-card:white;--app-ink:#0f1015;--app-secondary:#64666d;--app-edge:#e2e5e3;--app-tint:#f2f4f2;--app-link:#5639f5;--app-pad:clamp(12px,2vw,22px);--app-gap:clamp(12px,1.5vw,18px);--app-radius:20px;--app-width:960px}
+:root{--app-bg:#f2f4f2;--app-card:white;--app-ink:#0f1015;--app-secondary:#64666d;--app-edge:#e2e5e3;--app-tint:#f2f4f2;--app-link:#0f1015;--app-pad:clamp(12px,2vw,22px);--app-gap:clamp(12px,1.5vw,18px);--app-radius:20px;--app-width:960px}
 html.night{--app-bg:#0d192d;--app-card:#152641;--app-ink:#f1f6ff;--app-secondary:#b8cce7;--app-edge:#334e73;--app-tint:#233f69;--app-link:#a4caff}
 html body #app .shell,html body #app .main,html body #app .main>.top,html body main.feature-page{background:var(--app-bg)}
 #app .shell .main{width:100%;max-width:none;min-width:0;align-self:start}
@@ -680,7 +680,7 @@ html body #app .lesson:has([data-player]) h1{font-size:17px}
 }
 
 /* AMERGO • daylight */
-html:not(.night) body #app{--app-ink:#0f1015;--app-card:#fff;--app-tint:#f2f4f2;--app-link:#5639f5;--app-edge:#e2e5e3}
+html:not(.night) body #app{--app-ink:#0f1015;--app-card:#fff;--app-tint:#f2f4f2;--app-link:#0f1015;--app-edge:#e2e5e3}
 html:not(.night) body #app :is(.main,.inside,.shell,.account-layout){background:#f3f7ff}
 html body #app .shell .main>.top{padding:8px 2px;margin-bottom:4px;background:transparent;border:none;box-shadow:none}
 html body #app .inside>.page-bar,html body main.feature-page>.page-bar{background:transparent;border:0;box-shadow:none;padding:5px 2px 12px;gap:10px}
@@ -764,7 +764,7 @@ html body #app .playfield>button[data-fun="game"]:last-child{grid-column:1/-1;fl
 #app .launches .dock-mark{width:54px;height:54px;padding:10px;border-radius:19px;background:#dcedff;box-shadow:0 3px #c1dbff}
 #app .launches button:nth-child(2) .dock-mark{background:#fff0cc;box-shadow:0 3px #ffdaa0}
 #app .launches button:nth-child(3) .dock-mark{background:#d3faee;box-shadow:0 3px #abeedb}
-#app .launches button:nth-child(4) .dock-mark{background:#efe7ff;box-shadow:0 3px #dfcaff}
+#app .launches button:nth-child(4) .dock-mark{background:#efe7ff;box-shadow:0 3px #e0efb9}
 #app .launches button:active .dock-mark{transform:translateY(3px);box-shadow:none}
 html body #app .inside.map-frame>.page-bar{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;padding:0}
 html body #app .map-tools .hello{background:radial-gradient(ellipse 70% 135% at 14% 120%,#6cd9ff 0 44%,#3f95ff 44.5% 62%,transparent 62.5%),linear-gradient(125deg,#137bff,#1039bc);border-radius:28px;min-height:164px;padding:20px}
@@ -845,7 +845,7 @@ html body.page-chapter #app .inside .island .chapters button :is(img,.buddy){wid
 html body.page-chapter #app .inside .island .chapter-count{padding:4px 10px;margin:2px auto 8px}
 
 /* AMERGO Studio • 2D character system / app canvas */
-:root{--studio-blue:#5639f5;--studio-ink:#0f1015;--studio-orange:#ff9129;--studio-line:#e2e5e3;--studio-muted:#64666d}
+:root{--studio-blue:#0f1015;--studio-ink:#0f1015;--studio-orange:#ff9129;--studio-line:#e2e5e3;--studio-muted:#64666d}
 html:not(.night) body #app{--app-ink:var(--studio-ink);--app-link:var(--studio-blue);--app-card:#fff;--app-tint:#f2f4f2;--app-edge:var(--studio-line)}
 html:not(.night) body #app :is(.shell,.main,.inside,.account-layout){background:#fff}
 html body #app .shell{height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:row;width:100%;max-width:none}
@@ -877,7 +877,7 @@ html body #app .tiny-profile{border:0;box-shadow:none;border-radius:20px;backgro
 html body #app .tiny-profile :is(.buddy,img){height:58px;width:58px;object-fit:contain}
 html body #app .unit-pills{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;flex:0 0 auto}
 html body #app .unit-pills button{height:39px;border:1.5px solid var(--app-edge);color:var(--app-ink);background:var(--app-card);border-radius:11px;font-weight:800;box-shadow:none}
-html body #app .unit-pills button[aria-pressed=true]{color:#fff;background:#5639f5;border-color:#5639f5;box-shadow:0 3px #0e42ac}
+html body #app .unit-pills button[aria-pressed=true]{color:#fff;background:#0f1015;border-color:#0f1015;box-shadow:0 3px #0e42ac}
 html body #app .unit-blue{color:#fff;background:#145bdc;display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:17px;padding:13px 16px;min-height:72px;flex:0 0 auto}
 html body #app .unit-blue h2{color:#fff;font-size:18px;line-height:1.25;margin:3px 0 0}
 html body #app .unit-blue small{font-size:12px;color:#e4efff;font-weight:750}
@@ -915,7 +915,7 @@ html body #app .page-bar+section,html body #app .page-bar+.stack{max-width:760px
 html body.page-chapter #app .inside .chapters button{min-height:64px;background:var(--app-card);color:var(--app-ink);border:1.5px solid var(--app-edge);box-shadow:0 3px var(--app-edge);margin:0}
 html body.page-chapter #app .inside .chapters button:last-child{border-color:#ffd4a0;box-shadow:0 3px #ffcc87;background:#fff5e7;color:#663c1d}
 html body.page-chapter #app .inside .island .chapters{padding:0;gap:8px}
-html body.page-chapter #app .inside .island header{padding:12px 16px;background:#5639f5}
+html body.page-chapter #app .inside .island header{padding:12px 16px;background:#0f1015}
 html body #app .cast-row button{border:1px solid var(--app-edge);box-shadow:none;color:var(--app-ink);background:var(--app-card);font-weight:800}
 html body #app .cast-row button[aria-pressed=true]{background:#e8f2ff;border-color:#82b5ff;color:#124ebd}
 html body #app .cast-row :is(img,.buddy){width:80px;height:100px;object-fit:contain}
@@ -1015,7 +1015,7 @@ html body #app .settings-view .settings-list{margin-top:0!important}
 html body #app .view-tabs{display:grid;grid-template-columns:repeat(2,1fr);border:1px solid var(--app-edge);border-radius:13px;overflow:hidden}
 html body #app .view-tabs button{background:var(--app-card);color:var(--app-ink);border:none;box-shadow:none;padding:9px;font-weight:800}
 html body #app .view-tabs button[aria-pressed=true]{background:#1457d8;color:white}
-html body #app .growth .progress-banner{background:#5639f5;border:0;box-shadow:none;padding:10px 16px;min-height:0;max-height:155px}
+html body #app .growth .progress-banner{background:#0f1015;border:0;box-shadow:none;padding:10px 16px;min-height:0;max-height:155px}
 html body #app .growth .big-progress{font-size:32px}
 html body #app .growth .progress-banner img{width:95px;height:105px;object-fit:contain}
 html body #app .growth .progress-banner h2{font-size:18px}

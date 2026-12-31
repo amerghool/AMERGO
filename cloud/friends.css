@@ -1,7 +1,7 @@
 @font-face{font-family:Amergo;src:url('/fonts/kufi-regular.woff2') format('woff2');font-weight:400 500;font-display:swap}
 @font-face{font-family:Amergo;src:url('/fonts/kufi-bold.woff2') format('woff2');font-weight:600 900;font-display:swap}
 *{box-sizing:border-box}
-:root{color-scheme:light;--ink:#0f1015;--muted:#64666d;--lime:#c8f93a;--edge:#e2e5e3;--violet:#5639f5}
+:root{color-scheme:light;--ink:#0f1015;--muted:#64666d;--lime:#c8f93a;--edge:#e2e5e3;--violet:#0f1015}
 body{margin:0;background:#f6f7f2;color:var(--ink);font:15px/1.8 Amergo,system-ui,sans-serif}
 main{max-width:940px;margin:auto;padding:36px 26px 64px}
 .back{display:inline-flex;align-items:center;border:1px solid var(--edge);background:white;border-radius:12px;color:var(--ink);padding:9px 16px;font-weight:700;text-decoration:none;direction:ltr}

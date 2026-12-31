@@ -1,23 +1,24 @@
-/* AMERGO app surfaces, shared controls, and responsive layout. */
+/* AMERGO app surfaces. The approved mark uses ink #0f1015 and lime #c8f93a.
+   Keep slate/ink as the contrast color and reserve lime for actions and progress. */
 :root {
-  --ink:#0f1015; --brand-ink:#0f1015; --lime:#c8f93a; --mist:#f2f4f2; --violet:#5639f5;
+  --ink:#0f1015; --brand-ink:#0f1015; --lime:#c8f93a; --mist:#f2f4f2; --violet:#0f1015;
   --edge:#e2e5e3; --muted:#64666d; --line:var(--edge); --page:#fff; --surface:#fff;
-  --accent:var(--violet); --blue:var(--violet); --deep:#3925ac;
+  --brand-action:var(--ink); --brand-link:#36461a; --accent:var(--lime); --blue:var(--brand-action); --deep:#30380f;
   --studio-muted:var(--muted); --studio-blue:var(--violet); --studio-ink:var(--ink);
-  --app-ink:var(--ink); --app-link:var(--violet); --app-bg:var(--page-bg); --app-card:#fff; --app-tint:var(--mist); --app-edge:var(--edge); --app-secondary:var(--muted);
-  --rail:760px; --gutter:32px; --space:24px; --control:48px; --curve:16px; --wash:#eeebff; --soft-lime:#eaf8cc; --page-bg:#fafbf8;
+  --app-ink:var(--ink); --app-link:var(--brand-link); --app-bg:var(--page-bg); --app-card:#fff; --app-tint:var(--mist); --app-edge:var(--edge); --app-secondary:var(--muted);
+  --rail:760px; --gutter:32px; --space:24px; --control:48px; --curve:16px; --wash:#f0f5de; --soft-lime:#eaf8cc; --page-bg:#fafbf8;
 }
 html:not(.night) body #app,html:not(.night) body main.feature-page {
   --app-ink:var(--ink); --app-card:#fff; --app-tint:var(--mist);
-  --app-link:var(--violet); --app-edge:var(--edge); --app-secondary:var(--muted);
+  --app-link:var(--brand-link); --app-edge:var(--edge); --app-secondary:var(--muted);
   --studio-muted:var(--muted); --app-bg:var(--page-bg); color:var(--app-ink);
 }
 html.night {
   --app-bg:#15161c; --app-card:#1e2028; --app-ink:#f4f5f2;
-  --app-tint:#2b2d35; --app-edge:#3b3e47; --app-link:#bbaaff; --app-secondary:#c8cad0;
-  --studio-muted:#b1b3bd; --wash:#34304a; --soft-lime:#293a24; --page-bg:#15161c;
+  --app-tint:#2b2d35; --app-edge:#3b3e47; --app-link:#d3f680; --app-secondary:#c8cad0;
+  --studio-muted:#b1b3bd; --wash:#303925; --soft-lime:#293a24; --page-bg:#15161c;
 }
-html body {background:var(--app-bg,#fff);color:var(--app-ink,var(--ink));accent-color:var(--violet)}
+html body {background:var(--app-bg,#fff);color:var(--app-ink,var(--ink));accent-color:var(--brand-link)}
 html body #app :is(.shell,.main,.inside,.screen,.account-layout),html body main.feature-page {background:var(--app-bg,#fff)}
 html body .brand {display:inline-flex;align-items:center;gap:7px;font:800 26px/1 'Amergo English',sans-serif;letter-spacing:-1.3px;color:var(--app-ink,var(--ink));width:auto}
 html body .brand img {width:28px;height:28px;object-fit:contain;border-radius:8px}
@@ -114,7 +115,7 @@ html body #app .map-rail .waypoint,html body #app .map-rail .waypoint:nth-of-typ
 html body #app .map-rail .waypoint:after{display:none}
 html body #app .map-rail .waypoint .way-face,html body #app .map-rail .waypoint:nth-of-type(even) .way-face{position:relative;grid-column:1;grid-row:1;inset:auto;transform:none;display:grid;place-items:center;width:56px;height:56px;border:2px solid var(--app-edge);border-radius:18px;background:var(--app-card);color:var(--app-secondary);box-shadow:none;z-index:1}
 html body #app .map-rail .waypoint .way-face svg{width:27px;height:27px}
-html body #app .map-rail .waypoint.highlight .way-face{background:var(--violet);border-color:var(--violet);color:white;box-shadow:0 0 0 5px var(--wash);animation:none}
+html body #app .map-rail .waypoint.highlight .way-face{background:var(--lime);border-color:var(--lime);color:var(--ink);box-shadow:0 0 0 5px var(--wash);animation:none}
 html body #app .map-rail .waypoint.is-done .way-face{background:var(--soft-lime);border-color:var(--soft-lime);color:#375314}
 html body #app .map-rail .waypoint .way-label,html body #app .map-rail .waypoint:nth-of-type(even) .way-label{position:static;grid-column:2;grid-row:1;display:grid;justify-items:start;gap:5px;min-width:0;width:100%;max-width:none;transform:none;padding:0;border:0;border-radius:0;background:none;color:var(--app-ink);text-align:start;font-size:16px;line-height:1.5}
 html body #app .map-rail .way-label strong{font:750 18px/1.45 'Amergo English','Amergo Arabic',sans-serif;text-align:left;overflow-wrap:anywhere}
@@ -171,7 +172,7 @@ html body #app .inside .settings-view .setting {grid-column:1/-1;display:flex;ju
 html body #app .inside .settings-view .setting:has(#install-app) {grid-column:1/-1}
 html body #app .inside .settings-view .setting #install-app {width:100%}
 html body #app .inside .settings-view .privacy-link {grid-column:1/-1;min-height:36px;display:flex;align-items:center}
-html body #app .inside .settings-view .setting input:checked {background:var(--violet);accent-color:var(--violet)}
+html body #app .inside .settings-view .setting input:checked {background:var(--brand-action);accent-color:var(--brand-link)}
 html body #app .inside .settings-view .volume-step {border:1px solid var(--app-edge);background:var(--app-tint);border-radius:12px;box-shadow:none;gap:2px}
 html body #app .inside .settings-view .volume-step button {color:var(--app-link);background:transparent;min-height:44px;min-width:44px;box-shadow:none}
 html body #app .inside .den.panel {display:grid;justify-items:center;gap:12px;text-align:center}
@@ -361,7 +362,7 @@ html body #app .inside .community form {background:transparent;border:0;box-shad
 html body #app .inside .community button[data-action=duel],html body #app .inside .community button[data-action=chess] {background:var(--app-tint);border:0}
 html body #app .admin-layout .pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 html body #app .admin-layout #logout-error {grid-column:1/-1;min-height:44px;color:#b01c30;border-color:#e5c4c9;background:transparent}
-html body #app .account-card .consent input[type=checkbox] {width:20px;height:20px;min-height:20px;flex:none;accent-color:var(--violet)}
+html body #app .account-card .consent input[type=checkbox] {width:20px;height:20px;min-height:20px;flex:none;accent-color:var(--brand-link)}
 html body #app .account-card .consent {display:flex;align-items:center;gap:10px}
 html body #app .account-layout .account-card,html body #app .onboard .onboard-form {border:0;box-shadow:none}
 html body #app .account-layout .account-card .brand {align-self:center}
@@ -385,7 +386,7 @@ html body main.feature-page .ch-grid .sea {background:#b0b9a8;color:#232b20}
 html body main.feature-page .ch-grid .recent {background:#dceca5}
 html body main.feature-page .ch-grid .picked {background:var(--lime)}
 html body main.feature-page .ch-grid .danger {background:#efb6bb}
-html body main.feature-page .ch-grid .target::after {background:#5639f59c;border-color:var(--violet)}
+html body main.feature-page .ch-grid .target::after {background:#c8f93a9c;border-color:var(--brand-action)}
 html body main.feature-page .ch-grid .target:has(svg)::after {background:transparent}
 html body main.feature-page .arcade :is(.arc-head,.arc-guide,.arc-board,.game-tile,.arc-cast button) {background:var(--app-tint);color:var(--app-ink);border:0;box-shadow:none}
 html body main.feature-page .arcade :is(.tiles,.pairs,.arc-head,.arc-board)>button {background:var(--app-card);color:var(--app-ink);border:1px solid var(--app-edge);box-shadow:none}
@@ -797,7 +798,7 @@ html body main.feature-page[data-feature=arcade] .arcade .tiles>button[data-act=
 html body main.feature-page[data-feature=arcade] .arcade .arc-guide{width:100%;margin:0;padding:14px;border-radius:16px;background:var(--wash)}
 html body main.feature-page[data-feature=arcade] .arcade .arc-guide :is(img,.buddy){width:76px;height:76px}
 html body main.feature-page[data-feature=arcade] .arcade .arc-built{color:var(--app-link)}
-html body main.feature-page[data-feature=arcade] .arcade button.picked{background:var(--violet);color:white;border-color:var(--violet)}
+html body main.feature-page[data-feature=arcade] .arcade button.picked{background:var(--lime);color:var(--ink);border-color:var(--lime)}
 @media(max-width:760px){
  html body #app .main>.inside.map-frame{padding:18px 3px 26px;scrollbar-width:thin}
  html body #app .learn-map{gap:20px}
