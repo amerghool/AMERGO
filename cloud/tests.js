@@ -6,8 +6,10 @@ const titleMarkup=title=>{const parts=/^(اختبار الوحدة \d+):\s*(.+)$
 const button=(label,attr,style='primary')=>'<button type="button" class="'+style+'" '+attr+'>'+label+'</button>';
 export async function examRequest(token,p){
  const auth=await token?.();if(!auth)throw Error('سجل الدخول أولًا.');
- const r=await fetch('/api/exams',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth},body:JSON.stringify(p),signal:AbortSignal.timeout(45000)});
- const b=await r.json();if(!r.ok)throw Error(b.error||'تعذر الاتصال.');return b;
+ let r;
+ try{r=await fetch('/api/exams',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth},body:JSON.stringify(p),signal:AbortSignal.timeout(45000)})}catch{throw Error('تعذر الاتصال بخدمة الاختبارات. حاول مرة أخرى.')}
+ let b;try{b=await r.json()}catch{throw Error('خدمة الاختبارات غير متاحة مؤقتًا. حاول مرة أخرى.')}
+ if(!r.ok)throw Error(typeof b?.error==='string'?b.error:'تعذر الاتصال.');return b;
 }
 export function openTests({grade=9,term=1,token}={}){
  if(document.querySelector('.tests-dialog'))return;

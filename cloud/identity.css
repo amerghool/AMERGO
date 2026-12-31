@@ -832,3 +832,28 @@ html body:is(.little,.junior) #app .exercise-body .choices .choice{font-size:18p
  html body #app .exercise-body .coach>img{max-height:120px}
 }
 @media print{html body main.feature-page{height:auto;overflow:visible;background:white;padding:0}html body main.feature-page[data-feature=certificate]>.page-bar,html body main.feature-page .award button{display:none!important}html body main.feature-page .award{color:#111;box-shadow:none;max-width:100%}}
+
+/* Visual QA: keep foregrounds readable and characters inside their own lanes. */
+html body #app .inside .onboard{display:block;max-width:620px;margin-inline:auto}
+html body #app .inside .onboard-form{width:100%}
+html body #app .inside .tale>img.buddy,html body #app .inside .tale>img.character-image{width:100%;max-width:100%;min-width:0;object-fit:contain;transform:none;position:static;justify-self:stretch}
+html body #app .inside .tale :is(h2,p){width:100%;min-width:0;max-width:none;justify-self:stretch;overflow-wrap:break-word}
+html body #app .admin-layout .tile-grid>.panel{border:1px solid var(--app-edge);box-shadow:none}
+html body #app :is(.inside,.screen,.onboard,.admin-layout,.account-card) .primary:not(:disabled),
+html body main.feature-page .primary:not(:disabled){color:#0f1015}
+html.night body #app .unit-pills button[aria-pressed=true],
+html.night body #app .learn-map .unit-blue button,
+html.night body #app .map-rail .next-flag{color:#0f1015}
+html.night body #app .learn-map .unit-blue,
+html.night body #app .inside .growth .progress-banner,
+html.night body #app .playfield .game-launches .chess-launch{background:#0f1015;border:1px solid var(--app-edge);color:white}
+html.night body #app .inside .settings-view .volume-step output,
+html.night body #app .inside .settings-view .volume-step span{color:var(--app-ink)}
+@media(max-width:760px){
+ html body #app .account-layout{display:flex;align-items:stretch;justify-content:flex-start;min-height:100dvh;height:auto;overflow:visible}
+ html body #app .account-layout .account-visual{flex:none;height:auto;min-height:0}
+ html body #app .account-layout .account-card{flex:none;min-height:0}
+ html body.little #app .map-rail .waypoint.highlight .trail-pal{left:7px;right:auto;top:50%;transform:translateY(-50%);width:42px;max-width:42px}
+ html body.little #app .map-rail .waypoint.highlight .way-label{padding-left:52px;padding-right:10px}
+ html body #app .inside .tale{grid-template-columns:76px minmax(0,1fr);align-items:center}
+}
