@@ -857,3 +857,8 @@ html.night body #app .inside .settings-view .volume-step span{color:var(--app-in
  html body.little #app .map-rail .waypoint.highlight .way-label{padding-left:52px;padding-right:10px}
  html body #app .inside .tale{grid-template-columns:76px minmax(0,1fr);align-items:center}
 }
+html body.page-chapter #app .inside .island .chapter-count{width:100%;margin:12px 0;padding:10px 12px;gap:8px;color:var(--app-ink)}
+html body #app .inside .chapter-count .progress{min-width:48px;height:7px;background:var(--app-edge);border-radius:99px}
+html.night body #app .exercise-body .inline-help{color:var(--app-ink)}
+html.night body #app .exercise-body .inline-help :is(summary,.plain){color:var(--app-link)}
+html.night body main.feature-page[data-feature] :is(.reading-dialog,.exam-page)>.panel{background:var(--app-card);color:var(--app-ink)}
