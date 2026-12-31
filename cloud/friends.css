@@ -1,1 +1,17 @@
-@font-face{font-family:Amergo;src:url('/fonts/arabic-regular.woff')}*{box-sizing:border-box}body{margin:0;background:#fff;color:#172c45;font-family:Amergo,Arial,sans-serif}main{max-width:900px;margin:auto;padding:24px}.back{color:#1357d8;font-weight:800;text-decoration:none}h1{text-align:center}.people{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}article{border:1px solid #e3e8ef;border-radius:20px;text-align:center;padding:18px 10px}article:nth-child(1){background:#ebf2ff}article:nth-child(2){background:#f1f7ff}article:nth-child(3){background:#fff1dc}img{width:100%;max-width:230px;aspect-ratio:1;object-fit:contain}h2{margin:3px 0}p{font-size:14px}button{font:inherit;cursor:pointer;border:0;border-radius:13px;background:#1357d8;color:white;padding:9px 20px;box-shadow:0 3px #0e42ac}@media(max-width:580px){.people{grid-template-columns:1fr}article{display:grid;grid-template-columns:110px 1fr;gap:5px 12px;text-align:right}img{grid-row:1/4}h2,p{margin:0}button{width:fit-content}}
+@font-face{font-family:Amergo;src:url('/fonts/kufi-regular.woff2') format('woff2');font-weight:400 500;font-display:swap}
+@font-face{font-family:Amergo;src:url('/fonts/kufi-bold.woff2') format('woff2');font-weight:600 900;font-display:swap}
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#0f1015;--muted:#64666d;--lime:#c8f93a;--edge:#e2e5e3;--violet:#5639f5}
+body{margin:0;background:#f6f7f2;color:var(--ink);font:15px/1.8 Amergo,system-ui,sans-serif}
+main{max-width:940px;margin:auto;padding:36px 26px 64px}
+.back{display:inline-flex;align-items:center;border:1px solid var(--edge);background:white;border-radius:12px;color:var(--ink);padding:9px 16px;font-weight:700;text-decoration:none;direction:ltr}
+h1{font-size:clamp(24px,4vw,36px);margin:24px 0}
+.people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+article{min-width:0;border:1px solid var(--edge);background:white;border-radius:20px;text-align:center;padding:16px;display:flex;align-items:center;flex-direction:column}
+img{width:100%;max-width:182px;aspect-ratio:1;object-fit:contain}
+h2{font-size:20px;margin:8px 0 0}p{font-size:13px;color:var(--muted);margin:6px 0 18px}
+button{font:700 14px Amergo,system-ui,sans-serif;cursor:pointer;border:1px solid #92ba22;border-radius:12px;background:var(--lime);color:var(--ink);min-height:44px;padding:10px 24px;margin-top:auto}
+button:hover{background:#dfefab}button:focus-visible,a:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+#status{margin-top:20px}
+@media(max-width:700px){main{padding:20px 16px 40px}.people{grid-template-columns:1fr;gap:12px}article{display:grid;grid-template-columns:100px minmax(0,1fr);gap:4px 16px;text-align:right;align-items:center}img{grid-row:1/4;width:100px}h2,p{margin:0}button{justify-self:start;min-width:108px}}
+@media(max-width:360px){article{grid-template-columns:76px minmax(0,1fr);padding:12px;gap:6px 10px}img{width:76px}}

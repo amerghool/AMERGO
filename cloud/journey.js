@@ -48,5 +48,5 @@ export function buddy(s,faces){
  return '<span class="my-pal">'+faces(5)+'</span>'
 }
 export function room(s,faces,pals,learned){
- return '<section class="den panel">'+buddy(s,faces)+'<h2>إنجازاتي</h2><p>أتقنت '+learned+' من الأسئلة</p><p dir="ltr">'+s.xp+' XP</p><button class="primary" data-certificate '+(learned<10?'disabled':'')+'>شهادة الإنجاز</button>'+(learned<10?'<p>أكمل 10 أسئلة مختلفة للحصول على الشهادة.</p>':'')+'<button class="secondary" data-nav="progress">عرض التقدّم</button></section>'
+ return '<section class="den panel"><div class="den-hero">'+buddy(s,faces)+'<div class="den-stats"><div><strong>'+learned+'</strong><span>سؤالًا متقنًا</span></div><div><strong dir="ltr">'+s.xp+'</strong><span>نقطة خبرة</span></div></div></div><button class="primary" data-certificate '+(learned<10?'disabled':'')+'>شهادة الإنجاز</button>'+(learned<10?'<p>أكمل 10 أسئلة مختلفة للحصول على الشهادة.</p>':'')+'<button class="secondary" data-nav="progress">عرض التقدّم</button></section>'
 }

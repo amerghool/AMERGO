@@ -1,1 +1,1 @@
-window.AMERGO_ASSETS={amero:'/people/mark.svg',gogo:'/people/jump.svg',amer:'/people/mark.svg',abdullah:'/people/guide.svg',ahmed:'/people/sound.svg'}
+window.AMERGO_ASSETS={guide:'/people/guide.svg',focus:'/people/focus.svg',mark:'/people/mark.svg',sound:'/people/sound.svg',amero:'/people/mark.svg',gogo:'/people/jump.svg',amer:'/people/mark.svg',abdullah:'/people/guide.svg',ahmed:'/people/sound.svg'}

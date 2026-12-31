@@ -8,6 +8,7 @@ export function openPage(node,slug,title){
  const app=document.getElementById('app'),previous=document.activeElement,scroll=window.scrollY,oldTitle=document.title
  const shell=document.createElement('main')
  shell.className='feature-page'
+ shell.dataset.feature=slug
  shell.innerHTML=pageBar(slug)
  shell.querySelector('h1').textContent=title
  stopListening()

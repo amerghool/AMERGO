@@ -2,6 +2,7 @@ import {openPage} from './pages.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GRADES=['الأول الابتدائي','الثاني الابتدائي','الثالث الابتدائي','الرابع الابتدائي','الخامس الابتدائي','السادس الابتدائي','الأول الإعدادي','الثاني الإعدادي','الثالث الإعدادي'];
+const titleMarkup=title=>{const parts=/^(اختبار الوحدة \d+):\s*(.+)$/.exec(title);return parts?'<small class="exam-unit">'+esc(parts[1])+'</small><h3 dir="auto">'+esc(parts[2])+'</h3>':'<h3 dir="auto">'+esc(title)+'</h3>'};
 const button=(label,attr,style='primary')=>'<button type="button" class="'+style+'" '+attr+'>'+label+'</button>';
 export async function examRequest(token,p){
  const auth=await token?.();if(!auth)throw Error('سجل الدخول أولًا.');
@@ -18,11 +19,12 @@ export function openTests({grade=9,term=1,token}={}){
  const bind=(selector,fn)=>d.querySelector(selector)?.addEventListener('click',fn);
  const close=d.onclose;d.onclose=()=>{active=false;close()};
  async function list(){
-  render('<section class="panel"><p role="status">جارٍ تحميل الاختبارات…</p>'+button('رجوع','data-exit','secondary')+'</section>');bind('[data-exit]',()=>d.close());
+  d.dataset.view='list';
+  render('<section class="panel"><p role="status">جارٍ تحميل الاختبارات…</p></section>');
   try{
    const data=await request({action:'list',grade,term});if(!active)return;
    const tests=data.definitions,done=new Map(data.attempts.map(a=>[a.id,a]));
-   render('<p class="muted">اختبارات تدريبية أصلية · '+esc(GRADES[grade-1])+' · الترم '+(term===1?'الأول':'الثاني')+'</p><p role="status"></p>'+(!tests.length?'<section class="panel">لم يُعتمد محتوى اختبارات هذا الترم بعد.</section>':tests.map(t=>{const a=done.get(t.id);return '<section class="panel exam-row"><h3>'+esc(t.title)+'</h3><p class="muted">'+t.count+' سؤالًا'+(a?.pending?' · تصحيح مؤجل':'')+'</p>'+button(a?.submitted?'عرض النتيجة':a?'استكمال الاختبار':'ابدأ الاختبار','data-exam="'+esc(t.id)+'"')+'</section>'}).join('')));
+   render('<p class="muted">اختبارات تدريبية أصلية · '+esc(GRADES[grade-1])+' · الترم '+(term===1?'الأول':'الثاني')+'</p><p role="status"></p>'+(!tests.length?'<section class="panel">لم يُعتمد محتوى اختبارات هذا الترم بعد.</section>':tests.map(t=>{const a=done.get(t.id);return '<section class="panel exam-row"><div>'+titleMarkup(t.title)+'<p class="muted">'+t.count+' سؤالًا'+(a?.pending?' · تصحيح مؤجل':'')+'</p></div>'+button(a?.submitted?'عرض النتيجة':a?'استكمال الاختبار':'ابدأ الاختبار','data-exam="'+esc(t.id)+'"')+'</section>'}).join('')));
    d.querySelectorAll('[data-exam]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await request({action:'start',id:b.dataset.exam,grade,term});if(!active)return;attempt=r.attempt;answers=attempt.answers||loadDraft(attempt.id,attempt.questions.length);i=0;attempt.answers?result():question()}catch(e){status(e.message);b.disabled=false}});
   }catch(e){if(active){status(e.message);d.insertAdjacentHTML('beforeend',button('إعادة المحاولة','data-reload'));bind('[data-reload]',list)}}
  }
@@ -31,6 +33,7 @@ export function openTests({grade=9,term=1,token}={}){
  function loadDraft(id,n){try{const x=JSON.parse(sessionStorage.getItem(draftKey(id))||'null');if(Array.isArray(x)&&x.length===n)return x}catch{}return Array(n).fill('')}
  function keep(){try{sessionStorage.setItem(draftKey(attempt.id),JSON.stringify(answers))}catch{}}
  function question(){
+  d.dataset.view='question';
   const q=attempt.questions[i];
   render('<section class="panel"><p class="muted">سؤال '+(i+1)+' من '+attempt.questions.length+' · '+q.marks+' درجة</p><progress max="'+attempt.questions.length+'" value="'+(i+1)+'"></progress><h3>'+esc(q.prompt)+'</h3><p class="word" dir="auto">'+esc(q.word)+'</p>'+
    (q.type==='choice'?'<div class="choices">'+(q.options||[]).map(o=>button(esc(o),'data-option="'+esc(o)+'" aria-pressed="'+(answers[i]===o)+'"','choice'+(answers[i]===o?' selected':''))).join('')+'</div>':'<label>إجابتك '+(q.type==='free'?'<textarea dir="auto" maxlength="800" rows="4" data-input>'+esc(answers[i])+'</textarea>':'<input dir="auto" maxlength="800" autocomplete="off" data-input value="'+esc(answers[i])+'">')+'</label>')+
@@ -40,6 +43,7 @@ export function openTests({grade=9,term=1,token}={}){
   bind('[data-prev]',()=>{i--;question()});bind('[data-next]',()=>{if(i+1<attempt.questions.length){i++;question()}else confirmSubmit()});
  }
  function confirmSubmit(){
+  d.dataset.view='confirm';
   const blank=answers.filter(x=>!x.trim()).length;
   render('<section class="panel"><h3>تسليم الاختبار</h3><p>'+(blank?'باقي '+blank+' سؤال بدون إجابة.':'أجبت عن كل الأسئلة.')+' بعد التسليم لا يمكن تغيير الإجابات.</p><p class="muted">لا تكتب بيانات شخصية. قد يراجع Groq الإجابات المقالية بعد موافقتك.</p><label class="consent"><input type="checkbox" data-consent> أوافق على التصحيح الذكي للإجابات المقالية بإذن ولي الأمر.</label><p role="status"></p><div class="pair">'+button('العودة للأسئلة','data-review','secondary')+button('سلّم','data-submit')+'</div></section>');
   bind('[data-review]',()=>{i=0;question()});
@@ -50,10 +54,11 @@ export function openTests({grade=9,term=1,token}={}){
   });
  }
  function result(){
+  d.dataset.view='result';
   const total=attempt.questions.reduce((n,q)=>n+q.marks,0);
   const score=attempt.results.reduce((n,r)=>n+(r?.score||0),0);
   const pending=attempt.results.reduce((n,r,k)=>n+(r===null?attempt.questions[k].marks:0),0);
-  render('<section class="panel"><h3>'+esc(attempt.title)+'</h3><p class="word">'+(total>pending?score+' / '+(total-pending):'بانتظار التصحيح')+'</p><p>'+(pending?'درجة جزئية؛ '+pending+' درجة بانتظار التصحيح.':'تم التصحيح.')+'</p><p role="status"></p>'+(pending?button('استكمل التصحيح الذكي','data-grade'):'')+button('كل الاختبارات','data-list','secondary')+'</section>'+attempt.questions.map((q,k)=>'<section class="panel"><h3>'+esc(q.prompt)+'</h3><p dir="auto">'+esc(q.word)+'</p><p>إجابتك: <bdi>'+esc(attempt.answers[k])+'</bdi></p><p>'+esc(attempt.results[k]?.feedback||'بانتظار التصحيح')+'</p>'+(attempt.results[k]?.corrected?'<p dir="auto">'+esc(attempt.results[k].corrected)+'</p>':'')+'</section>').join(''));
+  render('<section class="panel exam-score">'+titleMarkup(attempt.title)+'<p class="word">'+(total>pending?score+' / '+(total-pending):'بانتظار التصحيح')+'</p><p>'+(pending?'درجة جزئية؛ '+pending+' درجة بانتظار التصحيح.':'تم التصحيح.')+'</p><p role="status"></p>'+(pending?button('استكمل التصحيح الذكي','data-grade'):'')+button('كل الاختبارات','data-list','secondary')+'</section>'+attempt.questions.map((q,k)=>'<section class="panel"><h3>'+esc(q.prompt)+'</h3><p dir="auto">'+esc(q.word)+'</p><p>إجابتك: <bdi>'+esc(attempt.answers[k])+'</bdi></p><p>'+esc(attempt.results[k]?.feedback||'بانتظار التصحيح')+'</p>'+(attempt.results[k]?.corrected?'<p dir="auto">'+esc(attempt.results[k].corrected)+'</p>':'')+'</section>').join(''));
   bind('[data-list]',list);
   bind('[data-grade]',async e=>{
    e.target.disabled=true;d.querySelector('[data-list]').disabled=true;

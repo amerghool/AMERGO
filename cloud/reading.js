@@ -22,18 +22,17 @@ export function openReading({ grade = 9, term = 1, scores = {}, save = () => {} 
   d.onclose = close;
 
   function list() {
+    d.dataset.view='list';
     stopSystemVoice();
     d.innerHTML =
-      '<button type="button" class="secondary" data-close-reading>رجوع</button>' +
       (rows.length ? rows.map((t, i) => {
         const id = `g${grade}-r${i}`;
         const s = scores[id];
-        return '<section class="panel"><h3 dir="ltr">' + esc(t[0]) + '</h3>' +
+        return '<section class="panel reading-row"><div><h3 dir="ltr">' + esc(t[0]) + '</h3>' +
           '<p class="small muted">وحدات ' + esc(t[1]) + ' · ' + t[4].length + ' أسئلة فهم' +
-          (s ? ' · أفضل نتيجة: ' + s.score + ' من ' + s.total : '') + '</p>' +
+          (s ? ' · أفضل نتيجة: ' + s.score + ' من ' + s.total : '') + '</p></div>' +
           '<button type="button" class="primary" data-read="' + i + '">' + (s ? 'حل أسئلة الفهم فقط' : 'اقرأ وحل الأسئلة') + '</button>' + '</section>';
       }).join('') : '<section class="panel"><p>نصوص هذا الترم غير متاحة بعد.</p></section>');
-    d.querySelector('[data-close-reading]').addEventListener('click', () => d.close());
     d.querySelectorAll('[data-read]').forEach((b) => b.addEventListener('click', () => show(Number(b.dataset.read), !!scores[`g${grade}-r${Number(b.dataset.read)}`])));
   }
 
@@ -41,11 +40,12 @@ export function openReading({ grade = 9, term = 1, scores = {}, save = () => {} 
     const [title, units, text, vocab, questions] = rows[i];
     let qi = 0, score = 0, checked = false, selected = '';
     function renderText() {
+      d.dataset.view='text';
       d.innerHTML =
         '<section class="panel"><h3 dir="ltr">' + esc(title) + '</h3>' +
         '' +
         '<p dir="ltr" style="line-height:1.9">' + esc(text) + '</p>' +
-        '<p>' + vocab.map(([en, ar]) => '<span class="small"><bdi dir="ltr">' + esc(en) + '</bdi> = ' + esc(ar) + '</span>').join(' · ') + '</p>' +
+        '<div class="reading-glossary"><h4>كلمات النص</h4><dl>' + vocab.map(([en, ar]) => '<div><dt dir="ltr">' + esc(en) + '</dt><dd>' + esc(ar) + '</dd></div>').join('') + '</dl></div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
         '<button type="button" class="secondary" data-listen>استمع إلى النص</button>' +
         '<button type="button" class="primary" data-start>ابدأ أسئلة الفهم</button>' +
@@ -61,6 +61,7 @@ export function openReading({ grade = 9, term = 1, scores = {}, save = () => {} 
       });
     }
     function renderQuestion() {
+      d.dataset.view='question';
       checked = false; selected = '';
       const [q, options, answer, explanation] = questions[qi];
       const typing = options.length === 1;
@@ -102,6 +103,7 @@ export function openReading({ grade = 9, term = 1, scores = {}, save = () => {} 
       });
     }
     function renderResult() {
+      d.dataset.view='result';
       const id = `g${grade}-r${i}`;
       if(!scores[id] || score >= scores[id].score){scores[id]={score,total:questions.length}; save();}
       d.innerHTML =

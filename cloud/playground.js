@@ -11,9 +11,9 @@ export function playground(node,grade,prefs,faces){
  const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;')
  const title=()=>'<header>'+button('menu',0,'رجوع')+'<b>'+games[g]+'</b><span>'+index+' / '+deck.length+'</span></header>'
  function menu(){
-  stopSystemVoice();busy=false
-  node.innerHTML='<div class="pair"><button data-chess="yes">شطرنج أميرجو</button><button data-nav="arena">العب مع صاحبك</button></div><button data-games="1">ألعاب أميرجو · وصّلها، حروف مبعثرة، برج القواعد</button><button data-maze="1" data-unit="'+unit+'">تحدي المتاهة</button><label>الترم الأول · <select>'+[1,2,3,4,5,6].map(i=>'<option value="'+i+'" '+(unit===i?'selected':'')+'>الوحدة '+i+'</option>').join('')+'</select></label>'+games.map((t,i)=>button('game',i,faces(guides[i])+t+' <b>‹</b>')).join('')
-  node.querySelector('select').onchange=e=>unit=+e.target.value
+  stopSystemVoice();busy=false;node.dataset.game='menu'
+  node.innerHTML='<div class="game-launches"><button class="game-launch chess-launch" data-chess="yes"><span aria-hidden="true">♞</span><b>شطرنج أميرجو</b></button><button class="game-launch" data-nav="arena"><b>العب مع صاحبك</b><small>مواجهة مباشرة</small></button><button class="game-launch" data-games="1"><b>ألعاب أميرجو</b><small>وصّلها، الحروف، القواعد</small></button><button class="game-launch" data-maze="1" data-unit="'+unit+'"><b>تحدي المتاهة</b><small>حلّ وتحرّك</small></button></div><label class="game-unit">الترم الأول · <select>'+[1,2,3,4,5,6].map(i=>'<option value="'+i+'" '+(unit===i?'selected':'')+'>الوحدة '+i+'</option>').join('')+'</select></label>'+games.map((t,i)=>button('game',i,'<span class="game-art game-art-'+i+'">'+faces(guides[i])+'</span><span class="game-name">'+t+'</span>')).join('')
+  node.querySelector('select').onchange=e=>{unit=+e.target.value;node.querySelector('[data-maze]').dataset.unit=String(unit)}
  }
  function begin(){
   deck=cards(grade,unit,g===1?2:0,Math.floor(Math.random()*100000));index=errors=0;picked=[];solved=[];busy=false
@@ -30,6 +30,7 @@ export function playground(node,grade,prefs,faces){
  }
  function draw(){
   const q=deck[index]
+  node.dataset.game=String(g)
   if(!q){node.innerHTML=title()+'<h2>كسبت الجولة!</h2><p>محاولات إضافية · '+errors+'</p>'+button('game',g,'جولة جديدة');return}
   let html=title()+(g>=3?'<div class="game-host">'+faces(guides[g])+'</div>':'')+(g===1?'<p>دروع القلعة '+Math.max(0,3-errors)+'</p>':'')
   if(g===4)html+='<p>افتح كارتين ووصل الكلمة بمعناها</p><div class="memory">'+steps.map((s,i)=>button('flip',i,solved.includes(s.i)?'✓':picked.includes(i)?esc(s.t):'؟')).join('')+'</div>'
